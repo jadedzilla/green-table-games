@@ -1,8 +1,10 @@
 package com.greentable.app;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.os.SystemClock;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -33,6 +35,13 @@ public final class Key extends LinearLayout {
     /** Makes this another button: a new colour, picture and name. */
     public void turn(Style s, Art.Icon i, String name) { if (style == s && title.getText().toString().equals(name)) return; removeView(icon); style(s).icon(i); title.setText(name); }
 
+    /** Where a button's face is between up, 0, and pressed, 1. It goes down at once and comes back up softly. */
+    public static final class Spring {
+        private long let; private boolean down;
+        public float at(View v) { if (v.isPressed()) { down = true; return 1; } long t = SystemClock.uptimeMillis(); if (down) { down = false; let = t; } float q = let == 0 || !ValueAnimator.areAnimatorsEnabled() ? 1 : Math.min(1, (t - let) / 130f); if (q < 1) v.postInvalidateOnAnimation(); else let = 0; return (1 - q) * (1 - q); }
+    }
+    private final Spring spring = new Spring();
+
     /** Greys the button out while there is nothing for it to do. */
     public void able(boolean on) { setEnabled(on); setAlpha(on ? 1 : .45f); }
 
@@ -41,7 +50,7 @@ public final class Key extends LinearLayout {
     }
     @Override protected void drawableStateChanged() { super.drawableStateChanged(); invalidate(); }
     @Override public void draw(Canvas c) {
-        float edge = style.depth * dp, down = isPressed() ? edge - dp : 0, line = 2.5f * dp, r = 14 * dp, w = getWidth(), h = getHeight() - edge;
+        float edge = style.depth * dp, down = (edge - dp) * spring.at(this), line = 2.5f * dp, r = 14 * dp, w = getWidth(), h = getHeight() - edge;
         p.setStyle(Paint.Style.FILL); p.setColor(style.edge); c.drawRoundRect(0, edge, w, h + edge, r, r, p);
         c.save(); c.translate(0, down);
         p.setColor(isFocused() ? 0xFFF0B93A : Pen.INK); c.drawRoundRect(0, 0, w, h, r, r, p); p.setColor(style.face); c.drawRoundRect(line, line, w - line, h - line, r - line, r - line, p);

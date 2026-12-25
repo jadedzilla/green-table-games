@@ -1,16 +1,25 @@
 package com.greentable.app;
 
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.DisplayCutout;
 import android.view.Gravity;
 import android.view.RoundedCorner;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.view.WindowInsets;
+import android.view.animation.AlphaAnimation;
+import android.view.animation.Animation;
+import android.view.animation.AnimationSet;
+import android.view.animation.DecelerateInterpolator;
+import android.view.animation.ScaleAnimation;
+import android.view.animation.TranslateAnimation;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -94,6 +103,19 @@ public abstract class Screen extends Activity {
     }
     protected final boolean tall() { return root.getHeight() > root.getWidth() * 1.75; }
     public final void play(double[][] notes) { if (save.sound) sound.play(notes); }
+
+    // ---------- small movements ----------
+    private Object place; private long came, closed;
+    /** True when this isn't where the player already was. Building the same screen again, say after a setting has changed, moves nothing. */
+    protected final boolean arriving(Object at) { long t = SystemClock.uptimeMillis(); boolean other = !at.equals(place); if (other) { place = at; came = t; } return other || t - came < 250; } // the first moments include finding out where the camera and bars are
+    /** Fades a view in while it settles from this scale and this far below its place, in dp. Nothing moves when animations are turned off in Android. */
+    protected final void enter(View v, int wait, int ms, float scale, double below) {
+        if (!ValueAnimator.areAnimatorsEnabled()) return; AnimationSet a = new AnimationSet(true); a.setInterpolator(new DecelerateInterpolator(1.7f)); a.addAnimation(new AlphaAnimation(0, 1));
+        if (scale != 1) a.addAnimation(new ScaleAnimation(scale, 1, scale, 1, Animation.RELATIVE_TO_SELF, .5f, Animation.RELATIVE_TO_SELF, .5f)); if (below != 0) a.addAnimation(new TranslateAnimation(0, 0, px(below), 0)); a.setDuration(ms); a.setStartOffset(wait);
+        ViewParent p = v.getParent(); for (int i = 0; i < 2 && p instanceof ViewGroup; i++, p = p.getParent()) ((ViewGroup) p).setClipChildren(false); v.startAnimation(a); // nothing is cut off on its way
+    }
+    private static void fade(View v, float from, float to, int ms) { if (!ValueAnimator.areAnimatorsEnabled()) return; AlphaAnimation a = new AlphaAnimation(from, to); a.setDuration(ms); v.startAnimation(a); }
+
     /** An empty table. light: how far down its brightest spot is. */
     protected final void clear(float light) { screen.removeAllViews(); screen.addView(new Art.Felt(this, FELT[look()], light)); }
     /** One of a few choices side by side; the chosen one is green. small may be null. */
@@ -104,11 +126,14 @@ public abstract class Screen extends Activity {
     // ---------- dialogs ----------
     protected interface Body { View make(); }
     protected final GradientDrawable card(int color, double r, double line) { GradientDrawable d = new GradientDrawable(); d.setColor(color); d.setCornerRadius(px(r)); d.setStroke(px(line), Pen.INK); return d; }
-    protected final void close() { dialog = null; veil.setVisibility(View.GONE); bars(); veil.removeAllViews(); }
+    /** A view that is taken away while it fades is still drawn until it is gone, but no longer takes taps. */
+    protected final void close() {
+        if (dialog != null) { closed = SystemClock.uptimeMillis(); if (veil.getChildCount() > 0) fade(veil.getChildAt(0), 1, 0, 110); fade(veil, 1, 0, 150); } dialog = null; veil.setVisibility(View.GONE); bars(); veil.removeAllViews();
+    }
     private static View art(View v) { if (v.getParent() != null) ((ViewGroup) v.getParent()).removeView(v); return v; }
     /** Shows a dialog. art is one picture or null. Each button is {text, what to do or null}; with main set the first is red. */
     protected final void show(boolean lock, View art, String title, String[] text, Body body, boolean main, Object[]... buttons) {
-        locked = lock;
+        locked = lock; boolean fresh = dialog == null;
         dialog = () -> {
             boolean low = low(); LinearLayout b = stack(false); b.setPadding(px(low ? 22 : 28), px(low ? 14 : 28), px(low ? 22 : 28), px(low ? 10 : 24));
             if (art != null && !low) add(b, art(art), px(Math.min(300, vw(100) - 100)), px(130), 0);
@@ -122,6 +147,7 @@ public abstract class Screen extends Activity {
             veil.removeAllViews(); veil.setPadding(leftEdge + px(16), top + px(16), right + px(16), bottom + px(16)); veil.addView(s, new FrameLayout.LayoutParams(Math.min(px(low ? 620 : 500), root.getWidth() - leftEdge - right - px(32)), WRAP, Gravity.CENTER)); veil.setVisibility(View.VISIBLE); bars();
         };
         dialog.run();
+        if (fresh) { veil.clearAnimation(); if (SystemClock.uptimeMillis() - closed > 60) fade(veil, 0, 1, 150); if (veil.getChildCount() > 0) enter(veil.getChildAt(0), 0, 200, .94f, 10); } // one dialog straight after another keeps the shade
     }
     /** Draws the open dialog again after something in it has changed. */
     protected final void redo() { if (dialog != null) dialog.run(); }

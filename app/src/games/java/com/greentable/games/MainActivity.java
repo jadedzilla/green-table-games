@@ -29,12 +29,13 @@ public final class MainActivity extends Screen {
     @Override protected void draw() {
         clear(.3f); LinearLayout p = stack(false); double side = narrow() ? 14 : 24, gap = narrow() ? 12 : low() ? 10 : 18, w = Math.min(vw(100) - (leftEdge + right) / dp - 2 * side, wide() ? 1180 : 720), logo = low() ? Math.min(vh(20), 84) : wide() ? Math.min(vh(23), 190) : Math.min(vh(17), vw(38)), above = low() ? 4 : vh(wide() ? 2.5 : 2);
         p.setPadding(leftEdge, top + px(above), right, bottom); screen.addView(p); add(p, new Art.Logo(this, "games", 566.4f, new int[]{0xFF43CF72, 0xFF23954A, 0xFF0A3D1D}, g -> { }), px(Math.min(vw(90), 640)), px(logo), 0);
+        boolean fresh = arriving("menu"); if (fresh) enter(p.getChildAt(0), 0, 240, 1, 12);
         int cols = wide() ? 4 : 2, rows = 8 / cols; double room = vh(100) - (top + bottom) / dp - above - logo - (low() ? 6 : gap) - gap - (rows - 1) * gap, h = Math.min(room / rows, wide() ? w / 4 * .95 : w / 2 * .82);
         LinearLayout all = stack(false); all.setGravity(Gravity.CENTER); p.addView(all, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         for (int r = 0; r < rows; r++) {
             View[] v = new View[cols]; for (int i = 0; i < cols; i++) { int k = r * cols + i; if (k == GAMES.length) { v[i] = new Card(this, getDrawable(R.drawable.settings), "Settings", 0xFFFFFDF6, 0xFFE6D9BD, true).tap(this::settings); continue; }
                 Object[] g = GAMES[k]; String name = (String) g[1]; v[i] = new Card(this, getDrawable(id("pic_" + name, "drawable")), getString(id(name, "string")), (int) g[2], (int) g[3], false).tap(() -> startActivity(new Intent(this, (Class<?>) g[0]))); }
-            add(all, across(gap, v), px(w), px(h), r == 0 ? 0 : gap);
+            add(all, across(gap, v), px(w), px(h), r == 0 ? 0 : gap); if (fresh) for (int i = 0; i < cols; i++) enter(v[i], 40 + 35 * (r + i), 240, .93f, 8);
         }
     }
 }
