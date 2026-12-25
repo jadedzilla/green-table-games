@@ -1,11 +1,13 @@
 <p align="center"><img src="logo.svg" alt="Green Table Games" width="420"></p>
 
-# Green Table games
+# Green Table Games
 
-A collection of ad-free, non-predatory mobile games for Android, targeted at seniors.
+A collection of ad-free, non-predatory mobile games for Android, targeted at seniors, built from one project into two multiple clearly labelled Android apps.
+No ads, no account, no internet permission, no scams.
 
-Green Table Mahjong and Green Table Spider, built from one project into two separate Android apps.
-No ads, no account, no internet permission.
+## The Games
+- Spider Solitaire
+- Mahjong
 
 The Android apps are native: Java and Android's own drawing, with no web page inside and nothing downloaded.
 The earlier web versions are kept in `web/` for playing in a browser.
