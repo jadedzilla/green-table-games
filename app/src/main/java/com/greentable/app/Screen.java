@@ -154,7 +154,8 @@ public abstract class Screen extends Activity {
     protected final void settings() {
         show(false, null, "Settings", new String[0], () -> {
             LinearLayout b = stack(false); addSwitch(b, "Sound", null, save.sound, v -> save.sound = v); addSwitches(b); Key[] k = new Key[4];
-            for (int i = 0; i < 4; i++) { int n = i; k[i] = choice(LOOKS[i][1], null, look() == i, Key.Style.TAN, () -> { save.look = LOOKS[n][0]; save.save(); rebuild(); }); }
+            for (int i = 0; i < 4; i++) { int n = i; k[i] = choice(LOOKS[i][1], null, look() == i, Key.Style.GREEN, () -> { save.look = LOOKS[n][0]; save.save(); rebuild(); }).hue(FELT[i]); // each in the colour it gives the table, with a tick on the one in use
+                if (look() == i) { k[i].setOrientation(LinearLayout.HORIZONTAL); k[i].icon(Art.Icon.DONE); ((LinearLayout.LayoutParams) k[i].title.getLayoutParams()).leftMargin = px(6); k[i].setContentDescription(LOOKS[i][1] + ", in use"); } }
             if (low()) add(b, across(10, k), FILL, WRAP, 8); else { add(b, across(10, k[0], k[1]), FILL, WRAP, 14); add(b, across(10, k[2], k[3]), FILL, WRAP, 6); }
             return b;
         }, true, new Object[]{"Done", null});
