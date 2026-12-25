@@ -81,7 +81,7 @@ public abstract class GameActivity<G> extends Activity {
         Pen.load(getAssets()); save = store(); dp = getResources().getDisplayMetrics().density;
         root = new Frame(this); screen = new FrameLayout(this); veil = new FrameLayout(this); root.addView(screen); root.addView(veil); veil.setVisibility(View.GONE); veil.setBackgroundColor(0x9E061C12); veil.setOnClickListener(v -> { if (!locked) close(); });
         root.setOnApplyWindowInsetsListener((v, in) -> { keepClear(in); return in.consumeSystemWindowInsets(); });
-        setContentView(root);
+        setContentView(root); bars();
     }
     /** The background fills the screen; controls stay clear of the camera, system bars and corners. */
     private void keepClear(WindowInsets in) {
@@ -115,6 +115,7 @@ public abstract class GameActivity<G> extends Activity {
     }
     private void rebuild() {
         if (root.getWidth() == 0) return;
+        bars();
         if (game == null) home(); else table(); if (dialog != null) dialog.run();
     }
     protected final G game() { return game; }
@@ -181,7 +182,7 @@ public abstract class GameActivity<G> extends Activity {
     // ---------- dialogs ----------
     protected interface Body { View make(); }
     private GradientDrawable card(int color, double r, double line) { GradientDrawable d = new GradientDrawable(); d.setColor(color); d.setCornerRadius(px(r)); d.setStroke(px(line), Pen.INK); return d; }
-    private void close() { dialog = null; veil.setVisibility(View.GONE); veil.removeAllViews(); }
+    private void close() { dialog = null; veil.setVisibility(View.GONE); bars(); veil.removeAllViews(); }
     private static View art(View v) { if (v.getParent() != null) ((ViewGroup) v.getParent()).removeView(v); return v; }
     /** Shows a dialog. art is one picture or null. Each button is {text, what to do or null}; with main set the first is red. */
     protected final void show(boolean lock, View art, String title, String[] text, Body body, boolean main, Object[]... buttons) {
@@ -196,7 +197,7 @@ public abstract class GameActivity<G> extends Activity {
             for (int i = 0; i < buttons.length; i++) { Runnable r = (Runnable) buttons[i][1]; keys.add(new Key(this, main && i == 0 ? Key.Style.RED : Key.Style.TAN, low ? 46 : 56, 14, low ? 6 : 12).label((String) buttons[i][0], 19).tap(() -> { close(); if (r != null) r.run(); })); }
             if (low) for (int i = 0; i < keys.size(); i += 2) add(b, i + 1 < keys.size() ? across(14, keys.get(i), keys.get(i + 1)) : keys.get(i), FILL, WRAP, 10); else for (int i = 0; i < keys.size(); i++) add(b, keys.get(i), FILL, WRAP, i == 0 ? 20 : 10);
             ScrollView s = new ScrollView(this); s.setBackground(card(Key.PAPER, 24, 3)); s.addView(b); s.setClickable(true); s.setOverScrollMode(View.OVER_SCROLL_NEVER); s.setVerticalScrollBarEnabled(false); s.setPadding(px(3), px(3), px(3), px(3));
-            veil.removeAllViews(); veil.setPadding(leftEdge + px(16), top + px(16), right + px(16), bottom + px(16)); veil.addView(s, new FrameLayout.LayoutParams(Math.min(px(low ? 620 : 500), root.getWidth() - leftEdge - right - px(32)), WRAP, Gravity.CENTER)); veil.setVisibility(View.VISIBLE);
+            veil.removeAllViews(); veil.setPadding(leftEdge + px(16), top + px(16), right + px(16), bottom + px(16)); veil.addView(s, new FrameLayout.LayoutParams(Math.min(px(low ? 620 : 500), root.getWidth() - leftEdge - right - px(32)), WRAP, Gravity.CENTER)); veil.setVisibility(View.VISIBLE); bars();
         };
         dialog.run();
     }
@@ -224,9 +225,11 @@ public abstract class GameActivity<G> extends Activity {
     @Override public void onBackPressed() {
         if (dialog != null) { boolean leave = locked; close(); if (leave) home(); } else if (game != null) home(); else super.onBackPressed();
     }
-    @Override public void onWindowFocusChanged(boolean focused) {
-        super.onWindowFocusChanged(focused);
-        if (focused) getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+    /** The status and navigation bars stay in view, with the table's colour behind them. Their icons turn dark on the light table. */
+    private void bars() {
+        int f = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+        if (save.look.equals("light") && veil.getVisibility() != View.VISIBLE) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        View d = getWindow().getDecorView(); if (d.getSystemUiVisibility() != f) d.setSystemUiVisibility(f);
     }
     @Override protected void onDestroy() { later.removeCallbacksAndMessages(null); sound.close(); super.onDestroy(); }
 }

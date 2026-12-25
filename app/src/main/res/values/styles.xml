@@ -3,8 +3,8 @@
     <color name="table">#0F6A4E</color>
     <style name="App" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/felt</item>
-        <item name="android:statusBarColor">@color/felt</item>
-        <item name="android:navigationBarColor">@color/felt</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">#80102018</item>
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
     </style>
 </resources>
