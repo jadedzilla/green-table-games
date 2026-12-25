@@ -14,7 +14,7 @@ def svg(items):
     return re.sub(r'<group android:translateX="([^"]*)" android:translateY="([^"]*)">', r'<g transform="translate(\1 \2)">', s).replace("</group>", "</g>")
 tile = icons["tile"](35, 28, 38, 50, icons["BONE"], ("#2FAE57", "#1A7D3C"), "#DCCBA2", "#F6EACB", .62) + icons["carved"](icons["glyph"], 38, "#D3221F", "#1AFFFFFF", "#24060A1C")
 card = icons["card"](36, 28, 40, 54, "#D3DEDB", "#FFFFFF", icons["SPIDER"])
-text, half, top, bottom = words["draw"]("games", "GAMES", "#2fae57", "#1a7d3c")
+text, half, top, bottom = words["draw"]("games", "GAMES", "#0f6a4e", "#094936")  # the green of the games' background
 at = lambda x, y, k, turn, items: f'<g transform="translate({x} {y}) rotate({turn}) scale({k}) translate(-56 -55)">\n{svg(items)}\n</g>'
 SIDE = 442
 rest = text.split("\n", 1)[1]
