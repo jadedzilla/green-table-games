@@ -13,15 +13,17 @@ final class TileArt {
     static final int[] COLORS = {0xFFF2432F, 0xFFFFC928, 0xFF3FC463, 0xFF4299FF, 0xFFFF8CC6, 0xFFF8F3E6};
     private static final Block DARK = new Block(1, DEPTH, .14f, .5f, 0xFF46535A, 0xFF333E44, 0xFF46535A, 0xFF333E44, 0xFF1C2327, 0xFF2B343A), BACK = new Block(1, DEPTH, .14f, .5f, 0xFFBBA77E, 0xFF9C8860, 0xFFBBA77E, 0xFF9C8860, 0xFFDCCBA2, 0xFFF6EACB);
 
-    /** Circle, square, star, triangle, plus and diamond, in a 100 square. Sized to look equally big. */
+    /** Circle, square, five-pointed star, eight-pointed star, plus and diamond, in a 100 square. Sized to look equally big. */
     private static final Path[] SHAPES = new Path[6];
     static {
         Path circle = new Path(); circle.addCircle(50, 50, 32, Path.Direction.CW); SHAPES[0] = circle;
         SHAPES[1] = Pen.path("M23 23H77V77H23Z");
-        Path star = new Path(); for (int i = 0; i < 10; i++) { double a = Math.PI * i / 5, r = i % 2 == 0 ? 37 : 17; float x = (float) (50 + Math.sin(a) * r), y = (float) (53 - Math.cos(a) * r); if (i == 0) star.moveTo(x, y); else star.lineTo(x, y); } star.close(); SHAPES[2] = star;
-        SHAPES[3] = Pen.path("M50 19L83 77H17Z");
+        SHAPES[2] = star(5, 37, 17, 53); SHAPES[3] = star(8, 36, 23.5, 50); // the second has short, wide points, so the two stay easy to tell apart
         SHAPES[4] = Pen.path("M39 18H61V39H82V61H61V82H39V61H18V39H39Z");
         SHAPES[5] = Pen.path("M50 13L79 50L50 87L21 50Z");
+    }
+    private static Path star(int points, double out, double in, double y) {
+        Path p = new Path(); for (int i = 0; i < 2 * points; i++) { double a = Math.PI * i / points, r = i % 2 == 0 ? out : in; float px = (float) (50 + Math.sin(a) * r), py = (float) (y - Math.cos(a) * r); if (i == 0) p.moveTo(px, py); else p.lineTo(px, py); } p.close(); return p;
     }
     static void shape(Pen g, int shape, int color) { g.fill(SHAPES[shape], color); g.line(SHAPES[shape], color, 7); } // the line softens the corners
     /** A finished tile, or the back of one below 0. Slow enough that it belongs off the main thread. */
