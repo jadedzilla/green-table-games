@@ -61,9 +61,9 @@ public final class Art {
 
     /** The game's name in thick letters under a ribbon. The outlines come from web/<game>/logo.svg. */
     public static final class Logo extends View {
-        private final float width; private final int side, under; private final Consumer<Pen> emblem; private Bitmap pic;
-        /** Width of the drawing, colours of the letters' sides, and the small picture drawn over one of the letters. */
-        public Logo(Context c, String name, float width, int side, int under, Consumer<Pen> emblem) { super(c); this.width = width; this.side = side; this.under = under; this.emblem = emblem; setContentDescription(name); }
+        private final float width; private final int side, under, face, rim; private final Consumer<Pen> emblem; private Bitmap pic;
+        /** Width of the drawing, colours of the letters' sides, front and shaded front edge, and the small picture drawn over one of the letters. */
+        public Logo(Context c, String name, float width, int side, int under, int face, int rim, Consumer<Pen> emblem) { super(c); this.width = width; this.side = side; this.under = under; this.face = face; this.rim = rim; this.emblem = emblem; setContentDescription(name); }
         @Override protected void onSizeChanged(int w, int h, int a, int b) {
             if (w <= 0 || h <= 0) return; pic = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); Canvas c = new Canvas(pic); float s = Math.min(w / width, h / 261.6f);
             c.translate(w / 2f, h / 2f); c.scale(s, s); c.translate(0, 222.6f - 261.6f / 2); paint(c);
@@ -74,8 +74,8 @@ public final class Art {
             p.setColor(Pen.INK); p.setStyle(Paint.Style.FILL_AND_STROKE); p.setStrokeWidth(14); for (int i = 9; i >= 0; i--) at(c, word, p, i * 13 / 9f, 0);
             p.setStyle(Paint.Style.FILL); p.setColor(under); for (int i = 9; i >= 0; i--) at(c, word, p, i * 13 / 9f, 0);
             p.setColor(side); for (int i = 9; i > 1; i--) at(c, word, p, i * 13 / 9f, -2.5f);
-            p.setColor(0xFFD3DEDB); c.drawPath(word, p);
-            Path light = new Path(); word.offset(-3.5f, -3.5f, light); light.op(word, Path.Op.INTERSECT); p.setColor(0xFFFFFFFF); c.drawPath(light, p);
+            p.setColor(rim); c.drawPath(word, p);
+            Path light = new Path(); word.offset(-3.5f, -3.5f, light); light.op(word, Path.Op.INTERSECT); p.setColor(face); c.drawPath(light, p);
             c.save(); emblem.accept(g); c.restore();
             String[] part = {"logo-tails", "logo-folds", "logo-band"}; int[] col = {0xFFCF8F1D, 0xFF7D4F0C, 0xFFF0B93A}; p.setStrokeWidth(5);
             for (int i = 0; i < 3; i++) { Path d = Pen.outline(part[i]); p.setStyle(Paint.Style.FILL); p.setColor(col[i]); c.drawPath(d, p); p.setStyle(Paint.Style.STROKE); p.setColor(Pen.INK); c.drawPath(d, p); }
