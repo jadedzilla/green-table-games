@@ -11,5 +11,6 @@ let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>
 window.setSafe=(t,r,b,l)=>{const e=document.documentElement.style;e.setProperty('--nt',t+'px');e.setProperty('--nr',r+'px');e.setProperty('--nb',b+'px');e.setProperty('--nl',l+'px');G?measure():home()};
 if(window.Native&&Native.safe){const v=Native.safe().split(',').map(Number);if(v.length==4)setTimeout(()=>setSafe(...v))}
 if(S.look==='leather')S.look='brown'; // its name in Mahjong 1.18 and Spider 1.6
+if(S.look==='light'||S.look==='dark')S.look='green'; // offered up to 1.0.4
 refresh();
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('700 20px Atk'),document.fonts.load('400 20px Atk')]).then(refresh,()=>{});

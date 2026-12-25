@@ -65,5 +65,5 @@ const settings=()=>{const d=document.createElement('div');
  for(const[k,t,s]of[['sound','Sound',''],...SWITCHES]){
   const r=document.createElement('div'),l=document.createElement('span'),b=document.createElement('button');r.className='row';l.textContent=t;if(s){const m=document.createElement('small');m.textContent=s;l.append(m)}
   const set=()=>{b.textContent=S[k]?'On':'Off';b.className=S[k]?'on':'';b.setAttribute('aria-label',t+(S[k]?' on':' off'))};set();b.onclick=()=>{S[k]=!S[k];set();save();refresh()};r.append(l,b);d.append(r)}
- const L=document.createElement('div');L.className='three looks';choices(L,[['green','Green'],['light','Light green'],['dark','Dark green'],['brown','Brown']],()=>S.look,k=>{S.look=k;save();refresh()});
+ const L=document.createElement('div');L.className='three looks';choices(L,[['green','Green'],['red','Red'],['blue','Blue'],['brown','Brown']],()=>S.look,k=>{S.look=k;save();refresh()});
  d.append(L);dialog('Settings','',[['Done',null,1]],{body:d})};

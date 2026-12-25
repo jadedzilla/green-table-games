@@ -64,8 +64,8 @@ public abstract class GameActivity<G> extends Activity {
     protected Object[][] menuExtras() { return new Object[0][]; }
 
     // ---------- shared state ----------
-    private static final String[][] LOOKS = {{"green", "Green"}, {"light", "Light green"}, {"dark", "Dark green"}, {"brown", "Brown"}};
-    private static final int[][] FELT = {{0xFF0F6A4E, 0xFF0B563F, 0xFF07402F}, {0xFF7FB48C, 0xFF6DA77E, 0xFF5C9A70}, {0xFF0B3D2E, 0xFF083024, 0xFF05231A}, {0xFF8F5631, 0xFF6F3F23, 0xFF452412}};
+    private static final String[][] LOOKS = {{"green", "Green"}, {"red", "Red"}, {"blue", "Blue"}, {"brown", "Brown"}};
+    private static final int[][] FELT = {{0xFF0F6A4E, 0xFF0B563F, 0xFF07402F}, {0xFF9E2532, 0xFF7E1A27, 0xFF500E19}, {0xFF1F5C9C, 0xFF17487D, 0xFF0C2B50}, {0xFF8F5631, 0xFF6F3F23, 0xFF452412}};
     private final Handler later = new Handler(Looper.getMainLooper()); private final Sound sound = new Sound();
     private Store save; private G game; private TextView left, toast; private Key undo;
     private Frame root; private FrameLayout screen, veil; private float dp; private int top, right, bottom, leftEdge;
@@ -104,8 +104,8 @@ public abstract class GameActivity<G> extends Activity {
     protected final boolean wide() { return root.getWidth() > root.getHeight(); }
     private boolean narrow() { return vw(100) <= 480; }
     protected final boolean low() { return vh(100) <= 480; }
+    /** The colour chosen in Settings. Light and dark green, offered up to 1.0.4, are now plain green. */
     private int look() { for (int i = 0; i < 4; i++) if (LOOKS[i][0].equals(save.look)) return i; return 0; }
-    private int onFelt() { return look() == 1 ? 0xFF0C2A1C : Key.PAPER; }
     protected static final int FILL = ViewGroup.LayoutParams.MATCH_PARENT, WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
     protected final LinearLayout stack(boolean across) { LinearLayout l = new LinearLayout(this); l.setOrientation(across ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL); return l; }
     protected final void add(LinearLayout to, View v, int w, int h, double gap) {
@@ -130,7 +130,7 @@ public abstract class GameActivity<G> extends Activity {
         LinearLayout p = stack(false); p.setPadding(leftEdge, top + px(vh(wide() ? 3 : 6)), right, 0); screen.addView(p);
         double tall = low() ? vh(26) : wide() ? Math.min(vh(27), 230) : narrow() ? Math.min(vh(21), vw(42)) : Math.min(Math.min(vh(20), vw(34)), 210);
         add(p, logo(), px(Math.min(vw(90), 640)), px(tall), 0);
-        if (!low()) { int k = save.streakNow(); TextView s = Key.text(this, k > 1 ? k + " days in a row" : wins(), 20, false, onFelt()); s.setMinHeight(px(28)); add(p, s, WRAP, WRAP, wide() ? 8 : narrow() ? 10 : 12); }
+        if (!low()) { int k = save.streakNow(); TextView s = Key.text(this, k > 1 ? k + " days in a row" : wins(), 20, false, Key.PAPER); s.setMinHeight(px(28)); add(p, s, WRAP, WRAP, wide() ? 8 : narrow() ? 10 : 12); }
         boolean fan = !wide() && !narrow() && !low(); if (fan) { double m = Math.min(vw(100), vh(100)); add(p, samples(), px(Math.min(m * .74, 520)), px(Math.min(m * .26, 190)), vh(2.5)); }
         int min = low() ? 46 : 56, pad = low() ? 5 : 12, note = low() ? 15 : 17; double gap = (low() ? 10 : wide() ? 14 : 18) - 4; boolean on = dailyStarted(); String[] main = mainButton(); LinearLayout menu = stack(false); String part = on ? dailyNote() : null;
         add(menu, new Key(this, Key.Style.RED, low() ? 54 : 82, 22, low() ? 6 : 12).label(main[0], low() ? 22 : 27).small(main[1], note).tap(() -> { start(false, false); if (!save.seen) { save.seen = true; save.save(); howTo(); } }), FILL, WRAP, 0);
@@ -152,7 +152,7 @@ public abstract class GameActivity<G> extends Activity {
         screen.addView(table(game, stage, rack), new FrameLayout.LayoutParams(FILL, FILL));
         toast = Key.text(this, "", 18, true, Key.DARK); toast.setBackground(card(Key.PAPER, 22, 2.5)); toast.setPadding(px(22), px(10), px(22), px(10)); toast.setAlpha(0); FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); tp.setMargins(px(12), 0, px(12), px(14)); stage.addView(toast, tp);
 
-        TextView name = Key.text(this, title(game), 22, true, onFelt()); left = Key.text(this, "", low() ? 15 : 17, false, onFelt()); LinearLayout title = stack(false); title.setGravity(Gravity.CENTER); title.addView(name, new LinearLayout.LayoutParams(FILL, WRAP)); title.addView(left, new LinearLayout.LayoutParams(FILL, WRAP));
+        TextView name = Key.text(this, title(game), 22, true, Key.PAPER); left = Key.text(this, "", low() ? 15 : 17, false, Key.PAPER); LinearLayout title = stack(false); title.setGravity(Gravity.CENTER); title.addView(name, new LinearLayout.LayoutParams(FILL, WRAP)); title.addView(left, new LinearLayout.LayoutParams(FILL, WRAP));
         Key back = new Key(this, Key.Style.PAPER, 56, 0, 0).icon(Art.Icon.HOME).tap(this::home), menu = new Key(this, Key.Style.PAPER, 56, 0, 0).icon(Art.Icon.MENU).tap(this::paused); back.setContentDescription("Home"); menu.setContentDescription("Game menu");
         LinearLayout bar = stack(true); bar.setGravity(Gravity.CENTER_VERTICAL); int sq = px(56); bar.addView(back, new LinearLayout.LayoutParams(sq, WRAP));
         bar.addView(wide ? new View(this) : title, new LinearLayout.LayoutParams(0, wide ? 1 : WRAP, 1)); bar.addView(menu, new LinearLayout.LayoutParams(sq, WRAP));
@@ -229,10 +229,9 @@ public abstract class GameActivity<G> extends Activity {
     @Override public void onBackPressed() {
         if (dialog != null) { boolean leave = locked; close(); if (leave) home(); } else if (game != null) home(); else super.onBackPressed();
     }
-    /** The status and navigation bars stay in view, with the table's colour behind them. Their icons turn dark on the light table. */
+    /** The status and navigation bars stay in view, with the table's colour behind them. */
     private void bars() {
         int f = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
-        if (save.look.equals("light") && veil.getVisibility() != View.VISIBLE) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         View d = getWindow().getDecorView(); if (d.getSystemUiVisibility() != f) d.setSystemUiVisibility(f);
     }
     @Override protected void onDestroy() { later.removeCallbacksAndMessages(null); sound.close(); super.onDestroy(); }

@@ -34,7 +34,7 @@ for(let L=from;L<=to;L++){ok(await playOut(p)=='done','level '+L+' finished');aw
 const daily=async()=>{const p=await open(800,1280);await p.click('#day');await p.waitForTimeout(1200);await shot(p,'daily-p');ok(await playOut(p)=='done','daily finished');await p.waitForTimeout(900);ok(await p.evaluate(()=>HM.S.streak)==1,'streak');
 };
 const wide=async()=>{const q=await open(1280,800);await shot(q,'home-l');await whole(q,'fire-l');await q.evaluate(()=>{HM.S.level=12;HM.S.seen=true});await q.click('#go');await q.waitForTimeout(1200);await playOut(q,3);await q.waitForTimeout(700);await shot(q,'l12-l');
-await q.evaluate(()=>{HM.S.look='dark'});await q.click('#opt');await q.click('#box >> text=Settings');await q.click('text=Light green');await shot(q,'settings');await q.click('text=Done');await shot(q,'light');
+await q.evaluate(()=>{HM.S.look='blue'});await q.click('#opt');await q.click('#box >> text=Settings');await q.click('#box >> text="Red"');await shot(q,'settings');await q.click('text=Done');await shot(q,'light');
 ok(await q.evaluate(()=>onBack())===true&&await q.evaluate(()=>onBack())===false,'back button');
 const s=await b.newPage({viewport:{width:860,height:1360}});await s.goto(q.url());await s.waitForTimeout(300);await s.evaluate(()=>{document.body.innerHTML='';document.body.style.cssText='background:#1a5a39;overflow:auto';for(let i=0;i<42;i++)document.body.append(HM.makeTile(i,90,120))});await shot(s,'tiles');
 };

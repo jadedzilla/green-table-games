@@ -2,9 +2,9 @@
 /* safe areas: the Android app reports the camera hole and rounded corners as --n*, browsers use env() */
 :root{--st:max(var(--nt,0px),env(safe-area-inset-top,0px));--sr:max(var(--nr,0px),env(safe-area-inset-right,0px));--sb:max(var(--nb,0px),env(safe-area-inset-bottom,0px));--sl:max(var(--nl,0px),env(safe-area-inset-left,0px))}
 :root{--felt:#0f6a4e;--mid:#0b563f;--deep:#07402f;--paper:#fdf8ec;--ink:#173a29;--red:#bd2f1f;--gold:#f0b93a;--line:#d9ccb0}
-:root[data-look=light]{--felt:#7fb48c;--mid:#6da77e;--deep:#5c9a70}
+:root[data-look=red]{--felt:#9e2532;--mid:#7e1a27;--deep:#500e19}
 :root[data-look=brown]{--felt:#8f5631;--mid:#6f3f23;--deep:#452412}
-:root[data-look=dark]{--felt:#0b3d2e;--mid:#083024;--deep:#05231a}
+:root[data-look=blue]{--felt:#1f5c9c;--mid:#17487d;--deep:#0c2b50}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--deep)}
 body{font:18px/1.4 Atk,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -22,7 +22,6 @@ svg.i{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stro
 h1{width:min(90vw,640px);line-height:0}
 #logo{width:100%;height:min(20vh,34vw,210px)}
 #streak{color:var(--paper);margin-top:12px;font-size:20px;min-height:28px}
-:root[data-look=light] #streak,:root[data-look=light] #top{color:#0c2a1c}
 #fan{width:min(74vmin,520px);height:min(26vmin,190px);margin:2.5vh 0 3vh}
 .menu{display:grid;gap:18px;width:min(400px,86vw)}
 .menu .main{font-size:27px;min-height:82px}
