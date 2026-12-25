@@ -2,7 +2,7 @@
 
 # Green Table Games
 
-A collection of ad-free, non-predatory mobile games for Android, targeted at seniors, built from one project into two multiple clearly labelled Android apps.
+A collection of ad-free, non-predatory mobile games for Android, targeted at seniors, built from one project into two clearly labelled Android apps.
 No ads, no account, no internet permission, no scams.
 
 I got mad seeing my grandmother get 12 "YOUR CREDIT CARD IS BEING STOLEN AND YOU HAVE A VIRUS AND ITS EATING YOUR GOLDFISH" scam ads on a "Mahjong For Seniors" app on her Kindle Fire. I couldnt find any good alternatives, so I made some.
