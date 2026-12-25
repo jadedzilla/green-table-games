@@ -1,3 +1,11 @@
 package com.greentable.mahjong;
-/** Reads web saves, one a line, and prints what the native app would write back. */
-public class MahjongSaves { public static void main(String[] a) throws Exception { for (String s : java.nio.file.Files.readAllLines(java.nio.file.Paths.get(a[0]))) { com.greentable.app.FakePrefs p = new com.greentable.app.FakePrefs(s); new Save(p.prefs).save(); System.out.println(p.text); } } }
+import com.greentable.app.FakePrefs;
+import java.nio.file.*;
+import org.json.JSONObject;
+/** Reads saved games, one a line, as versions before 1.0 wrote them. Each must be written back with nothing lost. */
+public class MahjongSaves {
+    public static void main(String[] a) throws Exception {
+        int n = 0, ok = 0; for (String s : Files.readAllLines(Paths.get(a[0]))) { FakePrefs p = new FakePrefs(s); new Save(p.prefs).save(); n++; if (new JSONObject(s).similar(new JSONObject(p.text))) ok++; else System.out.println("save " + n + " changed"); }
+        System.out.println("Mahjong: " + ok + " of " + n + " old saves carried over whole"); if (ok < n) System.exit(1);
+    }
+}

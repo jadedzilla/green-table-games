@@ -33,7 +33,7 @@ class Table:  # the same sizing as TableView
 
 sh(f"pm clear {app.id}; logcat -c"); app.start(); ok(wait("Play deal 1", 90), "opens on the home screen"); time.sleep(3); shot("1-home"); u = ui(); click("Two suits", u); u = ui(); ok(find("Two suits, medium", u), "suits can be chosen"); shot("2-home-two"); click("One suit", u)
 click("Play deal 1"); ok(wait("How to play"), "first game explains the rules"); shot("3-how"); click("Got it"); time.sleep(3); u = ui(); shot("4-table"); ok(find("0 of 8 runs done", u) and find("Deal (5)", u), "a new deal"); T = Table(u, dp()); first = save()["games"]["s1"]; key = lambda g: (g["cols"], g["stock"], g["done"])
-sol = (pathlib.Path(__file__).parent / "../web/spider/deals-1.txt").read_text().split("\n")[0].split()[1:]; plan = [m if m == "D" else tuple(map(int, m.split(","))) for m in sol]
+sol = (pathlib.Path(__file__).parent / "../tools/spider/deals-1.txt").read_text().split("\n")[0].split()[1:]; plan = [m if m == "D" else tuple(map(int, m.split(","))) for m in sol]
 click("Hint", u); shot("5-hint"); g = Game(first); f, t, n = plan[0]
 touch([(T.drag(g, f, t, n), 500)], app); time.sleep(1.5); s = save()["games"]["s1"]; ok([(q["f"], q["t"], q["n"]) for q in s["undo"]] == [plan[0]], "a drag moves a card"); click("Undo", u); ok(key(save()["games"]["s1"]) == key(first), "undo puts it back")
 x, y = T.at(g, f, 1); sh(f"input swipe {int(x)} {int(y)} {int(x)} {int(T.bottom - 20)} 250"); time.sleep(1.5); ok(not save()["games"]["s1"]["undo"], "a stray drop goes back")

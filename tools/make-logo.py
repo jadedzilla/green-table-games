@@ -1,4 +1,4 @@
-"""Draws each game's logo into web/<game>/logo.svg, and the one for all the games into logo.svg in the main folder. Only needed to change a logo (needs: pip install fonttools brotli shapely).
+"""Draws each game's logo into art/, and the one for all the games into logo.svg in the main folder. Only needed to change a logo (needs: pip install fonttools brotli shapely).
 Letters are Lilita One outlines, built like the game pieces: white face, coloured thickness, one ink line outside."""
 import math, pathlib
 from fontTools.pens.recordingPen import RecordingPen
@@ -11,7 +11,7 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.boundsPen import BoundsPen
-root = pathlib.Path(__file__).resolve().parents[3]
+root = pathlib.Path(__file__).resolve().parents[1]
 font = TTFont(root / "fonts/lilita-one-latin-400-normal.woff2"); gs = font.getGlyphSet(); cmap = font.getBestCmap()
 INK, GOLD = "#10231d", ("#ffd869", "#ecae2d", "#a56a0c")
 def bounds(ch):
@@ -100,7 +100,7 @@ def logo(game, word, fade):
 <g stroke="{INK}" stroke-width="5" stroke-linejoin="round"><path d="{tail(-1)}{tail(1)}" fill="#cf8f1d"/><path d="{fold(-1)}{fold(1)}" fill="#7d4f0c"/><path d="{band}" fill="url(#lr)"/></g>
 <path d="{small}" fill="{INK}"/>
 </svg>'''
-    (root / ("logo.svg" if game == "games" else f"web/{game}/logo.svg")).write_text(svg + "\n"); print(game, len(svg), "bytes", n(2*half), "x", n(bottom-top))
+    (root / ("logo.svg" if game == "games" else f"art/{game}.svg")).write_text(svg + "\n"); print(game, len(svg), "bytes", n(2*half), "x", n(bottom-top))
 logo("mahjong", "MAHJONG", ("#43cf72", "#23954a", "#0a3d1d"))
 logo("spider", "SPIDER", ("#f0604a", "#c5321f", "#4f0d06"))
 logo("sixes", "SIXES", ("#55a9ff", "#1d66c4", "#08264f"))

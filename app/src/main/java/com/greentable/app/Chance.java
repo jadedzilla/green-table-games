@@ -3,9 +3,9 @@ package com.greentable.app;
 import java.util.List;
 import java.util.function.DoubleSupplier;
 
-/** Repeatable chance, the same sequence as the web version. Plain Java. */
+/** Repeatable chance: a seed always gives the same sequence, so levels and daily games are the same for everyone. Plain Java. */
 public final class Chance {
-    /** Lehmer generator, the same sequence as the web version. */
+    /** Lehmer generator. */
     public static DoubleSupplier rng(long seed) {
         long[] s = {seed % 2147483646L + 1};
         DoubleSupplier f = () -> (s[0] = s[0] * 48271 % 2147483647L) / 2147483647.0;

@@ -7,7 +7,7 @@ import android.graphics.Path;
 import com.greentable.app.Block;
 import com.greentable.app.Pen;
 
-/** The 42 tile pictures and the cel-shaded tile around them. The same drawings as the web version. */
+/** The 42 tile pictures and the cel-shaded tile around them. */
 final class TileArt {
     static final float DEPTH = .15f;
     private static final int NAVY = 0xFF1F3F94, RED = 0xFFD3221F, GRN = 0xFF14803C, GOLD = 0xFFDC941B, WHITE = 0xFFFFFFFF, BONE = 0xFFF6EACB, BARK = 0xFF7A4A2A;

@@ -16,9 +16,10 @@ I got mad seeing my grandmother get 12 "YOUR CREDIT CARD IS BEING STOLEN AND YOU
 - `app/src/main/`: everything the apps share: home screen, dialogs, settings, buttons, saving, sound, logo (`GameActivity`, `Store`, `Art`, `Block`, `Key`, `Sound`, `Pen`). A change here reaches them all.
 - `app/src/mahjong/`: `Rules` (boards), `TileArt`, `BoardView` (the table), `Save`, `MainActivity` (screens).
 - `app/src/spider/`: `Rules` (deals, moves, hints), `CardArt`, `TableView`, `Save`, `MainActivity`.
-- `app/src/sixes/`: `Rules` (moves, scoring, computer players), `TileArt`, `TableView`, `Save`, `MainActivity`. Android only, no browser version.
-- `app/src/*/assets/`: fonts, outlines and Spider's list of deals, made from `web/` and `fonts/` by `tools/make-assets.py`. Run it after changing those.
-- `web/`: the browser versions and the logos (drawn by `web/shared/tools/make-logo.py`). `python3 build-web.py` puts each one together as a single page in `web/out/`.
+- `app/src/sixes/`: `Rules` (moves, scoring, computer players), `TileArt`, `TableView`, `Save`, `MainActivity`.
+- `app/src/*/assets/`: fonts, outlines and Spider's list of deals, made from `fonts/`, `art/` and `tools/spider/` by `tools/make-assets.py`. Run it after changing those.
+- `art/`: the games' logos, drawn by `tools/make-logo.py`.
+- `tools/spider/`: the deals known to be winnable, each with a full solution, and the solver that found them.
 - `keys/`: signing keys and their passwords. Keep this folder private and backed up. It is not in the public repository.
 
 ## Building (needs the Android SDK)
@@ -39,16 +40,13 @@ It needs one repository secret, `SIGNING_KEYS`: the `keys/` folder packed into t
 `tar -cz -C keys keys.properties mahjong.keystore spider.keystore sixes.keystore | base64 -w0`. Anyone who has that text can sign apps as you, so paste it only into the secret.
 
 The app IDs, the `MainActivity` names and the save files (`game`, `spider` and `sixes`) must stay as they are, or updates lose shortcuts and progress.
-Saves use the web versions' format. The save as the last web-based version left it is kept once more under `save-v2`.
+Saves use the format of the web-based versions from before 1.0. The save as the last of those left it is kept once more under `save-v2`.
 
 ## Checking
-- `node tests/native.js <work-folder>`: boards, deals, hints and saves are the same as the web versions', and Sixes keeps to its rules (needs Java, Playwright and `ANDROID_HOME`).
+- `tests/check.sh <work-folder>`: levels, daily games and hints haven't changed, old saves still open, and Sixes keeps to its rules (needs Java and `ANDROID_HOME`).
 - `python3 tests/play-mahjong.py <screenshot-folder>` and `python3 tests/play-spider.py <screenshot-folder>`: play the installed app on an emulator, upright.
-- `node tests/mahjong.js [screenshot-folder]` and `node tests/spider.js [screenshot-folder]`: the browser versions.
 
-`web/spider/deals-*.txt` lists the deals known to be winnable, each with a full solution, found by `web/spider/tools/solve.cpp`.
-
-The icons are drawn by `tools/make-icons.py`, and `logo.svg` by `web/shared/tools/make-logo.py`.
+The icons are drawn by `tools/make-icons.py`, and `logo.svg` by `tools/make-logo.py`.
 
 Fonts: Atkinson Hyperlegible, plus Yuji Boku (tiles) and Lilita One (logos) as outlines, all under the SIL Open Font License (see `fonts/`).
 

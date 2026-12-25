@@ -1,3 +1,0 @@
-#rack{height:clamp(56px,10vh,140px);margin:0 14px}
-@media(orientation:landscape){#rack{grid-area:2/2;height:auto;margin:10px 16px 10px 0}}
-@media(max-height:480px){#rack{margin-top:4px;margin-bottom:6px}}

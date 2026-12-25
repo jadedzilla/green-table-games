@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Spider's deals, moves and hints. Plain Java, the same results as the web version. */
+/** Spider's deals, moves and hints. Plain Java. */
 final class Rules {
     private Rules() { }
     static final class Card { final int rank, suit, id; boolean up; Card(int rank, int suit, boolean up, int id) { this.rank = rank; this.suit = suit; this.up = up; this.id = id; } } // rank 1-13, suit 0-3
@@ -22,7 +22,7 @@ final class Rules {
         boolean daily() { return slot.equals("daily"); }
     }
 
-    // ---------- deals. Every number on the list is a deal that web/spider/tools/solve.cpp has won ----------
+    // ---------- deals. Every number on the list is a deal that tools/spider/solve.cpp has won ----------
     private static final Map<Integer, long[]> SEEDS = new HashMap<>();
     /** Each line: number of suits, then the deals for it. */
     static void loadDeals(List<String> lines) { for (String s : lines) { long[] n = Arrays.stream(s.split(" ")).mapToLong(Long::parseLong).toArray(); SEEDS.put((int) n[0], Arrays.copyOfRange(n, 1, n.length)); } }

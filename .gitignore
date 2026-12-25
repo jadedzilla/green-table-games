@@ -3,9 +3,6 @@ build/
 local.properties
 __pycache__/
 
-# Made by build-web.py
-web/out/
-
 # Built apps
 *.apk
 

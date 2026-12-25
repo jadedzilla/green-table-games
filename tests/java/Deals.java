@@ -1,7 +1,7 @@
 package com.greentable.spider;
 import java.nio.file.*;
 import java.util.*;
-/** Plays every shipped deal to its known win and undoes it back, then prints what the hints do on each deal for native.js. */
+/** Plays every shipped deal to its known win and undoes it back, then prints what the hints do on each deal for check.sh. */
 public class Deals {
     static String show(Rules.Game g) { StringBuilder b = new StringBuilder(); for (List<List<Rules.Card>> q : Arrays.asList(g.cols, g.stock, g.done)) { for (List<Rules.Card> p : q) { for (Rules.Card c : p) b.append(c.rank).append('.').append(c.suit).append(c.up ? 'u' : 'd').append(c.id).append(' '); b.append('/'); } b.append('|'); } return b.toString(); }
     public static void main(String[] a) throws Exception {

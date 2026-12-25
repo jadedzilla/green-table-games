@@ -1,6 +1,6 @@
 package com.greentable.mahjong;
 import java.util.*;
-/** Prints boards for compare.js, and checks that shuffles stay solvable. */
+/** Prints boards for check.sh, and checks that shuffles stay solvable. */
 public class Boards {
     static void print(int l, long s, boolean e, boolean t) { StringBuilder b = new StringBuilder(l + "," + s + "," + e + "," + t);
         for (Rules.Tile q : Rules.deal(l, s, e, t)) b.append(' ').append((int) q.x).append(',').append((int) q.y).append(',').append(q.z).append(',').append(q.face); System.out.println(b); }

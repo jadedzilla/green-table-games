@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.function.DoubleSupplier;
 import java.util.function.IntPredicate;
 
-/** Layouts, dealing and the open-tile rule. Plain Java. Deals exactly the same boards as the web version. */
+/** Layouts, dealing and the open-tile rule. Plain Java. A level or day always gives the same board. */
 final class Rules {
     static final int FACES = 42;
 
@@ -101,7 +101,7 @@ final class Rules {
     private static double compare(List<Tile> T, int a, int b, DoubleSupplier r) { return T.get(b).z - T.get(a).z + (r.getAsDouble() - .5) * 3; }
     /**
      * Higher tiles first, with some chance mixed in. Written out rather than using sort(): the comparison is random,
-     * which sort() may reject, and going through the same steps as a current browser gives the same boards as the web version.
+     * which sort() may reject, and these steps keep the boards the same as they have always been.
      */
     private static void highFirst(List<Integer> f, List<Tile> T, DoubleSupplier r) {
         int n = f.size(), run = 1;

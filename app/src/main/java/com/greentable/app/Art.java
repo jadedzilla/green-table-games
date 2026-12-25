@@ -60,7 +60,7 @@ public final class Art {
         return u > cuts[0] ? 4 : u > cuts[1] ? 3 : u > cuts[2] ? 2 : h <= 480 * dp ? 0 : 1; // short screens keep the middle clear for the buttons
     }
 
-    /** The game's name in thick letters under a ribbon. The outlines come from web/<game>/logo.svg. */
+    /** The game's name in thick letters under a ribbon. The outlines come from art/<game>.svg. */
     public static final class Logo extends View {
         private final float width; private final int[] fade; private final Consumer<Pen> emblem; private Bitmap pic;
         /** Width of the drawing, the fade on the letters' sides from the middle out, and the small picture drawn over one of the letters. */
