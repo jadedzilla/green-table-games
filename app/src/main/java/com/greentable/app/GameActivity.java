@@ -121,7 +121,7 @@ public abstract class GameActivity<G> extends Screen {
     }
     protected final Key tool(Art.Icon i, String name, Runnable r) {
         boolean flat = low() || !wide() && !narrow(); Key k = new Key(this, Key.Style.PAPER, (float) (low() ? 50 : wide() ? Math.min(84, vh(17)) : 68), low() ? 2 : 6, low() ? 2 : 6).icon(i).label(name, !flat && !wide() ? 16 : 19).tap(r);
-        if (flat) k.setOrientation(LinearLayout.HORIZONTAL); LinearLayout.LayoutParams p = (LinearLayout.LayoutParams) k.title.getLayoutParams(); if (flat) p.leftMargin = px(low() ? 8 : 10); else p.topMargin = px(wide() ? 4 : 2); return k;
+        if (flat) k.setOrientation(LinearLayout.HORIZONTAL); k.gap(k.title, !flat ? 0 : low() ? 8 : 10, flat ? 0 : wide() ? 4 : 2); return k;
     }
     /** Brings the text and buttons around the table up to date. */
     protected void status() { left.setText(left(game)); undo.able(canUndo(game)); }

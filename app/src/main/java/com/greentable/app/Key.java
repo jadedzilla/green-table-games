@@ -34,8 +34,11 @@ public final class Key extends LinearLayout {
     /** Colours of its own: in the light, away from it, and the side. */
     public Key hue(int... colors) { hue = colors; shine = null; invalidate(); return this; }
     public Key icon(Art.Icon i) { addView(icon = new Art.IconView(getContext(), i, style.text), 0, new LayoutParams(px(28), px(28))); return this; }
-    public Key label(String s, float size) { title = set(new Name(getContext()), s, size, true, style.text); addView(title, new LayoutParams(-2, -2)); return this; }
-    public Key small(String s, float size) { small = set(new Name(getContext()), s, size, false, style.text); LayoutParams l = new LayoutParams(-2, -2); l.topMargin = px(2); addView(small, l); return this; }
+    public Key label(String s, float size) { title = set(new Name(getContext()), s, size, true, style.text); addView(title, new LayoutParams(-2, -2)); gap(title, 0, 0); return this; }
+    public Key small(String s, float size) { small = set(new Name(getContext()), s, size, false, style.text); addView(small, new LayoutParams(-2, -2)); gap(small, 0, 2); return this; }
+    private static int room(TextView t) { return (int) Math.ceil(t.getTextSize() * .1f) + 1; }
+    /** Space before the words on a button, in dp. */
+    void gap(TextView t, float left, float top) { int m = room(t); ((LayoutParams) t.getLayoutParams()).setMargins(px(left) - m, px(top) - m, -m, -m); t.requestLayout(); }
     public Key tap(Runnable r) { setOnClickListener(v -> r.run()); return this; }
 
     /** Makes this another button: a new colour, picture and name. */
@@ -65,14 +68,14 @@ public final class Key extends LinearLayout {
         c.save(); c.translate(0, y); p.setColor(isFocused() ? 0xFFF0B93A : Pen.INK); c.drawRoundRect(0, 0, w, h, r, r, p); p.setColor(0xFF000000); p.setShader(shine); c.drawRoundRect(line, line, w - line, h - line, r - line, r - line, p); p.setShader(null);
         super.draw(c); c.restore();
     }
-    /** Words on a button. White ones have an ink outline, as on the games' buttons. */
+    /** Words on a button. White ones have an ink outline, as on the games' buttons. The outline has room inside the view, so it can't be cut off at the ends; margins below zero make up for that room. */
     private static final class Name extends TextView {
         Name(Context c) { super(c); }
+        @Override public void setTextSize(int unit, float size) { super.setTextSize(unit, size); int m = room(this); setPadding(m, m, m, m); }
         @Override protected void onDraw(Canvas c) {
-            Layout l = getLayout(); if (l != null && getCurrentTextColor() == 0xFFFFFFFF) {
-                Paint p = getPaint(); p.setColor(Pen.INK); p.setStyle(Paint.Style.STROKE); p.setStrokeJoin(Paint.Join.ROUND); p.setStrokeWidth(getTextSize() * .2f); c.save(); c.translate(getCompoundPaddingLeft(), getExtendedPaddingTop()); l.draw(c); c.restore(); p.setStyle(Paint.Style.FILL);
-            }
-            super.onDraw(c);
+            Layout l = getLayout(); if (l == null || getCurrentTextColor() != 0xFFFFFFFF) { super.onDraw(c); return; }
+            Paint p = getPaint(); c.save(); c.translate(getCompoundPaddingLeft(), getExtendedPaddingTop());
+            p.setColor(Pen.INK); p.setStyle(Paint.Style.STROKE); p.setStrokeJoin(Paint.Join.ROUND); p.setStrokeWidth(getTextSize() * .2f); l.draw(c); p.setStyle(Paint.Style.FILL); p.setColor(0xFFFFFFFF); l.draw(c); c.restore();
         }
     }
     @Override public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo i) { super.onInitializeAccessibilityNodeInfo(i); i.setClassName("android.widget.Button"); }
