@@ -23,7 +23,7 @@ public final class MainActivity extends Screen {
         {com.greentable.checkers.MainActivity.class, "checkers", 0xFFFFBC5C, 0xFFC0690C, "1-2 players"}, {com.greentable.reversi.MainActivity.class, "reversi", 0xFF93A2AA, 0xFF434F56, "1-2 players"}, {com.greentable.catdoku.MainActivity.class, "catdoku", 0xFFFF9AC9, 0xFFC23F82, "1 player"}};
     /** Each box's width, and how far it lies from the middle, both for the width of the stack. From the top down. */
     private static final double[][] LIES = {{.80, .03}, {.86, -.035}, {.90, .03}, {.89, -.02}, {.94, .02}, {.90, -.03}, {1, 0}};
-    private static final double LID = .5; // the height of the lid on top, for the height of a box
+    private static final double LID = .13, DEEP = .5; // how much of each lid is seen, and how far back the shadow reaches, both for the height of a box
 
     @Override protected Store settle() { return new Shared(getSharedPreferences("games", MODE_PRIVATE)); }
     @Override protected void leave() { }
@@ -39,14 +39,14 @@ public final class MainActivity extends Screen {
         double gear = narrow() ? 48 : 56, foot = low() ? 14 : wide() ? 40 : narrow() ? 26 : 44, logo, logoX, logoY, gearX, gearY, room, wide, x;
         if (wide()) { room = h - foot - (low() ? 6 : 36); wide = Math.min(w * .53, 760); logo = Math.min(w * .37, 520); double lh = logo * LOGO, gap = low() ? 14 : 28; logoX = (w - wide - Math.max(w * .05, 30) - logo) / 2; logoY = (h - lh - gap - gear) / 2; gearX = logoX + (logo - gear) / 2; gearY = logoY + lh + gap; }
         else { logo = Math.min(w * (narrow() ? .74 : .63), 560); logoX = (w - logo) / 2; logoY = narrow() ? 40 : 28; gearX = w - gear - (narrow() ? 14 : 22); gearY = narrow() ? 6 : 14; room = h - foot - logoY - logo * LOGO - (narrow() ? 14 : 28); wide = Math.min(w * (narrow() ? .87 : .83), 760); }
-        double tall = Math.min(room / n, wide * (wide() ? .16 : narrow() ? .235 : .18)), lid = tall * LID; x = wide() ? w - wide - Math.max(w * .05, 30) : (w - wide) * .27; // more room on the right, where the shadow falls
+        double tall = Math.min(room / n, wide * (wide() ? .16 : narrow() ? .235 : .18)), lid = tall * LID, deep = tall * DEEP; x = wide() ? w - wide - Math.max(w * .05, 30) : (w - wide) * .27; // more room on the right, where the shadow falls
         double base = h - foot - (room - tall * n) / 2;
         Art.Logo name = new Art.Logo(this, "games", 566.4f, new int[]{0xFF43CF72, 0xFF23954A, 0xFF0A3D1D}, g -> { }); put(p, name, logoX, logoY, logo, logo * LOGO); if (fresh) enter(name, 0, 240, 1, 12);
-        Box.Shade shade = new Box.Shade(this, px(tall * .3), px(tall * .3 + wide), px(lid * 1.6), px(tall), px(lid)); put(p, shade, x - tall * .3, base - lid * 1.6, wide + tall * 1.9, lid * 1.6 + tall * .2); if (fresh) enter(shade, 150, 260, 1, 0); // it comes as the lowest box lands
+        Box.Shade shade = new Box.Shade(this, px(tall * .3), px(tall * .3 + wide), px(deep * 1.6), px(tall), px(deep)); put(p, shade, x - tall * .3, base - deep * 1.6, wide + tall * 1.9, deep * 1.6 + tall * .2); if (fresh) enter(shade, 150, 260, 1, 0); // it comes as the lowest box lands
         for (int i = GAMES.length - 1; i >= 0; i--) { // from the bottom up, as each one covers part of the lid below
-            Object[] g = GAMES[i]; String id = (String) g[1]; double b = wide * LIES[i][0], l = i == 0 ? lid : tall * .13, e = Box.EDGE;
-            Box box = new Box(this, getDrawable(id("pic_" + id, "drawable")), getString(id(id, "string")), id, wide >= 450 ? (String) g[4] : null, (int) g[2], (int) g[3], px(tall), px(l), i == 0).tap(() -> startActivity(new Intent(this, (Class<?>) g[0])));
-            put(p, box, x + (wide - b) / 2 + wide * LIES[i][1] - e, base - (GAMES.length - i) * tall - l - e, b + 2 * e, tall + l + 2 * e); if (fresh) enter(box, 40 + 45 * (GAMES.length - 1 - i), 260, 1, -36);
+            Object[] g = GAMES[i]; String id = (String) g[1]; double b = wide * LIES[i][0], e = Box.EDGE;
+            Box box = new Box(this, getDrawable(id("pic_" + id, "drawable")), getString(id(id, "string")), id, wide >= 450 ? (String) g[4] : null, (int) g[2], (int) g[3], px(tall), px(lid)).tap(() -> startActivity(new Intent(this, (Class<?>) g[0])));
+            put(p, box, x + (wide - b) / 2 + wide * LIES[i][1] - e, base - (GAMES.length - i) * tall - lid - e, b + 2 * e, tall + lid + 2 * e); if (fresh) enter(box, 40 + 45 * (GAMES.length - 1 - i), 260, 1, -36);
         }
         Key set = new Key(this, Key.Style.PAPER, (float) gear, 0, 0).tap(this::settings); ImageView cog = new ImageView(this); cog.setImageDrawable(getDrawable(R.drawable.settings)); set.addView(cog, new LinearLayout.LayoutParams(px(gear * .62), px(gear * .62))); set.setContentDescription("Settings"); put(p, set, gearX, gearY, gear, gear + 6); if (fresh) enter(set, 60, 240, 1, 12);
     }
