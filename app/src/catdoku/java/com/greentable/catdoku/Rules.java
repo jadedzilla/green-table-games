@@ -1,4 +1,4 @@
-package com.greentable.meow;
+package com.greentable.catdoku;
 
 import com.greentable.app.Chance;
 import java.util.ArrayList;

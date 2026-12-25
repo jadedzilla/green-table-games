@@ -18,7 +18,7 @@ outlines("sixes", ("word", "ink", "wall", "lit", "star", "tails", "folds", "band
 outlines("reversi", ("word", "ink", "wall", "lit", "dot", "tails", "folds", "band", "text"))
 outlines("checkers", ("word", "ink", "wall", "lit", "tails", "folds", "band", "text"))
 outlines("dominoes", ("word", "ink", "wall", "lit", "dot", "tails", "folds", "band", "text"))
-outlines("meow", ("word", "ink", "wall", "lit", "ears", "eyes", "shine", "nose", "mouth", "tails", "folds", "band", "text"), catmark.PARTS)
+outlines("catdoku", ("word", "ink", "wall", "lit", "ears", "eyes", "shine", "nose", "mouth", "tails", "folds", "band", "text"), catmark.PARTS)
 outlines("games", ("word", "ink", "wall", "lit", "tails", "folds", "band", "text"))
 # only the numbers of the deals: the solutions stay out of the app
 deals = [" ".join([str(k)] + [l.split()[0] for l in (root / f"tools/spider/deals-{k}.txt").read_text().splitlines() if l]) for k in (1, 2, 4)]

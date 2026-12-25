@@ -1,10 +1,10 @@
-package com.greentable.meow;
+package com.greentable.catdoku;
 
 import java.util.HashSet;
 import java.util.Set;
 
 /** Makes many boards: one answer each, found without guessing, colours in one piece, and quick to make. */
-public final class MeowBoards {
+public final class CatdokuBoards {
     private static int answers(Rules.Board b, int row, int[] at) {
         if (row == b.n) return 1; int k = 0; for (int c = 0; c < b.n; c++) { int q = row * b.n + c; boolean ok = true; for (int r = 0; r < row && ok; r++) ok = !Rules.clash(b, at[r], q); if (ok) { at[row] = q; k += answers(b, row + 1, at); } } return k;
     }
@@ -16,6 +16,6 @@ public final class MeowBoards {
             int[] m = new int[n * n]; int cats = 0; for (Rules.Step s; (s = Rules.step(b, m)) != null; ) for (int q : s.squares) { if (s.cat != b.cat(q)) throw new AssertionError("a wrong hint in " + i + ": " + s.text); m[q] = s.cat ? Rules.CAT : Rules.CROSS; if (s.cat) cats++; } if (cats != n) throw new AssertionError("needs a guess: " + i);
             seen.add(java.util.Arrays.toString(b.color));
         }
-        System.out.println("Meow: " + count + " boards with one answer each and hints that hold, " + seen.size() + " different, made in " + sum / count / 1000000 + " ms, at most " + worst / 1000000 + " ms"); if (seen.size() != count) throw new AssertionError("the same board twice");
+        System.out.println("Catdoku: " + count + " boards with one answer each and hints that hold, " + seen.size() + " different, made in " + sum / count / 1000000 + " ms, at most " + worst / 1000000 + " ms"); if (seen.size() != count) throw new AssertionError("the same board twice");
     }
 }

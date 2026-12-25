@@ -38,9 +38,9 @@
             android:label="@string/dominoes"
             android:screenOrientation="fullUser" />
         <activity
-            android:name="com.greentable.meow.MainActivity"
+            android:name="com.greentable.catdoku.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
-            android:label="@string/meow"
+            android:label="@string/catdoku"
             android:screenOrientation="fullUser" />
     </application>
 </manifest>

@@ -1,4 +1,4 @@
-package com.greentable.meow;
+package com.greentable.catdoku;
 
 import android.content.SharedPreferences;
 import com.greentable.app.Store;
@@ -8,7 +8,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** Meow's progress and settings. A board is made again from its size and seed; only the marks are kept. */
+/** Catdoku's progress and settings. A board is made again from its size and seed; only the marks are kept. */
 final class Save extends Store {
     static final class Game {
         final boolean daily; final String key; final int size; final long seed; final Rules.Board board; int[] marks; final List<String> undo = new ArrayList<>(); // the marks before each change

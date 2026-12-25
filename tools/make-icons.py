@@ -109,9 +109,9 @@ head, ears, nose, eyes = move(svg(cm.HEAD), 60, 53, .43), move(svg(cm.EARS), 60,
 mouth, whiskers = data(move(svg(cm.MOUTH), 60, 53, .43)).replace("Z", ""), data(move(svg(cm.WHISKERS), 60, 53, .43)).replace("Z", "")
 PINK, TEAL = ("#B8447C", "#8F2D5E"), ("#2F9AA3", "#1F7780")
 front = [line(whiskers, INK, 1.1), line(data(head), INK, 2.6), fill(head, "#D97A22"), fill(op(move(head, -1.2, -1.2), head, PathOp.INTERSECTION), "#F9A548"), fill(ears, "#F7B7A5"), fill(eyes, INK), fill(op(round_(60 - 7.2, 52, .85), round_(60 + 5.7, 52, .85), PathOp.UNION), "#FFFFFF"), fill(nose, "#C8365F"), line(mouth, INK, 1.2)]
-icon("meow", group(dict(pivotX=54, pivotY=54, scaleX=.8, scaleY=.8, translateY=-1), tilt(-14, tile(29, 31, 44, 44, PINK, PINK, "#D977AC", "#F3A0CB", .5, 3, .14)) + tilt(10, tile(37, 30, 46, 46, TEAL, TEAL, "#58BFC6", "#86DCE0", .5, 3, .14) + front)))
+icon("catdoku", group(dict(pivotX=54, pivotY=54, scaleX=.8, scaleY=.8, translateY=-1), tilt(-14, tile(29, 31, 44, 44, PINK, PINK, "#D977AC", "#F3A0CB", .5, 3, .14)) + tilt(10, tile(37, 30, 46, 46, TEAL, TEAL, "#58BFC6", "#86DCE0", .5, 3, .14) + front)))
 face = op(op(move(head, 60 - 60 * 1.22, 53 - 53 * 1.22, 1.22), move(eyes, 60 - 60 * 1.22, 53 - 53 * 1.22, 1.22), PathOp.DIFFERENCE), move(nose, 60 - 60 * 1.22, 53 - 53 * 1.22, 1.22), PathOp.DIFFERENCE)
-mono("meow", (29, 31, 44, 44, 6), (37, 30, 46, 46, 6), face)
+mono("catdoku", (29, 31, 44, 44, 6), (37, 30, 46, 46, 6), face)
 
 # all the games together: a tile, a card and a checker
 small = lambda p, x, y, k: move(p, x, y, k)
@@ -126,4 +126,4 @@ hole, slot = round_(54, 73, 19 + gap), spin(rect(23 - gap, 24 - gap, 30 + 2 * ga
 parts = [op(op(spin(op(rect(51, 23, 32, 44, 3.4), ace, PathOp.DIFFERENCE), 8, 67, 46), slot, PathOp.DIFFERENCE), hole, PathOp.DIFFERENCE), op(spin(op(rect(23, 24, 30, 40, 3.6), tileface, PathOp.DIFFERENCE), -10, 38, 46), hole, PathOp.DIFFERENCE), op(round_(54, 73, 19), king, PathOp.DIFFERENCE)]
 icon("games", [fill(move(q, 54 - .74 * 53, 54 - .74 * 57.5, .74), "#FFFFFF") for q in parts], "ic_mono")
 # the menu of that app shows every game by its own icon
-for game in ("mahjong", "spider", "sixes", "reversi", "checkers", "dominoes", "meow"): (root / f"app/src/games/res/drawable/pic_{game}.xml").write_text((root / f"app/src/{game}/res/drawable/ic_fg.xml").read_text())
+for game in ("mahjong", "spider", "sixes", "reversi", "checkers", "dominoes", "catdoku"): (root / f"app/src/games/res/drawable/pic_{game}.xml").write_text((root / f"app/src/{game}/res/drawable/ic_fg.xml").read_text())

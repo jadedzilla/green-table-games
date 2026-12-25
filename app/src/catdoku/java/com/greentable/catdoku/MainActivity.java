@@ -1,4 +1,4 @@
-package com.greentable.meow;
+package com.greentable.catdoku;
 
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,15 +12,15 @@ import com.greentable.app.Sound;
 import com.greentable.app.Store;
 import java.util.Arrays;
 
-/** Green Table Meow. Keep this name and the save file's name: updates rely on them to find shortcuts and saved games. */
+/** Green Table Catdoku. Keep this name and the save file's name: updates rely on them to find shortcuts and saved games. */
 public final class MainActivity extends GameActivity<Save.Game> {
     private Save save; private BoardView board;
-    @Override protected Store store() { return save = new Save(getSharedPreferences("meow", MODE_PRIVATE)); }
+    @Override protected Store store() { return save = new Save(getSharedPreferences("catdoku", MODE_PRIVATE)); }
 
     // ---------- home ----------
     @Override protected View logo() {
-        return new Art.Logo(this, "meow", 558.7f, new int[]{0xFFFF9AC9, 0xFFD64A92, 0xFF571039}, g -> { // the O is a cat
-            g.fill(Pen.outline("meow-ears"), 0xFFF59AB8); g.fill(Pen.outline("meow-eyes"), Pen.INK); g.fill(Pen.outline("meow-shine"), 0xFFFFFFFE); g.fill(Pen.outline("meow-nose"), 0xFFE8557F); g.line(Pen.outline("meow-mouth"), Pen.INK, 4.5f); });
+        return new Art.Logo(this, "catdoku", 775.1f, new int[]{0xFFFF9AC9, 0xFFD64A92, 0xFF571039}, g -> { // the O is a cat
+            g.fill(Pen.outline("catdoku-ears"), 0xFFF59AB8); g.fill(Pen.outline("catdoku-eyes"), Pen.INK); g.fill(Pen.outline("catdoku-shine"), 0xFFFFFFFE); g.fill(Pen.outline("catdoku-nose"), 0xFFE8557F); g.line(Pen.outline("catdoku-mouth"), Pen.INK, 4.5f); });
     }
     private View fan(int... colors) { return fan(Arrays.toString(colors), 1, CatArt::tile, colors); }
     @Override protected View samples() { return fan(5, 2, 8, 6); }

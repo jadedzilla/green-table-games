@@ -54,7 +54,7 @@ def data(p):
 def logo(game, word, fade):
     H, GAP, BEND, TURN = 118, 7, 16, 4.5
     round_ = {"mahjong": "O"}.get(game)
-    ws = [H * 1.06 if ch == round_ else 122 if game == "meow" and ch == "O" else 54 if ch == "I" else width(ch, H) for ch in word]
+    ws = [H * 1.06 if ch == round_ else 122 if game == "catdoku" and ch == "O" else 54 if ch == "I" else width(ch, H) for ch in word]
     total = sum(ws) + GAP * (len(ws) - 1); x = -total / 2; paths = []; art = ""
     for ch, w in zip(word, ws):
         cx = x + w / 2; u = cx / (total / 2); y = BEND * u * u; deg = TURN * u; x += w + GAP
@@ -71,7 +71,7 @@ def logo(game, word, fade):
         elif (game, ch) == ("sixes", "I"):   # and here a star
             paths.append(glyph("I", H * .5, cx, y, deg)); px, py = up(H * .81); paths.append(circle(px, py, 32)); star = [(px + math.sin(a) * r, py + 1.5 - math.cos(a) * r) for i in range(10) for a, r in ((math.pi * i / 5, 24 if i % 2 == 0 else 11.5),)]
             art += f'<path d="M{"L".join(f"{n(a)} {n(b)}" for a, b in star)}Z" fill="#ffc928" stroke="{INK}" stroke-width="3.6" stroke-linejoin="round"/>'
-        elif (game, ch) == ("meow", "O"):     # a cat
+        elif (game, ch) == ("catdoku", "O"):     # a cat
             px, py = up(H * .5); at = lambda d, k=1.55: re.sub(r"([MLQ])([^MLQZ]*)", lambda m: m[1] + " ".join(n(float(v) * k + (py + 5 if i % 2 else px)) for i, v in enumerate(m[2].split())), d)
             paths.append(at(cm.HEAD)); eyes = "".join(circle(px + s * 15 * 1.55, py + 5, 9.3) for s in (-1, 1)); shine = "".join(circle(px + s * 15 * 1.55 - 2.6, py + 1.5, 2.8) for s in (-1, 1))
             art += f'<path d="{at(cm.EARS)}" fill="#f59ab8"/><path d="{eyes}" fill="{INK}"/><path d="{shine}" fill="#fff"/><path d="{at(cm.NOSE)}" fill="#e8557f"/><path d="{at(cm.MOUTH)}" fill="none" stroke="{INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>'
@@ -117,5 +117,5 @@ logo("sixes", "SIXES", ("#55a9ff", "#1d66c4", "#08264f"))
 logo("reversi", "REVERSI", ("#8a979e", "#434f56", "#12181b"))
 logo("checkers", "CHECKERS", ("#ffb24a", "#d0730f", "#4f2703"))
 logo("dominoes", "DOMINOES", ("#b98cff", "#6d3fc0", "#26104c"))
-logo("meow", "MEOW", ("#ff9ac9", "#d64a92", "#571039"))
+logo("catdoku", "CATDOKU", ("#ff9ac9", "#d64a92", "#571039"))
 logo("games", "GAMES", ("#1fa277", "#0f6a4e", "#042a1e"))  # the icons' own greens, from ic_bg.xml

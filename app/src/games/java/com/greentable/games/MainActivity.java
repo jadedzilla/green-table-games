@@ -17,7 +17,7 @@ public final class MainActivity extends Screen {
     private static final class Shared extends Store { Shared(android.content.SharedPreferences p) { super(p); load(); } @Override protected void read(JSONObject o) { } @Override protected void write(JSONObject o) { } }
     private static final Object[][] GAMES = {
         {com.greentable.mahjong.MainActivity.class, "mahjong", 0xFF55D0CB, 0xFF167C7E}, {com.greentable.spider.MainActivity.class, "spider", 0xFFE8604A, 0xFFA32717}, {com.greentable.sixes.MainActivity.class, "sixes", 0xFF55A9FF, 0xFF1A58A8}, {com.greentable.dominoes.MainActivity.class, "dominoes", 0xFFB98CFF, 0xFF5B32A6},
-        {com.greentable.checkers.MainActivity.class, "checkers", 0xFFFFBC5C, 0xFFC0690C}, {com.greentable.reversi.MainActivity.class, "reversi", 0xFF93A2AA, 0xFF434F56}, {com.greentable.meow.MainActivity.class, "meow", 0xFFFF9AC9, 0xFFC23F82}};
+        {com.greentable.checkers.MainActivity.class, "checkers", 0xFFFFBC5C, 0xFFC0690C}, {com.greentable.reversi.MainActivity.class, "reversi", 0xFF93A2AA, 0xFF434F56}, {com.greentable.catdoku.MainActivity.class, "catdoku", 0xFFFF9AC9, 0xFFC23F82}};
 
     @Override protected Store settle() { return new Shared(getSharedPreferences("games", MODE_PRIVATE)); }
     @Override protected void leave() { }

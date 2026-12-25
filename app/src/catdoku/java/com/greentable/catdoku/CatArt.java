@@ -1,4 +1,4 @@
-package com.greentable.meow;
+package com.greentable.catdoku;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
