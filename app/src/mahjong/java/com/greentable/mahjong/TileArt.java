@@ -13,7 +13,7 @@ import java.util.Map;
 /** The 42 tile pictures and the cel-shaded tile around them. The same drawings as the web version. */
 final class TileArt {
     static final float DEPTH = .15f;
-    private static final int NAVY = 0xFF1F3F94, RED = 0xFFD3221F, GRN = 0xFF14803C, GOLD = 0xFFDC941B, WHITE = 0xFFFFFFFF, BARK = 0xFF7A4A2A;
+    private static final int NAVY = 0xFF1F3F94, RED = 0xFFD3221F, GRN = 0xFF14803C, GOLD = 0xFFDC941B, WHITE = 0xFFFFFFFF, BONE = 0xFFF6EACB, BARK = 0xFF7A4A2A;
 
     // Traditional arrangements on a 60x80 face: x, y, colour, then for some rods a tilt
     private static final float[][][] DOTS = {null, null,
@@ -119,15 +119,15 @@ final class TileArt {
         slab(c, q, d, 0, step, o, w * .05f, W, H, r, Pen.INK); c.drawColor(0x6B000000, PorterDuff.Mode.DST_IN);
         slab(c, q, d, 0, step, o, 0, W, H, r, Pen.INK);                      // ink silhouette
         slab(c, q, d, d * .62f, step, 0, 0, W, H, r, 0xFF2FAE57);            // green back
-        slab(c, q, d * .62f - step, 0, step, 0, 0, W, H, r, 0xFFAEBDB8);     // white body, side tone
+        slab(c, q, d * .62f - step, 0, step, 0, 0, W, H, r, 0xFFBBA77E);     // bone body, side tone
         // the wall facing down is one step darker, split from the right wall by a hard corner
         float x = W - r * .29f, y = H - r * .29f, e = 2 * d; Path under = new Path();
         under.moveTo(-p, H - r); under.lineTo(r * .29f, y); under.lineTo(x, y); under.lineTo(x + e, y + e); under.lineTo(-p, y + e); under.close();
-        c.save(); c.clipPath(under); slab(c, q, d, d * .62f, step, 0, 0, W, H, r, 0xFF1A7D3C); slab(c, q, d * .62f - step, 0, step, 0, 0, W, H, r, 0xFF93A6A0); c.restore();
+        c.save(); c.clipPath(under); slab(c, q, d, d * .62f, step, 0, 0, W, H, r, 0xFF1A7D3C); slab(c, q, d * .62f - step, 0, step, 0, 0, W, H, r, 0xFF9C8860); c.restore();
         // face: one flat shade along the lower right, one flat light
-        q.setColor(0xFFD3DEDB); c.drawRoundRect(0, 0, W, H, r, r, q);
+        q.setColor(0xFFDCCBA2); c.drawRoundRect(0, 0, W, H, r, r, q);
         Path f = new Path(), light = new Path(); float b = W * .05f; f.addRoundRect(0, 0, W, H, r, r, Path.Direction.CW); light.addRoundRect(-b * 2, -b * 2, W - b, H - b, r, r, Path.Direction.CW);
-        light.op(f, Path.Op.INTERSECT); q.setColor(WHITE); c.drawPath(light, q); c.restore(); return out;
+        light.op(f, Path.Op.INTERSECT); q.setColor(BONE); c.drawPath(light, q); c.restore(); return out;
     }
     /** A finished tile. Safe on any thread; slow enough that it belongs off the main one. */
     static Bitmap tile(int face, float w, boolean corner) {

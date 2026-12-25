@@ -154,14 +154,14 @@ const makeTile=(f,CW,CH,dim)=>{
  block(d,0,o,INK,CW*.05);g.save();g.globalCompositeOperation='destination-in';g.fillStyle='rgba(0,0,0,.42)';g.fillRect(-2*p,-2*p,c.width+2*p,c.height+2*p);g.restore();
  block(d,0,o,INK);                 // ink silhouette
  block(d,d*.62,0,'#2fae57');       // green back
- block(d*.62-step,0,0,'#aebdb8');  // white body, side tone
+ block(d*.62-step,0,0,'#bba77e');  // white body, side tone
  // the wall facing down is one step darker, split from the right wall by a hard corner
  const x=W-r*.29,y=H-r*.29,q=2*d;
  const under=(a,b,col)=>{g.save();g.beginPath();g.moveTo(-p,H-r);g.lineTo(r*.29,y);g.lineTo(x,y);g.lineTo(x+q,y+q);g.lineTo(-p,y+q);g.closePath();g.clip();for(let k=a;k>=b;k-=step){rr(g,k,k,W,H,r);g.fillStyle=col;g.fill()}g.restore()};
- under(d,d*.62,'#1a7d3c');under(d*.62-step,0,'#93a6a0');
+ under(d,d*.62,'#1a7d3c');under(d*.62-step,0,'#9c8860');
  // face: no line of its own (ink follows only the outer silhouette), one flat shade along the lower right, one flat light
- rr(g,0,0,W,H,r);g.fillStyle='#d3dedb';g.fill();
- g.save();g.clip();const b=W*.05;rr(g,-b*2,-b*2,W+b,H+b,r);g.fillStyle='#fff';g.fill();g.restore();
+ rr(g,0,0,W,H,r);g.fillStyle='#dccba2';g.fill();
+ g.save();g.clip();const b=W*.05;rr(g,-b*2,-b*2,W+b,H+b,r);g.fillStyle='#f6eacb';g.fill();g.restore();
  // symbol
  const lay=()=>{const e=document.createElement('canvas');e.width=c.width;e.height=c.height;return e},L=lay(),l=L.getContext('2d'),s=W/60*.92;
  l.translate(p+o/2+W*.03,p+o/2+(H-80*s)/2);l.scale(s,s);paint(l,f);
