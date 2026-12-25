@@ -1,6 +1,12 @@
-"""Draws each game's logo into web/<game>/logo.svg, and the one for both games into logo.svg in the main folder. Only needed to change a logo (needs: pip install fonttools brotli).
+"""Draws each game's logo into web/<game>/logo.svg, and the one for both games into logo.svg in the main folder. Only needed to change a logo (needs: pip install fonttools brotli shapely).
 Letters are Lilita One outlines, built like the game pieces: white face, coloured thickness, one ink line outside."""
 import math, pathlib
+from fontTools.pens.recordingPen import RecordingPen
+from fontTools.svgLib.path import parse_path
+from shapely.affinity import translate
+from shapely.geometry import Polygon
+from shapely.geometry.polygon import orient
+from shapely.ops import unary_union
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
@@ -17,6 +23,31 @@ def glyph(ch, size, x, y, deg):          # x, y = middle of the letter's foot
     pen = SVGPathPen(gs, ntos=n); gs[cmap[ord(ch)]].draw(TransformPen(pen, (c, s, s, -c, x - mid * c, y - mid * s))); return pen.getCommands()
 width = lambda ch, size: (bounds(ch)[2] - bounds(ch)[0]) * size / CAP
 def circle(x, y, r): return f"M{n(x-r)} {n(y)}A{n(r)} {n(r)} 0 1 1 {n(x+r)} {n(y)}A{n(r)} {n(r)} 0 1 1 {n(x-r)} {n(y)}Z"
+
+def shape(d):
+    """An SVG path as an exact area, its curves cut into short straight pieces."""
+    pen = RecordingPen(); parse_path(d, pen); rings = []
+    for verb, pts in pen.value:
+        if verb == "moveTo": rings.append([pts[0]])
+        elif verb == "lineTo": rings[-1].append(pts[0])
+        elif verb == "qCurveTo": s, u, e = rings[-1][-1], *pts; rings[-1] += [tuple((1-t)**2*s[k] + 2*t*(1-t)*u[k] + t*t*e[k] for k in (0, 1)) for t in (i / 12 for i in range(1, 13))]
+        elif verb == "curveTo": s, u, v, e = rings[-1][-1], *pts; rings[-1] += [tuple((1-t)**3*s[k] + 3*t*(1-t)**2*u[k] + 3*t*t*(1-t)*v[k] + t**3*e[k] for k in (0, 1)) for t in (i / 24 for i in range(1, 25))]
+    out = Polygon()
+    for r in rings: out = out.symmetric_difference(Polygon(r).buffer(0))
+    return out
+parts = lambda p: list(getattr(p, "geoms", [p]))
+def sweep(p, a, b):
+    """Everything p passes over when it slides in a straight line from a to b."""
+    at = lambda q, v: (q[0] + v[0], q[1] + v[1]); every = [translate(p, *a), translate(p, *b)]
+    for g in parts(p):
+        for ring in (g.exterior, *g.interiors): c = list(ring.coords); every += [Polygon([at(q, a), at(r, a), at(r, b), at(q, b)]).buffer(0) for q, r in zip(c, c[1:])]
+    return unary_union(every)
+def closed(p, small):
+    """p without its small holes, where the background would peep through between letters."""
+    return unary_union([Polygon(g.exterior, [h for h in g.interiors if Polygon(h).area >= small]) for g in parts(p)])
+def data(p):
+    f = lambda v: f"{v:.2f}".rstrip("0").rstrip("."); ring = lambda r: "M" + "L".join(f"{f(x)} {f(y)}" for x, y in list(r.coords)[:-1]) + "Z"
+    return "".join(ring(r) for g in parts(p.simplify(.03)) for r in (orient(g).exterior, *orient(g).interiors))
 
 def logo(game, word, side, under):
     H, GAP, BEND, TURN = 118, 7, 16, 4.5
@@ -37,9 +68,9 @@ def logo(game, word, side, under):
             art += f'<g transform="translate({n(px)} {n(py)})"><path d="{legs}" fill="none" stroke="{INK}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><ellipse cy="6" rx="9" ry="11" fill="{INK}"/><circle cy="-8" r="6.5" fill="{INK}"/><path d="M-4 2H4L-4 11H4Z" fill="#d3221f"/></g>'
         else: paths.append(glyph(ch, H, cx, y, deg))
     D, O = 13, 7                          # thickness, ink width
-    d = "".join(paths); use = lambda k, extra: f'<use href="#lw" x="{n(k)}" y="{n(k)}" {extra}/>'
-    N = 45 if game == "games" else 9; steps = [D * i / N for i in range(N, -1, -1)]  # more slices for the one shown large
-    ink = "".join(use(k, "") for k in steps); wall = "".join(use(k, "") for k in steps)
+    d = "".join(paths); face = shape(d)
+    wall = sweep(face, (0, 0), (D, D)); lit = sweep(face, (2.5, 0), (D, D - 2.5)).intersection(wall)  # the lit part never reaches past the wall
+    ink = closed(wall.buffer(O, quad_segs=12), 700)
     # ribbon: follows the same bend, with folded tails behind
     R = 215 if game == "mahjong" else 178; y0 = -H - 75; h = 46; bend = lambda x: BEND * 1.6 * (x / R) ** 2
     arc = lambda y, a, b: f"M{a} {n(y+bend(a))}Q{(a+b)/2} {n(y-bend(R))} {b} {n(y+bend(b))}"
@@ -52,16 +83,14 @@ def logo(game, word, side, under):
         if ch != " ": small += glyph(ch, T, c, y0 + h / 2 + T / 2 + bend(c), math.degrees(math.atan(2 * BEND * 1.6 * c / R ** 2)))
     half = max(total / 2, R + 38) + O + D + 9
     top = y0 - bend(R) - 4; bottom = BEND + D + O + 3
-    sides = "".join(f'<use href="#lw" x="{n(k)}" y="{n(k-2.5)}"/>' for k in steps if k > 2.6); more = ""
-    body = f'<g fill="{under}">{wall}</g><g fill="{side}">{sides}</g>'
+    body = f'<path d="{data(wall)}" fill="{under}"/><path d="{data(lit)}" fill="{side}"/>'; more = ""
     if game == "games":                   # the icons' green fade (ic_bg.xml), stretched once across the whole word
-        box = f'x="{n(-half)}" y="{n(-H-20)}" width="{n(2*half)}" height="{n(H+20+bottom)}"'
-        more = f'<radialGradient id="lg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(0 {n(-H*.62)}) scale({n(half*1.6)} {n(H*2.1)})"><stop stop-color="#1fa277"/><stop offset=".5" stop-color="#0f6a4e"/><stop offset="1" stop-color="#042a1e"/></radialGradient><clipPath id="lu">{wall}</clipPath><clipPath id="ls">{sides}</clipPath>'
-        body = f'<g clip-path="url(#lu)"><rect {box} fill="url(#lg)"/><rect {box} fill="{INK}" opacity=".45"/></g><rect {box} fill="url(#lg)" clip-path="url(#ls)"/>'
+        more = f'<radialGradient id="lg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(0 {n(-H*.62)}) scale({n(half*1.6)} {n(H*2.1)})"><stop stop-color="#1fa277"/><stop offset=".5" stop-color="#0f6a4e"/><stop offset="1" stop-color="#042a1e"/></radialGradient>'
+        body = f'<path d="{data(wall)}" fill="url(#lg)"/><path d="{data(wall)}" fill="{INK}" opacity=".45"/><path d="{data(lit)}" fill="url(#lg)"/>'
     front = '<use href="#lw" fill="#d3dedb"/><g clip-path="url(#lc)"><use href="#lw" x="-1.9" y="-1.9" fill="#fff" stroke="#d3dedb" stroke-width="3.8" stroke-linejoin="round"/></g>'  # shade that follows the outline: widest at the lower right, none at the upper left
     svg = f'''<svg {'xmlns="http://www.w3.org/2000/svg"' if game == "games" else 'id="logo"'} viewBox="{n(-half)} {n(top)} {n(2*half)} {n(bottom-top)}" role="img" aria-label="Green Table {word.title()}">
 <defs><path id="lw" d="{d}"/><clipPath id="lc"><use href="#lw"/></clipPath>{more}</defs>
-<g fill="{INK}" stroke="{INK}" stroke-width="{2*O}" stroke-linejoin="round">{ink}</g>
+<path d="{data(ink)}" fill="{INK}"/>
 {body}
 {front}
 {art}

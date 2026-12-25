@@ -71,9 +71,7 @@ public final class Art {
         @Override protected void onDraw(Canvas c) { if (pic != null) c.drawBitmap(pic, 0, 0, null); }
         private void paint(Canvas c) {
             Path word = Pen.outline("logo-word"); Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); p.setStrokeJoin(Paint.Join.ROUND); Pen g = new Pen(c);
-            p.setColor(Pen.INK); p.setStyle(Paint.Style.FILL_AND_STROKE); p.setStrokeWidth(14); for (int i = 9; i >= 0; i--) at(c, word, p, i * 13 / 9f, 0);
-            p.setStyle(Paint.Style.FILL); p.setColor(under); for (int i = 9; i >= 0; i--) at(c, word, p, i * 13 / 9f, 0);
-            p.setColor(side); for (int i = 9; i > 1; i--) at(c, word, p, i * 13 / 9f, -2.5f);
+            g.fill(Pen.outline("logo-ink"), Pen.INK); g.fill(Pen.outline("logo-wall"), under); g.fill(Pen.outline("logo-lit"), side);
             p.setColor(0xFFD3DEDB); c.drawPath(word, p);
             // white, with shade left along the outline: widest at the lower right, none at the upper left
             c.save(); c.clipPath(word); c.translate(-1.9f, -1.9f); p.setColor(0xFFFFFFFF); c.drawPath(word, p);
@@ -83,7 +81,6 @@ public final class Art {
             for (int i = 0; i < 3; i++) { Path d = Pen.outline(part[i]); p.setStyle(Paint.Style.FILL); p.setColor(col[i]); c.drawPath(d, p); p.setStyle(Paint.Style.STROKE); p.setColor(Pen.INK); c.drawPath(d, p); }
             g.fill(Pen.outline("logo-text"), Pen.INK);
         }
-        private static void at(Canvas c, Path d, Paint p, float k, float dy) { c.save(); c.translate(k, k + dy); c.drawPath(d, p); c.restore(); }
     }
 
     public enum Icon {
