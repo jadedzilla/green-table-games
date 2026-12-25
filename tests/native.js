@@ -1,4 +1,4 @@
-// The Android apps must deal, hint and save exactly like the web versions.
+// The Android apps must deal, hint and save exactly like the web versions, and Sixes must keep to its rules.
 // Usage: node tests/native.js <work-folder>   Needs ANDROID_HOME, Java and Playwright; fetches a small JSON library once.
 const{chromium}=require('playwright'),fs=require('fs'),path=require('path'),cp=require('child_process'),util=require('util'),run=util.promisify(cp.execFile),shared=require('./shared');
 const root=path.join(__dirname,'..'),out=path.resolve(process.argv[2]||'native-check'),J=n=>path.join(root,'app/src',n),big={maxBuffer:1e9};let bad=0;const ok=(c,n)=>{if(!c)bad++;console.log((c?'ok ':'FAIL ')+n)};
@@ -6,7 +6,7 @@ const same=(a,b)=>{const norm=v=>Array.isArray(v)?v.map(norm):v&&typeof v=='obje
 (async()=>{fs.mkdirSync(out,{recursive:true});const lib=path.join(out,'json.jar');
 if(!fs.existsSync(lib))await run('curl',['-sSfL','-o',lib,'https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar']);
 const cls=path.join(out,'classes'),pt=path.join(process.env.ANDROID_HOME,'platforms'),jar=path.join(pt,fs.readdirSync(pt).sort().pop(),'android.jar'),pkg=(g,...n)=>n.map(x=>J(`${g}/java/com/greentable/${g=='main'?'app':g}/${x}.java`));
-await run('javac',['-nowarn','-d',cls,'-cp',lib+':'+jar,...pkg('main','Chance','Store'),...pkg('mahjong','Rules','Save'),...pkg('spider','Rules','Save'),...fs.readdirSync(path.join(__dirname,'java')).map(f=>path.join(__dirname,'java',f))]);
+await run('javac',['-nowarn','-d',cls,'-cp',lib+':'+jar,...pkg('main','Chance','Store'),...pkg('mahjong','Rules','Save'),...pkg('spider','Rules','Save'),...pkg('sixes','Rules','Save'),...fs.readdirSync(path.join(__dirname,'java')).map(f=>path.join(__dirname,'java',f))]);
 const java=(c,...a)=>run('java',['-cp',cls+':'+lib+':'+jar,c,...a],big);
 const said=r=>r.stderr.trim().split('\n').pop(),b=await chromium.launch(),open=async(game,save)=>{const c=await b.newContext({viewport:{width:800,height:1280}}),p=await c.newPage();if(save)await p.addInitScript(([k,s])=>localStorage.setItem(k,s),['green-table-'+game,JSON.stringify(save)]);// a few more of the page's own functions are needed here
  await p.route('**/*',async r=>{const q=await r.fetch();await r.fulfill({response:q,body:(await q.text()).replace('window.GS={','window.GS={start,dailySeed,').replace('window.HM={','window.HM={start,')})});await p.goto(await shared.serve(game));await p.waitForTimeout(200);return p};
@@ -26,4 +26,6 @@ const saves=async()=>{
  const s=await open('spider'),P=await s.evaluate(async()=>{const{S,start}=GS,o=[],snap=()=>o.push(JSON.stringify(S));snap();for(const k of[1,2,4]){S.suits=k;S.level[k]=k*7;for(const mode of['level','daily']){start(mode);const G=GS.G;for(let i=0;i<70;i++){const m=GS.ideas(G)[0];if(m)GS.doMove(G,m.f,m.t,m.n);else if(GS.canDeal(G))GS.doDeal(G);else break;if(GS.wonGame(G))break}snap()}}S.four=true;S.dim=false;S.won=12;S.look='dark';snap();return o});
  for(const[g,L]of[['mahjong',M],['spider',P]]){const f=path.join(out,g+'-saves.txt');fs.writeFileSync(f,L.join('\n')+'\n');const R=(await java(`com.greentable.${g}.${g=='mahjong'?'Mahjong':'Spider'}Saves`,f)).stdout.trim().split('\n'),n=L.filter((x,i)=>same(JSON.parse(x),JSON.parse(R[i]))).length;
   ok(n===L.length,`${g}: ${n} of ${L.length} web saves carried over whole (up to ${Math.max(...L.map(x=>Math.max(0,...Object.values(JSON.parse(x).games).map(q=>q.undo.length))))} moves to undo${g=='spider'?', '+Math.max(...L.map(x=>Math.max(0,...Object.values(JSON.parse(x).games).map(q=>q.done.length))))+' runs done':''})`)}};
-await Promise.all([boards(),deals(),saves()].map(q=>q.catch(e=>ok(false,'crashed: '+String(e.stack).slice(0,900)))));await b.close();console.log(bad?bad+' FAILED':'all passed');process.exit(bad?1:0)})();
+// Sixes has no web version: its rules are checked against a second reading of them, and its saves against themselves
+const sixes=async()=>{for(const l of(await java('com.greentable.sixes.SixesGames')).stdout.trim().split('\n'))ok(true,'Sixes: '+l.replace(/^ok /,''))};
+await Promise.all([boards(),deals(),saves(),sixes()].map(q=>q.catch(e=>ok(false,'crashed: '+String(e.stack).slice(0,900)))));await b.close();console.log(bad?bad+' FAILED':'all passed');process.exit(bad?1:0)})();

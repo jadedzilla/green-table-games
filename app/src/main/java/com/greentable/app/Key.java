@@ -17,7 +17,7 @@ public final class Key extends LinearLayout {
         PAPER(Key.PAPER, 0xFFD9CCB0, DARK, 4), TAN(0xFFF1E6CC, 0xFFD9CCB0, DARK, 4), RED(0xFFBD2F1F, 0xFF7F1B10, 0xFFFFFFFF, 5), GREEN(0xFF1F7A4D, 0xFF125433, 0xFFFFFFFF, 4);
         final int face, edge, text, depth; Style(int f, int e, int t, int d) { face = f; edge = e; text = t; depth = d; }
     }
-    private final float dp; private Style style; private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); public TextView title, small;
+    private final float dp; private Style style; private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); public TextView title, small; private Art.IconView icon;
 
     public Key(Context c, Style s, float minHeight, float padX, float padY) {
         super(c); dp = getResources().getDisplayMetrics().density; setOrientation(VERTICAL); setGravity(Gravity.CENTER); setClickable(true); setFocusable(true); setWillNotDraw(false);
@@ -25,10 +25,13 @@ public final class Key extends LinearLayout {
     }
     private int px(float v) { return Math.round(v * dp); }
     public Key style(Style s) { style = s; for (int i = 0; i < getChildCount(); i++) if (getChildAt(i) instanceof TextView) ((TextView) getChildAt(i)).setTextColor(s.text); invalidate(); return this; }
-    public Key icon(Art.Icon i) { addView(new Art.IconView(getContext(), i, style.text), new LayoutParams(px(28), px(28))); return this; }
+    public Key icon(Art.Icon i) { addView(icon = new Art.IconView(getContext(), i, style.text), 0, new LayoutParams(px(28), px(28))); return this; }
     public Key label(String s, float size) { title = text(getContext(), s, size, true, style.text); addView(title, new LayoutParams(-2, -2)); return this; }
     public Key small(String s, float size) { small = text(getContext(), s, size, false, style.text); LayoutParams l = new LayoutParams(-2, -2); l.topMargin = px(2); addView(small, l); return this; }
     public Key tap(Runnable r) { setOnClickListener(v -> r.run()); return this; }
+
+    /** Makes this another button: a new colour, picture and name. */
+    public void turn(Style s, Art.Icon i, String name) { if (style == s && title.getText().toString().equals(name)) return; removeView(icon); style(s).icon(i); title.setText(name); }
 
     /** Greys the button out while there is nothing for it to do. */
     public void able(boolean on) { setEnabled(on); setAlpha(on ? 1 : .45f); }

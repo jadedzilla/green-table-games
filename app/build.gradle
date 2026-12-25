@@ -13,13 +13,13 @@ android {
     defaultConfig {
         minSdk 28
         targetSdk 34
-        // One version for both games. Raise both lines for every update
+        // One version for all the games. Raise both lines for every update
         versionCode 4
         versionName '1.0.3'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     signingConfigs {
-        ['mahjong', 'spider'].each { game ->
+        ['mahjong', 'spider', 'sixes'].each { game ->
             def store = rootProject.file("keys/${game}.keystore")
             if (store.exists() && keys["${game}.storePassword"]) create(game) {
                 storeFile store
@@ -36,6 +36,9 @@ android {
         }
         spider {
             applicationId 'com.greentable.spider'
+        }
+        sixes {
+            applicationId 'com.greentable.sixes'
         }
         // Without its key a game still builds, as an unsigned APK that can't be installed
         all { game -> def key = signingConfigs.findByName(game.name); if (key != null) game.signingConfig key }

@@ -1,4 +1,4 @@
-# Builds both apps, signs them and publishes them as a release.
+# Builds the apps, signs them and publishes them as a release.
 # Runs only when started by hand: Actions > Release > Run workflow.
 # The version comes from app/build.gradle. A version that is already released is refused.
 name: Release
@@ -69,6 +69,7 @@ jobs:
           }
           check Mahjong dbc24b225e2e4fe60b61d8786d6a4f99ba927d92206bf47416ca44999ac8cae4
           check Spider 99f027e67fdfb1137e317dcaf760dcc33ef124054cd717ce113147b486fcfb94
+          check Sixes 4c005844b20d3bacb428e698c1d800347a72ef5e1f7f1cacaf39c62b21244045
 
       - name: Remove the signing keys
         if: always()

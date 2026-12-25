@@ -13,6 +13,7 @@ def outlines(game, names, more=()):
 han = json.loads(re.search(r"const HAN=(\{.*?\});\n", (root / "web/mahjong/game.js").read_text())[1])
 outlines("mahjong", ("word", "ink", "wall", "lit", "tails", "folds", "band", "text"), han.items())
 outlines("spider", ("word", "ink", "wall", "lit", "legs", "mark", "tails", "folds", "band", "text"))
+outlines("sixes", ("word", "ink", "wall", "lit", "star", "tails", "folds", "band", "text"))
 # only the numbers of the deals: the solutions stay out of the app
 deals = [" ".join([str(k)] + [l.split()[0] for l in (root / f"web/spider/deals-{k}.txt").read_text().splitlines() if l]) for k in (1, 2, 4)]
 (root / "app/src/spider/assets/deals.txt").write_text("\n".join(deals) + "\n")

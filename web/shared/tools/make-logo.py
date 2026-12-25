@@ -1,4 +1,4 @@
-"""Draws each game's logo into web/<game>/logo.svg, and the one for both games into logo.svg in the main folder. Only needed to change a logo (needs: pip install fonttools brotli shapely).
+"""Draws each game's logo into web/<game>/logo.svg, and the one for all the games into logo.svg in the main folder. Only needed to change a logo (needs: pip install fonttools brotli shapely).
 Letters are Lilita One outlines, built like the game pieces: white face, coloured thickness, one ink line outside."""
 import math, pathlib
 from fontTools.pens.recordingPen import RecordingPen
@@ -52,7 +52,7 @@ def data(p):
 def logo(game, word, fade):
     H, GAP, BEND, TURN = 118, 7, 16, 4.5
     round_ = {"mahjong": "O"}.get(game)
-    ws = [H * 1.06 if ch == round_ else 54 if (game, ch) == ("spider", "I") else width(ch, H) for ch in word]
+    ws = [H * 1.06 if ch == round_ else 54 if (game, ch) in (("spider", "I"), ("sixes", "I")) else width(ch, H) for ch in word]
     total = sum(ws) + GAP * (len(ws) - 1); x = -total / 2; paths = []; art = ""
     for ch, w in zip(word, ws):
         cx = x + w / 2; u = cx / (total / 2); y = BEND * u * u; deg = TURN * u; x += w + GAP
@@ -66,6 +66,9 @@ def logo(game, word, fade):
             paths.append(glyph("I", H * .5, cx, y, deg)); px, py = up(H * .81); r = 32; paths.append(circle(px, py, r))
             legs = "".join(f"M{s*5} {a}Q{s*b} {c} {s*d} {e}" for s in (-1, 1) for a, b, c, d, e in ((-4, 13, -20, 15, -21), (-1, 18, -13, 23, -9), (3, 18, 2, 23, 10), (6, 13, 9, 14, 21)))
             art += f'<g transform="translate({n(px)} {n(py)})"><path d="{legs}" fill="none" stroke="{INK}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><ellipse cy="6" rx="9" ry="11" fill="{INK}"/><circle cy="-8" r="6.5" fill="{INK}"/><path d="M-4 2H4L-4 11H4Z" fill="#d3221f"/></g>'
+        elif (game, ch) == ("sixes", "I"):   # and here a star
+            paths.append(glyph("I", H * .5, cx, y, deg)); px, py = up(H * .81); paths.append(circle(px, py, 32)); star = [(px + math.sin(a) * r, py + 1.5 - math.cos(a) * r) for i in range(10) for a, r in ((math.pi * i / 5, 24 if i % 2 == 0 else 11.5),)]
+            art += f'<path d="M{"L".join(f"{n(a)} {n(b)}" for a, b in star)}Z" fill="#ffc928" stroke="{INK}" stroke-width="3.6" stroke-linejoin="round"/>'
         else: paths.append(glyph(ch, H, cx, y, deg))
     D, O = 13, 7                          # thickness, ink width
     d = "".join(paths); face = shape(d)
@@ -100,4 +103,5 @@ def logo(game, word, fade):
     (root / ("logo.svg" if game == "games" else f"web/{game}/logo.svg")).write_text(svg + "\n"); print(game, len(svg), "bytes", n(2*half), "x", n(bottom-top))
 logo("mahjong", "MAHJONG", ("#43cf72", "#23954a", "#0a3d1d"))
 logo("spider", "SPIDER", ("#f0604a", "#c5321f", "#4f0d06"))
+logo("sixes", "SIXES", ("#55a9ff", "#1d66c4", "#08264f"))
 logo("games", "GAMES", ("#1fa277", "#0f6a4e", "#042a1e"))  # the icons' own greens, from ic_bg.xml

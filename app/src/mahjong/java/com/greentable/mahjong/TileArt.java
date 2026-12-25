@@ -4,11 +4,8 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.PorterDuff;
-import android.graphics.PorterDuffXfermode;
+import com.greentable.app.Block;
 import com.greentable.app.Pen;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 /** The 42 tile pictures and the cel-shaded tile around them. The same drawings as the web version. */
 final class TileArt {
@@ -100,49 +97,17 @@ final class TileArt {
     }
 
     /** Clear space around the face in a tile's bitmap. */
-    static int pad(float w) { return (int) Math.ceil(w * .2f); }
+    static int pad(float w) { return Block.pad(w); }
 
-    private static Paint over(PorterDuff.Mode m) { Paint p = new Paint(); p.setXfermode(new PorterDuffXfermode(m)); return p; }
-    private static void slab(Canvas c, Paint p, float from, float to, float step, float grow, float off, float W, float H, float r, int col) {
-        p.setColor(col); for (float k = from; k >= to; k -= step) { float a = k - grow + off; c.drawRoundRect(a, a, a + W + 2 * grow, a + H + 2 * grow, r + grow, r + grow, p); }
-    }
-    private static final LinkedHashMap<Float, Bitmap> BLANKS = new LinkedHashMap<Float, Bitmap>() { @Override protected boolean removeEldestEntry(Map.Entry<Float, Bitmap> e) { return size() > 3; } };
-    /** The tile without a picture. All 42 share it, so it is drawn once per size. */
-    private static Bitmap blank(float w) { synchronized (BLANKS) { Bitmap b = BLANKS.get(w); if (b == null) BLANKS.put(w, b = drawBlank(w)); return b; } }
-    /** Flat tones with hard edges and an ink line, no gradients or blur. w is the width of the face, whose height is 4/3 of it. */
-    private static Bitmap drawBlank(float w) {
-        float h = w * 4 / 3, d = w * DEPTH, o = Math.max(1.2f, w * .02f), W = w - o, H = h - o, r = W * .12f, step = Math.min(.5f, d / 20); int p = pad(w);
-        int bw = (int) Math.ceil(w + d + 2 * p), bh = (int) Math.ceil(h + d + 2 * p);
-        Bitmap out = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888); Canvas c = new Canvas(out); Paint q = new Paint(Paint.ANTI_ALIAS_FLAG);
-        c.save(); c.translate(p + o / 2, p + o / 2);
-        // hard cast shadow. Drawn solid, then thinned, so overlapping slices don't build up
-        slab(c, q, d, 0, step, o, w * .05f, W, H, r, Pen.INK); c.drawColor(0x6B000000, PorterDuff.Mode.DST_IN);
-        slab(c, q, d, 0, step, o, 0, W, H, r, Pen.INK);                      // ink silhouette
-        slab(c, q, d, d * .62f, step, 0, 0, W, H, r, 0xFF2FAE57);            // green back
-        slab(c, q, d * .62f - step, 0, step, 0, 0, W, H, r, 0xFFBBA77E);     // bone body, side tone
-        // the wall facing down is one step darker, split from the right wall by a hard corner
-        float x = W - r * .29f, y = H - r * .29f, e = 2 * d; Path under = new Path();
-        under.moveTo(-p, H - r); under.lineTo(r * .29f, y); under.lineTo(x, y); under.lineTo(x + e, y + e); under.lineTo(-p, y + e); under.close();
-        c.save(); c.clipPath(under); slab(c, q, d, d * .62f, step, 0, 0, W, H, r, 0xFF1A7D3C); slab(c, q, d * .62f - step, 0, step, 0, 0, W, H, r, 0xFF9C8860); c.restore();
-        // face: one flat shade along the lower right, one flat light
-        q.setColor(0xFFDCCBA2); c.drawRoundRect(0, 0, W, H, r, r, q);
-        Path f = new Path(), light = new Path(); float b = W * .05f; f.addRoundRect(0, 0, W, H, r, r, Path.Direction.CW); light.addRoundRect(-b * 2, -b * 2, W - b, H - b, r, r, Path.Direction.CW);
-        light.op(f, Path.Op.INTERSECT); q.setColor(BONE); c.drawPath(light, q); c.restore(); return out;
-    }
+    /** The tile without a picture: bone, with a green back. */
+    private static final Block BLANK = new Block(4 / 3f, DEPTH, .12f, .62f, 0xFF2FAE57, 0xFF1A7D3C, 0xFFBBA77E, 0xFF9C8860, 0xFFDCCBA2, BONE);
     /** A finished tile. Safe on any thread; slow enough that it belongs off the main one. */
     static Bitmap tile(int face, float w, boolean corner) {
         float h = w * 4 / 3, o = Math.max(1.2f, w * .02f), W = w - o, H = h - o; int p = pad(w);
-        Bitmap out = blank(w).copy(Bitmap.Config.ARGB_8888, true); Canvas c = new Canvas(out); int bw = out.getWidth(), bh = out.getHeight();
+        Bitmap out = BLANK.copy(w); Canvas c = new Canvas(out); int bw = out.getWidth(), bh = out.getHeight();
         // symbol, on a layer of its own
         Bitmap sym = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888); Canvas l = new Canvas(sym); float s = W / 60 * .92f;
         l.translate(p + o / 2 + W * .03f, p + o / 2 + (H - 80 * s) / 2); l.scale(s, s); new TileArt(l, corner).paint(face);
-        c.drawBitmap(sym, 0, 0, null);
-        // gently carved in: soft light on the lower right wall, a soft shadow under the upper left rim, each fading out in three steps. Nothing falls outside the cut, which would read as raised
-        float cut = W * .026f; Bitmap m = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888); Canvas k = new Canvas(m);
-        for (int i = 0; i < 6; i++) {
-            boolean lit = i < 3; float off = (lit ? -cut * .6f : cut) * (3 - i % 3) / 3; Paint gone = over(PorterDuff.Mode.DST_OUT); gone.setFilterBitmap(true);
-            m.eraseColor(0); k.drawBitmap(sym, 0, 0, null); k.drawBitmap(sym, off, off, gone); k.drawColor(lit ? 0x1AFFFFFF : 0x24060A1C, PorterDuff.Mode.SRC_IN); c.drawBitmap(m, 0, 0, null);
-        }
-        sym.recycle(); m.recycle(); return out;
+        Block.carve(c, sym, W * .026f); sym.recycle(); return out;
     }
 }

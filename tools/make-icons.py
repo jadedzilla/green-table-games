@@ -1,4 +1,4 @@
-"""Draws both apps' icons (res/drawable/ic_fg.xml) in the games' own style: the same colours, edges, hard shadows and carving as TileArt and CardArt.
+"""Draws the apps' icons (res/drawable/ic_fg.xml) in the games' own style: the same colours, edges, hard shadows and carving as TileArt and CardArt.
 Only needed to change an icon (needs: pip install fonttools brotli skia-pathops)."""
 import math, pathlib
 import pathops
@@ -63,3 +63,11 @@ SPIDER = group(dict(translateX=56, translateY=55.5), [
 icon("spider", group(dict(translateX=9.41, translateY=8.28, scaleX=.84, scaleY=.84),
     tilt(-14, card(32, 28, 40, 54, "#8F1F12", "#C8321F", [line(data(rect(35.6, 31.6, 32, 46, 2.4)), "#F7D9B8", 1.1), line(web(51.6, 54.6, 14.4), "#F7D9B8", .9)])) +
     tilt(10, card(36, 28, 40, 54, "#D3DEDB", "#FFFFFF", SPIDER))))
+
+star = svg("M" + "L".join(f"{54 + math.sin(a) * r:.2f} {55 - math.cos(a) * r:.2f}" for i in range(10) for a, r in ((math.pi * i / 5, 15.5 if i % 2 == 0 else 7.6),)) + "Z")
+bolt = svg("M43 32L31 49H40L37 62L52 43H43Z")
+DARK, BACK = ("#46535A", "#333E44"), ("#E9DAB4", "#BBA77E")
+soft = lambda p, w: (lambda q: (q.stroke(w, pathops.LineCap.ROUND_CAP, pathops.LineJoin.ROUND_JOIN, 4), q.convertConicsToQuads(), op(p, q, PathOp.UNION))[2])(Path(p))
+icon("sixes", group(dict(pivotX=54, pivotY=54, scaleX=.8, scaleY=.8, translateY=-1),
+    tilt(-14, tile(29, 31, 42, 42, DARK, BACK, "#1C2327", "#2B343A", .5) + carved(soft(bolt, 2.4), 42, "#F2432F", "#1AFFFFFF", "#24060A1C")) +
+    tilt(10, tile(33, 32, 42, 42, DARK, BACK, "#1C2327", "#2B343A", .5) + carved(soft(star, 3), 42, "#FFC928", "#1AFFFFFF", "#24060A1C"))))

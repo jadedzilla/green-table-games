@@ -101,12 +101,12 @@ public abstract class GameActivity<G> extends Activity {
     private double vh(double n) { return root.getHeight() / dp * n / 100; }
     protected final boolean wide() { return root.getWidth() > root.getHeight(); }
     private boolean narrow() { return vw(100) <= 480; }
-    private boolean low() { return vh(100) <= 480; }
+    protected final boolean low() { return vh(100) <= 480; }
     private int look() { for (int i = 0; i < 4; i++) if (LOOKS[i][0].equals(save.look)) return i; return 0; }
     private int onFelt() { return look() == 1 ? 0xFF0C2A1C : Key.PAPER; }
-    private static final int FILL = ViewGroup.LayoutParams.MATCH_PARENT, WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
-    private LinearLayout stack(boolean across) { LinearLayout l = new LinearLayout(this); l.setOrientation(across ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL); return l; }
-    private void add(LinearLayout to, View v, int w, int h, double gap) {
+    protected static final int FILL = ViewGroup.LayoutParams.MATCH_PARENT, WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
+    protected final LinearLayout stack(boolean across) { LinearLayout l = new LinearLayout(this); l.setOrientation(across ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL); return l; }
+    protected final void add(LinearLayout to, View v, int w, int h, double gap) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w, h); p.gravity = Gravity.CENTER_HORIZONTAL; p.topMargin = px(gap); to.addView(v, p);
     }
     /** Equal columns, all as tall as the tallest. */
@@ -201,6 +201,8 @@ public abstract class GameActivity<G> extends Activity {
         };
         dialog.run();
     }
+    /** Draws the open dialog again after something in it has changed. */
+    protected final void redo() { if (dialog != null) dialog.run(); }
     private void paused() {
         List<Object[]> b = new ArrayList<>(); b.add(new Object[]{"Keep playing", null}); b.add(new Object[]{"Restart this " + thing(), (Runnable) () -> start(isDaily(game), true)}); b.addAll(Arrays.asList(menuExtras()));
         b.add(new Object[]{"Settings", (Runnable) this::settings}); b.add(new Object[]{"How to play", (Runnable) this::howTo}); show(false, null, "Paused", new String[0], null, true, b.toArray(new Object[0][]));
