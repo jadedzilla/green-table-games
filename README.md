@@ -26,6 +26,13 @@ Both games share one version number. For each update, raise `versionCode` and `v
 version, keeping saved games, only when it is signed with that game's own key. A game whose key is
 missing from `keys/` is built unsigned, and Android won't install it.
 
+## Releasing
+On GitHub, open Actions, choose Release, then Run workflow. It builds and signs both apps from `main` and publishes them as a release named
+after the version in `app/build.gradle`. It refuses a version that is already released, so raise the version first.
+
+It needs one repository secret, `SIGNING_KEYS`: the `keys/` folder packed into text. To make it, run
+`tar -cz -C keys keys.properties mahjong.keystore spider.keystore | base64 -w0`. Anyone who has that text can sign apps as you, so paste it only into the secret.
+
 The app IDs, the `MainActivity` names and the save files (`game` and `spider`) must stay as they are, or updates lose shortcuts and progress.
 Saves use the web versions' format. The save as the last web-based version left it is kept once more under `save-v2`.
 

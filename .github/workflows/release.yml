@@ -1,0 +1,88 @@
+# Builds both apps, signs them and publishes them as a release.
+# Runs only when started by hand: Actions > Release > Run workflow.
+# The version comes from app/build.gradle. A version that is already released is refused.
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: What's new (optional)
+        type: string
+      draft:
+        description: Save as a draft to look over first
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Read the version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -nE "s/^ *versionName '([0-9.]+)'.*/\1/p" app/build.gradle)
+          [ -n "$version" ] || { echo "::error::No versionName in app/build.gradle"; exit 1; }
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/tags" --jq '.[].name')
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if printf '%s\n' "$tags" "$releases" | grep -qxF "v$version"; then
+            echo "::error::Version $version is already released. Raise versionCode and versionName in app/build.gradle first."; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Unpack the signing keys
+        env:
+          SIGNING_KEYS: ${{ secrets.SIGNING_KEYS }}
+        run: |
+          [ -n "$SIGNING_KEYS" ] || { echo "::error::The SIGNING_KEYS secret is missing. See Releasing in README.md."; exit 1; }
+          mkdir -m 700 keys
+          printf '%s' "$SIGNING_KEYS" | base64 -di | tar -xz -C keys
+
+      - name: Build
+        run: ./gradlew assembleRelease --no-daemon --console=plain
+
+      - name: Check the apps
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          tools="$ANDROID_HOME/build-tools/34.0.0"
+          mkdir out
+          # An update only installs over the old version when the key is the same, so the keys' fingerprints are checked too
+          check() {
+            local apk="out/GreenTable$1-$VERSION.apk" game="${1,,}"
+            cp "app/build/outputs/apk/$game/release/app-$game-release.apk" "$apk"
+            "$tools/apksigner" verify --print-certs "$apk" | grep -q "certificate SHA-256 digest: $2" || { echo "::error::$1 is not signed with its own key"; exit 1; }
+            "$tools/aapt2" dump badging "$apk" | grep "^package: name='com.greentable.$game' .*versionName='$VERSION'" || { echo "::error::$1 has the wrong name or version"; exit 1; }
+          }
+          check Mahjong dbc24b225e2e4fe60b61d8786d6a4f99ba927d92206bf47416ca44999ac8cae4
+          check Spider 99f027e67fdfb1137e317dcaf760dcc33ef124054cd717ce113147b486fcfb94
+
+      - name: Remove the signing keys
+        if: always()
+        run: rm -rf keys
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          NOTES: ${{ inputs.notes }}
+          DRAFT: ${{ inputs.draft }}
+        run: |
+          {
+            if [ -n "$NOTES" ]; then printf '%s\n\n' "$NOTES"; fi
+            echo "To install, download an APK on your phone or tablet and open it. Android may ask you to allow installs from your browser. It installs over the version you have and keeps your saved games."
+          } > notes.md
+          gh release create "v$VERSION" out/*.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Green Table Games $VERSION" --notes-file notes.md --draft="$DRAFT"
