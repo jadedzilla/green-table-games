@@ -27,7 +27,7 @@ public final class MainActivity extends GameActivity<Save.Game> {
 
     // ---------- home ----------
     @Override protected View logo() {
-        return new Art.Logo(this, "Green Table Mahjong", 811.9f, 0xFF2FAE57, 0xFF1A7D3C, g -> { // the O is a dot tile
+        return new Art.Logo(this, "Green Table Mahjong", 811.9f, new int[]{0xFF43CF72, 0xFF23954A, 0xFF0A3D1D}, g -> { // the O is a dot tile
             Canvas c = g.c; c.translate(117.7f, -57.5f); Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(9.4f); p.setColor(0xFF14803C); c.drawCircle(0, 0, 47.5f, p);
             for (int i = 0; i < 10; i++) { c.save(); c.rotate(i * 36); g.oval(0, -31.3, 5.3, 8.4, 0xFF1F3F94); c.restore(); } g.dot(0, 0, 15.6, 0xFFD3221F);
         });

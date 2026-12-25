@@ -49,7 +49,7 @@ def data(p):
     f = lambda v: f"{v:.2f}".rstrip("0").rstrip("."); ring = lambda r: "M" + "L".join(f"{f(x)} {f(y)}" for x, y in list(r.coords)[:-1]) + "Z"
     return "".join(ring(r) for g in parts(p.simplify(.03)) for r in (orient(g).exterior, *orient(g).interiors))
 
-def logo(game, word, side, under):
+def logo(game, word, fade):
     H, GAP, BEND, TURN = 118, 7, 16, 4.5
     round_ = {"mahjong": "O"}.get(game)
     ws = [H * 1.06 if ch == round_ else 54 if (game, ch) == ("spider", "I") else width(ch, H) for ch in word]
@@ -83,10 +83,9 @@ def logo(game, word, side, under):
         if ch != " ": small += glyph(ch, T, c, y0 + h / 2 + T / 2 + bend(c), math.degrees(math.atan(2 * BEND * 1.6 * c / R ** 2)))
     half = max(total / 2, R + 38) + O + D + 9
     top = y0 - bend(R) - 4; bottom = BEND + D + O + 3
-    body = f'<path d="{data(wall)}" fill="{under}"/><path d="{data(lit)}" fill="{side}"/>'; more = ""
-    if game == "games":                   # the icons' green fade (ic_bg.xml), stretched once across the whole word
-        more = f'<radialGradient id="lg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(0 {n(-H*.62)}) scale({n(half*1.6)} {n(H*2.1)})"><stop stop-color="#1fa277"/><stop offset=".5" stop-color="#0f6a4e"/><stop offset="1" stop-color="#042a1e"/></radialGradient>'
-        body = f'<path d="{data(wall)}" fill="url(#lg)"/><path d="{data(wall)}" fill="{INK}" opacity=".45"/><path d="{data(lit)}" fill="url(#lg)"/>'
+    # the icons' fade, in the logo's own colour, stretched once across the whole word
+    more = f'<radialGradient id="lg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(0 {n(-H*.62)}) scale({n(half*1.6)} {n(H*2.1)})">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in zip((0, .5, 1), fade)) + "</radialGradient>"
+    body = f'<path d="{data(wall)}" fill="url(#lg)"/><path d="{data(wall)}" fill="{INK}" opacity=".45"/><path d="{data(lit)}" fill="url(#lg)"/>'
     front = '<use href="#lw" fill="#d3dedb"/><g clip-path="url(#lc)"><use href="#lw" x="-1.9" y="-1.9" fill="#fff" stroke="#d3dedb" stroke-width="3.8" stroke-linejoin="round"/></g>'  # shade that follows the outline: widest at the lower right, none at the upper left
     svg = f'''<svg {'xmlns="http://www.w3.org/2000/svg"' if game == "games" else 'id="logo"'} viewBox="{n(-half)} {n(top)} {n(2*half)} {n(bottom-top)}" role="img" aria-label="Green Table {word.title()}">
 <defs><path id="lw" d="{d}"/><clipPath id="lc"><use href="#lw"/></clipPath>{more}</defs>
@@ -98,6 +97,6 @@ def logo(game, word, side, under):
 <path d="{small}" fill="{INK}"/>
 </svg>'''
     (root / ("logo.svg" if game == "games" else f"web/{game}/logo.svg")).write_text(svg + "\n"); print(game, len(svg), "bytes", n(2*half), "x", n(bottom-top))
-logo("mahjong", "MAHJONG", "#2fae57", "#1a7d3c")
-logo("spider", "SPIDER", "#d8402c", "#8f1f12")
-logo("games", "GAMES", None, None)
+logo("mahjong", "MAHJONG", ("#43cf72", "#23954a", "#0a3d1d"))
+logo("spider", "SPIDER", ("#f0604a", "#c5321f", "#4f0d06"))
+logo("games", "GAMES", ("#1fa277", "#0f6a4e", "#042a1e"))  # the icons' own greens, from ic_bg.xml

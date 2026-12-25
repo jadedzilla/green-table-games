@@ -32,7 +32,7 @@ public final class MainActivity extends GameActivity<Rules.Game> {
 
     // ---------- home ----------
     @Override protected View logo() {
-        return new Art.Logo(this, "Green Table Spider", 554.9f, 0xFFD8402C, 0xFF8F1F12, g -> { // a spider sits on the lettering
+        return new Art.Logo(this, "Green Table Spider", 554.9f, new int[]{0xFFF0604A, 0xFFC5321F, 0xFF4F0D06}, g -> { // a spider sits on the lettering
             g.c.translate(-47.9f, -95); g.line(Pen.outline("logo-legs"), Pen.INK, 3.2f); g.oval(0, 6, 9, 11, Pen.INK); g.dot(0, -8, 6.5, Pen.INK); g.fill(Pen.outline("logo-mark"), 0xFFD3221F);
         });
     }

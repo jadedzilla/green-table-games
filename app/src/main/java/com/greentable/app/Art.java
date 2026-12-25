@@ -3,6 +3,7 @@ package com.greentable.app;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RadialGradient;
@@ -61,9 +62,9 @@ public final class Art {
 
     /** The game's name in thick letters under a ribbon. The outlines come from web/<game>/logo.svg. */
     public static final class Logo extends View {
-        private final float width; private final int side, under; private final Consumer<Pen> emblem; private Bitmap pic;
-        /** Width of the drawing, colours of the letters' sides, and the small picture drawn over one of the letters. */
-        public Logo(Context c, String name, float width, int side, int under, Consumer<Pen> emblem) { super(c); this.width = width; this.side = side; this.under = under; this.emblem = emblem; setContentDescription(name); }
+        private final float width; private final int[] fade; private final Consumer<Pen> emblem; private Bitmap pic;
+        /** Width of the drawing, the fade on the letters' sides from the middle out, and the small picture drawn over one of the letters. */
+        public Logo(Context c, String name, float width, int[] fade, Consumer<Pen> emblem) { super(c); this.width = width; this.fade = fade; this.emblem = emblem; setContentDescription(name); }
         @Override protected void onSizeChanged(int w, int h, int a, int b) {
             if (w <= 0 || h <= 0) return; pic = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); Canvas c = new Canvas(pic); float s = Math.min(w / width, h / 261.6f);
             c.translate(w / 2f, h / 2f); c.scale(s, s); c.translate(0, 222.6f - 261.6f / 2); paint(c);
@@ -71,7 +72,10 @@ public final class Art {
         @Override protected void onDraw(Canvas c) { if (pic != null) c.drawBitmap(pic, 0, 0, null); }
         private void paint(Canvas c) {
             Path word = Pen.outline("logo-word"); Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); p.setStrokeJoin(Paint.Join.ROUND); Pen g = new Pen(c);
-            g.fill(Pen.outline("logo-ink"), Pen.INK); g.fill(Pen.outline("logo-wall"), under); g.fill(Pen.outline("logo-lit"), side);
+            Path wall = Pen.outline("logo-wall"); g.fill(Pen.outline("logo-ink"), Pen.INK);
+            // one fade across the whole word, as wide as in make-logo.py
+            RadialGradient across = new RadialGradient(0, 0, 1, fade, new float[]{0, .5f, 1}, Shader.TileMode.CLAMP); Matrix m = new Matrix(); m.setScale(width * .8f, 247.8f); m.postTranslate(0, -73.2f); across.setLocalMatrix(m);
+            p.setShader(across); c.drawPath(wall, p); g.fill(wall, 0x73000000 | Pen.INK & 0xFFFFFF); c.drawPath(Pen.outline("logo-lit"), p); p.setShader(null);
             p.setColor(0xFFD3DEDB); c.drawPath(word, p);
             // white, with shade left along the outline: widest at the lower right, none at the upper left
             c.save(); c.clipPath(word); c.translate(-1.9f, -1.9f); p.setColor(0xFFFFFFFF); c.drawPath(word, p);

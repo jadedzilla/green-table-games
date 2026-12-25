@@ -6,7 +6,7 @@ root = pathlib.Path(__file__).resolve().parents[1]
 for w, n in ((400, "regular"), (700, "bold")):
     f = TTFont(root / f"fonts/atkinson-hyperlegible-latin-{w}-normal.woff2"); f.flavor = None; f.save(root / f"app/src/main/assets/{n}.ttf")
 def outlines(game, names, more=()):
-    logo = re.findall(r'<path [^>]*?\bd="([^"]*)"', (root / f"web/{game}/logo.svg").read_text())
+    logo = list(dict.fromkeys(re.findall(r'<path [^>]*?\bd="([^"]*)"', (root / f"web/{game}/logo.svg").read_text())))  # the wall is drawn twice
     assert len(logo) == len(names) and all(d[0] == "M" for d in logo)
     rows = [f"{k}\t{v}" for k, v in more] + [f"logo-{k}\t{v}" for k, v in zip(names, logo)]
     out = root / f"app/src/{game}/assets"; out.mkdir(parents=True, exist_ok=True); (out / "outlines.txt").write_text("\n".join(rows) + "\n"); print(game, len(rows), "outlines")
