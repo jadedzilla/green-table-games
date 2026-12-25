@@ -56,7 +56,7 @@ def logo(game, word, side, under):
     body = f'<g fill="{under}">{wall}</g><g fill="{side}">{sides}</g>'
     if game == "games":                   # the icons' green fade (ic_bg.xml), stretched once across the whole word
         box = f'x="{n(-half)}" y="{n(-H-20)}" width="{n(2*half)}" height="{n(H+20+bottom)}"'
-        more = f'<radialGradient id="lg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(0 {n(-H*.62)}) scale({n(half*1.12)} {n(H*1.5)})"><stop stop-color="#1fa277"/><stop offset=".5" stop-color="#0f6a4e"/><stop offset="1" stop-color="#042a1e"/></radialGradient><clipPath id="lu">{wall}</clipPath><clipPath id="ls">{sides}</clipPath>'
+        more = f'<radialGradient id="lg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(0 {n(-H*.62)}) scale({n(half*1.6)} {n(H*2.1)})"><stop stop-color="#1fa277"/><stop offset=".5" stop-color="#0f6a4e"/><stop offset="1" stop-color="#042a1e"/></radialGradient><clipPath id="lu">{wall}</clipPath><clipPath id="ls">{sides}</clipPath>'
         body = f'<g clip-path="url(#lu)"><rect {box} fill="url(#lg)"/><rect {box} fill="{INK}" opacity=".45"/></g><rect {box} fill="url(#lg)" clip-path="url(#ls)"/>'
     front = '<use href="#lw" fill="#d3dedb"/><g clip-path="url(#lc)"><use href="#lw" x="-3.5" y="-3.5" fill="#fff"/></g>'
     if game == "games": front = '<use href="#lw" fill="#d3dedb"/><g clip-path="url(#lc)"><use href="#lw" x="-1.9" y="-1.9" fill="#fff" stroke="#d3dedb" stroke-width="3.8" stroke-linejoin="round"/></g>'  # shade that follows the outline: widest at the lower right, none at the upper left
