@@ -9,7 +9,7 @@
     <group android:rotation="10" android:pivotX="54" android:pivotY="80">
         <path android:pathData="M35,33A5,5 0 0 1 40,28L68,28A5,5 0 0 1 71.54,29.46L76.54,34.46A5,5 0 0 1 78,38L78,78A5,5 0 0 1 73,83L45,83A5,5 0 0 1 41.46,81.54L36.46,76.54A5,5 0 0 1 35,73Z" android:fillColor="#10231D" android:strokeColor="#10231D" android:strokeWidth="5.6" android:strokeLineJoin="round"/>
         <path android:pathData="M35,33A5,5 0 0 1 40,28L68,28A5,5 0 0 1 71.54,29.46L76.54,34.46A5,5 0 0 1 78,38L78,78A5,5 0 0 1 73,83L45,83A5,5 0 0 1 41.46,81.54L36.46,76.54A5,5 0 0 1 35,73Z" android:fillColor="#2FAE57"/>
-        <path android:pathData="M40,28L68,28A5,5 0 0 1 73,33L73,73A5,5 0 0 1 68,78L40,78A5,5 0 0 1 35,73L35,33A5,5 0 0 1 40,28Z" android:fillColor="#FFFFFF"/>
+        <path android:pathData="M40,28L68,28A5,5 0 0 1 73,33L73,73A5,5 0 0 1 68,78L40,78A5,5 0 0 1 35,73L35,33A5,5 0 0 1 40,28Z" android:fillColor="#F6EACB"/>
         <group android:translateX="54" android:translateY="53" android:scaleX="0.0336" android:scaleY="0.0336">
             <path android:fillColor="#D3221F" android:pathData="M298 47V76H-370V47ZM256 -248 312 -311 430 -221Q426 -215 416 -209Q406 -203 390 -200V130Q390 134 372 140Q354 147 330 153Q306 159 286 159H266V-248ZM-308 134Q-308 140 -323 150Q-338 160 -362 168Q-386 175 -412 175H-430V-249V-301L-298 -249H292V-220H-308ZM78 -453Q76 -443 69 -435Q62 -427 40 -424V425Q40 431 26 442Q10 453 -13 461Q-36 469 -60 469H-84V-469Z"/>
         </group>
