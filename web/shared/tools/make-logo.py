@@ -1,5 +1,5 @@
 """Draws each game's logo into web/<game>/logo.svg. Only needed to change a logo (needs: pip install fonttools brotli).
-Letters are Lilita One outlines, built like the game pieces: light face, coloured thickness, one ink line outside."""
+Letters are Lilita One outlines, built like the game pieces: white face, coloured thickness, one ink line outside."""
 import math, pathlib
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -18,7 +18,7 @@ def glyph(ch, size, x, y, deg):          # x, y = middle of the letter's foot
 width = lambda ch, size: (bounds(ch)[2] - bounds(ch)[0]) * size / CAP
 def circle(x, y, r): return f"M{n(x-r)} {n(y)}A{n(r)} {n(r)} 0 1 1 {n(x+r)} {n(y)}A{n(r)} {n(r)} 0 1 1 {n(x-r)} {n(y)}Z"
 
-def logo(game, word, side, under, face, rim):
+def logo(game, word, side, under):
     H, GAP, BEND, TURN = 118, 7, 16, 4.5
     round_ = {"mahjong": "O"}.get(game)
     ws = [H * 1.06 if ch == round_ else 54 if (game, ch) == ("spider", "I") else width(ch, H) for ch in word]
@@ -56,11 +56,11 @@ def logo(game, word, side, under, face, rim):
 <defs><path id="lw" d="{d}"/><clipPath id="lc"><use href="#lw"/></clipPath></defs>
 <g fill="{INK}" stroke="{INK}" stroke-width="{2*O}" stroke-linejoin="round">{ink}</g>
 <g fill="{under}">{wall}</g><g fill="{side}">{"".join(f'<use href="#lw" x="{n(k)}" y="{n(k-2.5)}"/>' for k in steps if k > 2.6)}</g>
-<use href="#lw" fill="{rim}"/><g clip-path="url(#lc)"><use href="#lw" x="-3.5" y="-3.5" fill="{face}"/></g>
+<use href="#lw" fill="#d3dedb"/><g clip-path="url(#lc)"><use href="#lw" x="-3.5" y="-3.5" fill="#fff"/></g>
 {art}
 <g stroke="{INK}" stroke-width="5" stroke-linejoin="round"><path d="{tail(-1)}{tail(1)}" fill="#cf8f1d"/><path d="{fold(-1)}{fold(1)}" fill="#7d4f0c"/><path d="{band}" fill="{GOLD}"/></g>
 <path d="{small}" fill="{INK}"/>
 </svg>'''
     (root / f"web/{game}/logo.svg").write_text(svg + "\n"); print(game, len(svg), "bytes", n(2*half), "x", n(bottom-top))
-logo("mahjong", "MAHJONG", "#2fae57", "#1a7d3c", "#f6eacb", "#dccba2")
-logo("spider", "SPIDER", "#d8402c", "#8f1f12", "#fff", "#d3dedb")
+logo("mahjong", "MAHJONG", "#2fae57", "#1a7d3c")
+logo("spider", "SPIDER", "#d8402c", "#8f1f12")
