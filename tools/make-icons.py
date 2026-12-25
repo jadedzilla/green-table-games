@@ -2,6 +2,7 @@
 Only needed to change an icon (needs: pip install fonttools brotli skia-pathops)."""
 import math, pathlib
 import pathops
+import spidermark as sm
 from pathops import Path, PathOp
 from fontTools.svgLib.path import parse_path
 root = pathlib.Path(__file__).resolve().parents[1]
@@ -67,16 +68,14 @@ mono("mahjong", (30, 28, 38, 50, 5), (35, 28, 38, 50, 5), glyph)
 def web(cx, cy, R):
     at = lambda k, r: (lambda a: f"{cx + math.cos(a) * r:.2f},{cy + math.sin(a) * r * 1.18:.2f}")(k * math.pi / 4 + math.pi / 8)
     return "".join(f"M{cx},{cy}L{at(i, R)}" for i in range(8)) + "".join(f"M{at(0, R * f)}" + "".join(f"Q{at(i - .5, R * f * .74)} {at(i, R * f)}" for i in range(1, 9)) for f in (.34, .64, .94))
-SPIDER = group(dict(translateX=56, translateY=55.5), [
-    line("M4,-6L9.5,-13L8,-20M-4,-6L-9.5,-13L-8,-20M5,-4L13,-8L15.5,-14M-5,-4L-13,-8L-15.5,-14M5,-1L13.5,2L16,9M-5,-1L-13.5,2L-16,9M4,1L10.5,9L10,18M-4,1L-10.5,9L-10,18", "#16202B", 2.7),
-    '<path android:fillColor="#16202B" android:pathData="M0,-1C6,-1 9,4 9,9C9,15 5,19 0,19C-5,19 -9,15 -9,9C-9,4 -6,-1 0,-1Z"/>', '<path android:fillColor="#16202B" android:pathData="M-6,-5A6,6 0 1 1 6,-5A6,6 0 1 1 -6,-5Z"/>',
-    '<path android:fillColor="#D3221F" android:pathData="M0,3.5L4,9L0,14.5L-4,9Z"/>', '<path android:fillColor="#FFFFFF" android:pathData="M-3.9,-7A1.5,1.5 0 1 1 -0.9,-7A1.5,1.5 0 1 1 -3.9,-7ZM0.9,-7A1.5,1.5 0 1 1 3.9,-7A1.5,1.5 0 1 1 0.9,-7Z"/>'])
+path = lambda d, color: f'<path android:fillColor="{color}" android:pathData="{d}"/>'
+SPIDER = group(dict(translateX=56, translateY=55.5), [line(sm.LEGS, sm.BLACK, sm.LEG), path(sm.BODY, sm.BLACK), path(sm.HEAD, sm.BLACK), path(sm.MARK, sm.RED), path(sm.EYES, sm.WHITE)])
 icon("spider", group(dict(translateX=9.41, translateY=8.28, scaleX=.84, scaleY=.84),
     tilt(-14, card(32, 28, 40, 54, "#8F1F12", "#C8321F", [line(data(rect(35.6, 31.6, 32, 46, 2.4)), "#F7D9B8", 1.1), line(web(51.6, 54.6, 14.4), "#F7D9B8", .9)])) +
     tilt(10, card(36, 28, 40, 54, "#D3DEDB", "#FFFFFF", SPIDER))))
-legs = svg("M4,-6L9.5,-13L8,-20M-4,-6L-9.5,-13L-8,-20M5,-4L13,-8L15.5,-14M-5,-4L-13,-8L-15.5,-14M5,-1L13.5,2L16,9M-5,-1L-13.5,2L-16,9M4,1L10.5,9L10,18M-4,1L-10.5,9L-10,18"); legs.stroke(2.9, pathops.LineCap.ROUND_CAP, pathops.LineJoin.ROUND_JOIN, 4); legs.convertConicsToQuads(.02)
-body = op(svg("M0,-1C6,-1 9,4 9,9C9,15 5,19 0,19C-5,19 -9,15 -9,9C-9,4 -6,-1 0,-1Z"), svg("M-6,-5A6,6 0 1 1 6,-5A6,6 0 1 1 -6,-5Z"), PathOp.UNION)
-mono("spider", (32, 28, 40, 54, 4.5), (36, 28, 40, 54, 4.5), move(op(legs, body, PathOp.UNION), 56, 55.5), move(svg("M0,3.5L4,9L0,14.5L-4,9Z"), 56, 55.5))
+legs = svg(sm.LEGS); legs.stroke(2.9, pathops.LineCap.ROUND_CAP, pathops.LineJoin.ROUND_JOIN, 4); legs.convertConicsToQuads(.02)
+body = op(svg(sm.BODY), svg(sm.HEAD), PathOp.UNION)
+mono("spider", (32, 28, 40, 54, 4.5), (36, 28, 40, 54, 4.5), move(op(legs, body, PathOp.UNION), 56, 55.5), move(svg(sm.MARK), 56, 55.5))
 
 star = svg("M" + "L".join(f"{54 + math.sin(a) * r:.2f} {55 - math.cos(a) * r:.2f}" for i in range(10) for a, r in ((math.pi * i / 5, 17 if i % 2 == 0 else 7.2),)) + "Z")
 dot = svg("M36 52A14 14 0 1 1 64 52A14 14 0 1 1 36 52Z")

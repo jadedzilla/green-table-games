@@ -11,6 +11,7 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.boundsPen import BoundsPen
+import spidermark as sm
 root = pathlib.Path(__file__).resolve().parents[1]
 font = TTFont(root / "fonts/lilita-one-latin-400-normal.woff2"); gs = font.getGlyphSet(); cmap = font.getBestCmap()
 INK, GOLD = "#10231d", ("#ffd869", "#ecae2d", "#a56a0c")
@@ -64,8 +65,8 @@ def logo(game, word, fade):
             art += f'<circle r="{n(r*.25)}" fill="#d3221f"/></g>'
         elif (game, ch) == ("spider", "I"):  # a spider for the dot
             paths.append(glyph("I", H * .5, cx, y, deg)); px, py = up(H * .81); r = 32; paths.append(circle(px, py, r))
-            legs = "".join(f"M{s*5} {a}Q{s*b} {c} {s*d} {e}" for s in (-1, 1) for a, b, c, d, e in ((-4, 13, -20, 15, -21), (-1, 18, -13, 23, -9), (3, 18, 2, 23, 10), (6, 13, 9, 14, 21)))
-            art += f'<g transform="translate({n(px)} {n(py)})"><path d="{legs}" fill="none" stroke="{INK}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><ellipse cy="6" rx="9" ry="11" fill="{INK}"/><circle cy="-8" r="6.5" fill="{INK}"/><path d="M-4 2H4L-4 11H4Z" fill="#d3221f"/></g>'
+            art += f'<g transform="translate({n(px)} {n(py)}) scale(1.15)"><path d="{sm.LEGS}" fill="none" stroke="{sm.BLACK}" stroke-width="{sm.LEG}" stroke-linecap="round" stroke-linejoin="round"/>'
+            art += "".join(f'<path d="{d}" fill="{c}"/>' for d, c in ((sm.BODY, sm.BLACK), (sm.HEAD, sm.BLACK), (sm.MARK, sm.RED), (sm.EYES, sm.WHITE))) + "</g>"
         elif (game, ch) == ("sixes", "I"):   # and here a star
             paths.append(glyph("I", H * .5, cx, y, deg)); px, py = up(H * .81); paths.append(circle(px, py, 32)); star = [(px + math.sin(a) * r, py + 1.5 - math.cos(a) * r) for i in range(10) for a, r in ((math.pi * i / 5, 24 if i % 2 == 0 else 11.5),)]
             art += f'<path d="M{"L".join(f"{n(a)} {n(b)}" for a, b in star)}Z" fill="#ffc928" stroke="{INK}" stroke-width="3.6" stroke-linejoin="round"/>'

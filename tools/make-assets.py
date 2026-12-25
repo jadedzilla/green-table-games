@@ -12,7 +12,7 @@ def outlines(game, names, more=()):
     out = root / f"app/src/{game}/assets"; out.mkdir(parents=True, exist_ok=True); (out / "outlines.txt").write_text("\n".join(rows) + "\n"); print(game, len(rows), "outlines")
 han = json.loads((root / "fonts/tile-characters.json").read_text(encoding="utf-8"))
 outlines("mahjong", ("word", "ink", "wall", "lit", "tails", "folds", "band", "text"), han.items())
-outlines("spider", ("word", "ink", "wall", "lit", "legs", "mark", "tails", "folds", "band", "text"))
+outlines("spider", ("word", "ink", "wall", "lit", "legs", "body", "head", "mark", "eyes", "tails", "folds", "band", "text"))
 outlines("sixes", ("word", "ink", "wall", "lit", "star", "tails", "folds", "band", "text"))
 # only the numbers of the deals: the solutions stay out of the app
 deals = [" ".join([str(k)] + [l.split()[0] for l in (root / f"tools/spider/deals-{k}.txt").read_text().splitlines() if l]) for k in (1, 2, 4)]
