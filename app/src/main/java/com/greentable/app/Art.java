@@ -42,7 +42,7 @@ public final class Art {
         private static Bitmap nap(Context x) throws IOException {
             Bitmap b; try (InputStream in = x.getAssets().open("felt.webp")) { b = BitmapFactory.decodeStream(in); } if (b == null) throw new IOException("felt");
             int n = Math.round(400 * x.getResources().getDisplayMetrics().density); b = Bitmap.createScaledBitmap(b, n, n, true); int[] a = new int[n * n]; b.getPixels(a, 0, n, 0, 0, n, n);
-            for (int i = 0; i < a.length; i++) { int v = (a[i] & 255) - 128; a[i] = v > 0 ? Math.round(v * .2f) << 24 | 0xFFFFFF : Math.round(-v * .4f) << 24; }
+            for (int i = 0; i < a.length; i++) { int v = (a[i] & 255) - 128; a[i] = v > 0 ? Math.round(v * .13f) << 24 | 0xFFFFFF : Math.round(-v * .26f) << 24; }
             return Bitmap.createBitmap(a, n, n, Bitmap.Config.ARGB_8888);
         }
     }
