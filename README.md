@@ -26,7 +26,7 @@ I got mad seeing my grandmother get 12 "YOUR CREDIT CARD IS BEING STOLEN AND YOU
 - `app/src/reversi/`, `app/src/checkers/`: `Rules` (moves, computer player), `Board`, `MainActivity`.
 - `app/src/dominoes/`: `Rules`, `Chain` (how the line folds), `TileArt`, `TableView`, `MainActivity`.
 - `app/src/catdoku/`: `Rules` (making boards, hints), `CatArt`, `BoardView`, `Save`, `MainActivity`.
-- `app/src/games/`: Green Table Games. Only its menu is here (`MainActivity`, `Card`); the games themselves come from the folders above. It keeps its own saved games, apart from the separate apps.
+- `app/src/games/`: Green Table Games. Only its menu is here (`MainActivity`, `Box`); the games themselves come from the folders above. It keeps its own saved games, apart from the separate apps.
 - `app/src/*/assets/`: fonts, outlines and Spider's list of deals, made from `fonts/`, `art/` and `tools/spider/` by `tools/make-assets.py`. Run it after changing those.
 - `art/`: the games' logos, drawn by `tools/make-logo.py`.
 - `tools/spider/`: the deals known to be winnable, each with a full solution, and the solver that found them.

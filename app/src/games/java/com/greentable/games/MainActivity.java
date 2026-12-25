@@ -3,21 +3,27 @@ package com.greentable.games;
 import android.content.Intent;
 import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import com.greentable.app.Art;
+import com.greentable.app.Key;
 import com.greentable.app.R;
 import com.greentable.app.Screen;
 import com.greentable.app.Store;
 import org.json.JSONObject;
 
-/** The menu of Green Table Games: one big button for each game, with its own colour and pieces. */
+/** The menu of Green Table Games: a stack of game boxes, each with its own colour and pieces. */
 public final class MainActivity extends Screen {
     /** The menu has no progress of its own, only the settings all the games share. */
     private static final class Shared extends Store { Shared(android.content.SharedPreferences p) { super(p); load(); } @Override protected void read(JSONObject o) { } @Override protected void write(JSONObject o) { } }
+    /** Its screen, its name in the resources, its colours in the light and away from it, and how many people can play, from the top of the stack down. */
     private static final Object[][] GAMES = {
-        {com.greentable.mahjong.MainActivity.class, "mahjong", 0xFF55D0CB, 0xFF167C7E}, {com.greentable.spider.MainActivity.class, "spider", 0xFFE8604A, 0xFFA32717}, {com.greentable.sixes.MainActivity.class, "sixes", 0xFF55A9FF, 0xFF1A58A8}, {com.greentable.dominoes.MainActivity.class, "dominoes", 0xFFB98CFF, 0xFF5B32A6},
-        {com.greentable.checkers.MainActivity.class, "checkers", 0xFFFFBC5C, 0xFFC0690C}, {com.greentable.reversi.MainActivity.class, "reversi", 0xFF93A2AA, 0xFF434F56}, {com.greentable.catdoku.MainActivity.class, "catdoku", 0xFFFF9AC9, 0xFFC23F82}};
+        {com.greentable.mahjong.MainActivity.class, "mahjong", 0xFF55D0CB, 0xFF167C7E, "1 player"}, {com.greentable.spider.MainActivity.class, "spider", 0xFFE8604A, 0xFFA32717, "1 player"}, {com.greentable.sixes.MainActivity.class, "sixes", 0xFF55A9FF, 0xFF1A58A8, "1-4 players"}, {com.greentable.dominoes.MainActivity.class, "dominoes", 0xFFB98CFF, 0xFF5B32A6, "1-4 players"},
+        {com.greentable.checkers.MainActivity.class, "checkers", 0xFFFFBC5C, 0xFFC0690C, "1-2 players"}, {com.greentable.reversi.MainActivity.class, "reversi", 0xFF93A2AA, 0xFF434F56, "1-2 players"}, {com.greentable.catdoku.MainActivity.class, "catdoku", 0xFFFF9AC9, 0xFFC23F82, "1 player"}};
+    /** Each box's width, and how far it lies from the middle, both for the width of the stack. From the top down. */
+    private static final double[][] LIES = {{.80, .03}, {.86, -.035}, {.90, .03}, {.89, -.02}, {.94, .02}, {.90, -.03}, {1, 0}};
+    private static final double LID = .5; // the height of the lid on top, for the height of a box
 
     @Override protected Store settle() { return new Shared(getSharedPreferences("games", MODE_PRIVATE)); }
     @Override protected void leave() { }
@@ -27,15 +33,24 @@ public final class MainActivity extends Screen {
     private int id(String name, String kind) { return getResources().getIdentifier(name, kind, getPackageName()); }
 
     @Override protected void draw() {
-        clear(.3f); LinearLayout p = stack(false); double side = narrow() ? 14 : 24, gap = narrow() ? 12 : low() ? 10 : 18, w = Math.min(vw(100) - (leftEdge + right) / dp - 2 * side, wide() ? 1180 : 720), logo = low() ? Math.min(vh(20), 84) : wide() ? Math.min(vh(23), 190) : Math.min(vh(17), vw(38)), above = low() ? 4 : vh(wide() ? 2.5 : 2);
-        p.setPadding(leftEdge, top + px(above), right, bottom); screen.addView(p); add(p, new Art.Logo(this, "games", 566.4f, new int[]{0xFF43CF72, 0xFF23954A, 0xFF0A3D1D}, g -> { }), px(Math.min(vw(90), 640)), px(logo), 0);
-        boolean fresh = arriving("menu"); if (fresh) enter(p.getChildAt(0), 0, 240, 1, 12);
-        int cols = wide() ? 4 : 2, rows = 8 / cols; double room = vh(100) - (top + bottom) / dp - above - logo - (low() ? 6 : gap) - gap - (rows - 1) * gap, h = Math.min(room / rows, wide() ? w / 4 * .95 : w / 2 * .82);
-        LinearLayout all = stack(false); all.setGravity(Gravity.CENTER); p.addView(all, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
-        for (int r = 0; r < rows; r++) {
-            View[] v = new View[cols]; for (int i = 0; i < cols; i++) { int k = r * cols + i; if (k == GAMES.length) { v[i] = new Card(this, getDrawable(R.drawable.settings), "Settings", 0xFFFFFDF6, 0xFFE6D9BD, true).tap(this::settings); continue; }
-                Object[] g = GAMES[k]; String name = (String) g[1]; v[i] = new Card(this, getDrawable(id("pic_" + name, "drawable")), getString(id(name, "string")), (int) g[2], (int) g[3], false).tap(() -> startActivity(new Intent(this, (Class<?>) g[0]))); }
-            add(all, across(gap, v), px(w), px(h), r == 0 ? 0 : gap); if (fresh) for (int i = 0; i < cols; i++) enter(v[i], 40 + 35 * (r + i), 240, .93f, 8);
+        clear(.3f); FrameLayout p = new FrameLayout(this); p.setPadding(leftEdge, top, right, bottom); p.setClipToPadding(false); p.setClipChildren(false); screen.addView(p);
+        double w = vw(100) - (leftEdge + right) / dp, h = vh(100) - (top + bottom) / dp, n = GAMES.length + LID; boolean fresh = arriving("menu");
+        // the logo and the settings are above the stack, or beside it on a wide screen
+        double gear = narrow() ? 48 : 56, foot = low() ? 14 : wide() ? 40 : narrow() ? 26 : 44, logo, logoX, logoY, gearX, gearY, room, wide, x;
+        if (wide()) { room = h - foot - (low() ? 6 : 36); wide = Math.min(w * .53, 760); logo = Math.min(w * .37, 520); double lh = logo * LOGO, gap = low() ? 14 : 28; logoX = (w - wide - Math.max(w * .05, 30) - logo) / 2; logoY = (h - lh - gap - gear) / 2; gearX = logoX + (logo - gear) / 2; gearY = logoY + lh + gap; }
+        else { logo = Math.min(w * (narrow() ? .74 : .63), 560); logoX = (w - logo) / 2; logoY = narrow() ? 40 : 28; gearX = w - gear - (narrow() ? 14 : 22); gearY = narrow() ? 6 : 14; room = h - foot - logoY - logo * LOGO - (narrow() ? 14 : 28); wide = Math.min(w * (narrow() ? .87 : .83), 760); }
+        double tall = Math.min(room / n, wide * (wide() ? .16 : narrow() ? .235 : .18)), lid = tall * LID; x = wide() ? w - wide - Math.max(w * .05, 30) : (w - wide) * .27; // more room on the right, where the shadow falls
+        double base = h - foot - (room - tall * n) / 2;
+        Art.Logo name = new Art.Logo(this, "games", 566.4f, new int[]{0xFF43CF72, 0xFF23954A, 0xFF0A3D1D}, g -> { }); put(p, name, logoX, logoY, logo, logo * LOGO); if (fresh) enter(name, 0, 240, 1, 12);
+        Box.Shade shade = new Box.Shade(this, px(tall * .3), px(tall * .3 + wide), px(lid * 1.6), px(tall), px(lid)); put(p, shade, x - tall * .3, base - lid * 1.6, wide + tall * 1.9, lid * 1.6 + tall * .2); if (fresh) enter(shade, 150, 260, 1, 0); // it comes as the lowest box lands
+        for (int i = GAMES.length - 1; i >= 0; i--) { // from the bottom up, as each one covers part of the lid below
+            Object[] g = GAMES[i]; String id = (String) g[1]; double b = wide * LIES[i][0], l = i == 0 ? lid : tall * .13, e = Box.EDGE;
+            Box box = new Box(this, getDrawable(id("pic_" + id, "drawable")), getString(id(id, "string")), id, wide >= 450 ? (String) g[4] : null, (int) g[2], (int) g[3], px(tall), px(l), i == 0).tap(() -> startActivity(new Intent(this, (Class<?>) g[0])));
+            put(p, box, x + (wide - b) / 2 + wide * LIES[i][1] - e, base - (GAMES.length - i) * tall - l - e, b + 2 * e, tall + l + 2 * e); if (fresh) enter(box, 40 + 45 * (GAMES.length - 1 - i), 260, 1, -36);
         }
+        Key set = new Key(this, Key.Style.PAPER, (float) gear, 0, 0).tap(this::settings); ImageView cog = new ImageView(this); cog.setImageDrawable(getDrawable(R.drawable.settings)); set.addView(cog, new LinearLayout.LayoutParams(px(gear * .62), px(gear * .62))); set.setContentDescription("Settings"); put(p, set, gearX, gearY, gear, gear + 6); if (fresh) enter(set, 60, 240, 1, 12);
     }
+    private static final double LOGO = 261.6 / 566.4;
+    /** Puts a view at a place in the part of the screen that is clear of the camera and bars, in dp. */
+    private void put(FrameLayout to, View v, double x, double y, double w, double h) { FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(px(w), px(h)); l.leftMargin = px(x); l.topMargin = px(y); l.gravity = Gravity.TOP | Gravity.LEFT; to.addView(v, l); }
 }
