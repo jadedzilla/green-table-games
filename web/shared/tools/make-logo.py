@@ -61,11 +61,11 @@ def logo(game, word, side, under):
     front = '<use href="#lw" fill="#d3dedb"/><g clip-path="url(#lc)"><use href="#lw" x="-3.5" y="-3.5" fill="#fff"/></g>'
     if game == "games": front = '<use href="#lw" fill="#d3dedb"/><g clip-path="url(#lc)"><use href="#lw" x="-1.9" y="-1.9" fill="#fff" stroke="#d3dedb" stroke-width="3.8" stroke-linejoin="round"/></g>'  # shade that follows the outline: widest at the lower right, none at the upper left
     rays = ""
-    if game == "games":                   # faint rays on the ribbon, from its middle, closer together towards the ends as it is so wide
+    if game == "games":                   # faint, soft rays on the ribbon, from its middle, closer together towards the ends as it is so wide
         c = y0 + h / 2 - bend(R) * .1; far = R * 1.3; K = 24; spot = lambda i: f"{n(far * math.sin(i * math.pi / K))} {n(c - far * .36 * math.cos(i * math.pi / K))}"
         fan = "".join(f"M0 {n(c)}L{spot(2*i-.5)} {spot(2*i+.5)}Z" for i in range(K))
-        more += f'<clipPath id="lb"><path d="{band}"/></clipPath>'
-        rays = f'<path d="{fan}" fill="#fbd97c" opacity=".55" clip-path="url(#lb)"/><path d="{band}" fill="none" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>\n'
+        more += f'<clipPath id="lb"><path d="{band}"/></clipPath><filter id="lf" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>'
+        rays = f'<g clip-path="url(#lb)"><path d="{fan}" fill="#fbd97c" opacity=".8" filter="url(#lf)"/></g><path d="{band}" fill="none" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>\n'
     svg = f'''<svg {'xmlns="http://www.w3.org/2000/svg"' if game == "games" else 'id="logo"'} viewBox="{n(-half)} {n(top)} {n(2*half)} {n(bottom-top)}" role="img" aria-label="Green Table {word.title()}">
 <defs><path id="lw" d="{d}"/><clipPath id="lc"><use href="#lw"/></clipPath>{more}</defs>
 <g fill="{INK}" stroke="{INK}" stroke-width="{2*O}" stroke-linejoin="round">{ink}</g>
