@@ -1,0 +1,102 @@
+package com.greentable.mahjong;
+
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import com.greentable.app.Art;
+import com.greentable.app.Chance;
+import com.greentable.app.GameActivity;
+import com.greentable.app.Key;
+import com.greentable.app.Sound;
+import com.greentable.app.Store;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.DoubleSupplier;
+import java.util.stream.Collectors;
+
+/** Green Table Mahjong. Keep this name and the save file's name: updates rely on them to find shortcuts and saved games. */
+public final class MainActivity extends GameActivity<Save.Game> {
+    private Save save; private BoardView board;
+
+    @Override protected Store store() { return save = new Save(getSharedPreferences("game", MODE_PRIVATE)); }
+
+    // ---------- home ----------
+    @Override protected View logo() {
+        return new Art.Logo(this, "Green Table Mahjong", 811.9f, 0xFF2FAE57, 0xFF1A7D3C, g -> { // the O is a dot tile
+            Canvas c = g.c; c.translate(117.7f, -57.5f); Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(9.4f); p.setColor(0xFF14803C); c.drawCircle(0, 0, 47.5f, p);
+            for (int i = 0; i < 10; i++) { c.save(); c.rotate(i * 36); g.oval(0, -31.3, 5.3, 8.4, 0xFF1F3F94); c.restore(); } g.dot(0, 0, 15.6, 0xFFD3221F);
+        });
+    }
+    private static List<Bitmap> tiles(List<Integer> faces, float w, boolean corner) { return faces.parallelStream().map(f -> TileArt.tile(f, w, corner)).collect(Collectors.toList()); }
+    private static Paint smooth() { return new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG); }
+    @Override protected View samples() { return fan(Arrays.asList(31, 0, 34, 9, 32)); }
+    /** A few tiles side by side, tilted like a hand of cards. */
+    private View fan(List<Integer> faces) {
+        boolean corner = save.corner;
+        return new Art.Picture(this, "fan" + faces + corner, (c, w, h) -> {
+            int n = faces.size(); float tw = Math.min(h / (1.62f + (n - 1) / 2f * .11f), w / (n * 1.12f + .5f)); int pad = TileArt.pad(tw); List<Bitmap> pics = tiles(faces, tw, corner); Paint p = smooth();
+            for (int i = 0; i < n; i++) { float u = i - (n - 1) / 2f; c.save(); c.translate(w / 2f - tw * .09f + u * tw * 1.12f, tw * .7f + Math.abs(u) * tw * .06f); c.rotate((float) Math.toDegrees(u * .07)); c.drawBitmap(pics.get(i), -tw / 2 - pad, -tw * 2 / 3 - pad, p); c.restore(); }
+        });
+    }
+    /** Loose tiles. The lowest row runs off the screen on purpose. */
+    @Override protected View heap() {
+        boolean corner = save.corner; float dp = getResources().getDisplayMetrics().density;
+        return new Art.Picture(this, "heap" + corner, (c, w, h) -> {
+            float tw = w / (w > h ? 13 : 7.2f), th = tw * 4 / 3, s = tw * .94f; int cols = (int) Math.ceil(w / tw) + 1, pad = TileArt.pad(s); float[] cuts = {.92f, .74f, .62f, .7f};
+            DoubleSupplier r = Chance.rng(8); List<Integer> bag = new ArrayList<>(), use = new ArrayList<>(); for (int i = 0; i < Rules.FACES; i++) bag.add(i); Chance.mix(bag, r); List<float[]> spots = new ArrayList<>();
+            for (int j = 0; j < 4; j++) for (int i = 0; i < cols; i++) if (Art.heapHigh(i, tw, w, h, dp, cuts) > j) {
+                use.add(bag.get(spots.size() % Rules.FACES)); spots.add(new float[]{(i + .5f) * tw - tw * .1f * (j % 2), h - .56f * tw - th * j, (float) Math.toDegrees((r.getAsDouble() - .5) * .1)});
+            }
+            List<Bitmap> pics = tiles(use, s, corner); Paint p = smooth(); for (int i = 0; i < spots.size(); i++) { float[] q = spots.get(i); c.save(); c.translate(q[0], q[1]); c.rotate(q[2]); c.drawBitmap(pics.get(i), -tw / 2 - pad, -th / 2 - pad, p); c.restore(); }
+        });
+    }
+    @Override protected String[] mainButton() {
+        Save.Game g = save.levelGame; boolean on = g != null && g.key.equals("" + save.level) && !g.undo.isEmpty(); return new String[]{(on ? "Continue level " : "Play level ") + save.level, Rules.NAMES[Rules.layoutFor(save.level)]};
+    }
+    @Override protected String dailyName() { return "puzzle"; }
+    @Override protected String thing() { return "board"; }
+    @Override protected boolean dailyStarted() { Save.Game g = save.dailyGame; return g != null && g.key.equals(Store.day(0)) && !g.undo.isEmpty(); }
+    @Override protected String wins() { return save.pairs > 0 ? save.pairs + " pairs matched so far" : ""; }
+
+    // ---------- playing ----------
+    @Override protected void start(boolean daily, boolean again) {
+        Save.Game old = daily ? save.dailyGame : save.levelGame, g = save.open(daily, again, tall()); save.save(); open(g); if (g != old) board.dealt(); board.check();
+    }
+    @Override protected boolean isDaily(Save.Game g) { return g.daily(); }
+    @Override protected String title(Save.Game g) { return g.name; }
+    @Override protected String left(Save.Game g) { return g.left() + " tiles left"; }
+    @Override protected boolean canUndo(Save.Game g) { return !g.undo.isEmpty(); }
+    /** The board fills the stage itself, so there is nothing to put underneath. */
+    @Override protected View table(Save.Game g, View stage, View rack) { board = new BoardView(this, save, g); ((FrameLayout) stage).addView(board, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)); return new View(this); }
+    @Override protected void undo() { board.undo(); }
+    @Override protected void hint() { board.hint(); }
+    @Override protected Key tool() { return tool(Art.Icon.SHUFFLE, "Shuffle", this::shuffle); }
+    private void shuffle() { if (board.shuffle()) toast("Shuffled"); }
+
+    void stuck() {
+        soon(700, () -> {
+            busy = false; List<Object[]> b = new ArrayList<>(); b.add(new Object[]{"Shuffle and keep going", (Runnable) this::shuffle}); if (canUndo(game())) b.add(new Object[]{"Undo last move", (Runnable) this::undo});
+            show(true, null, "No pairs left", new String[]{"No open tiles match right now. Shuffle the tiles that are left, or step back and try another pair."}, null, true, b.toArray(new Object[0][]));
+        });
+    }
+    void won() {
+        Save.Game g = game(); if (g.daily()) { save.dailyWon(g.key); save.dailyGame = null; } else { save.level++; save.levelGame = null; } moved();
+        List<Integer> art = g.tiles.stream().map(t -> t.face).distinct().limit(3).collect(Collectors.toList());
+        soon(750, () -> { play(Sound.WIN);
+            show(true, fan(art), g.daily() ? "Daily puzzle done" : g.name + " cleared", new String[]{g.daily() ? save.comeBack("board") : "Next up: " + Rules.NAMES[Rules.layoutFor(save.level)] + "."}, null, true,
+                new Object[]{"Play level " + save.level, (Runnable) () -> start(false, false)}, new Object[]{"Home", (Runnable) this::home}); });
+    }
+
+    // ---------- help and settings ----------
+    @Override protected void howTo() {
+        show(false, fan(Arrays.asList(34, 34)), "How to play", new String[]{"Tap two tiles with the same picture to clear them. A tile can be played when nothing sits on top of it and its left or right side is open.", "Clear every tile to finish the board.", "Hints, undos and shuffles are free and never run out."}, null, true, new Object[]{"Got it", null});
+    }
+    @Override protected void addSwitches(LinearLayout to) {
+        addSwitch(to, "Shade blocked tiles", "Tiles you can play stay bright", save.dim, v -> save.dim = v); addSwitch(to, "Numbers on tiles", "Adds a small number or letter in the corner", save.corner, v -> save.corner = v);
+    }
+}

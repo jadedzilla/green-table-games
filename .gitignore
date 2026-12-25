@@ -1,0 +1,15 @@
+build/
+.gradle/
+local.properties
+__pycache__/
+
+# Made by build-web.py
+web/out/
+
+# Built apps
+*.apk
+
+# Signing keys and their passwords: never put these online
+keys/
+*.keystore
+*.jks

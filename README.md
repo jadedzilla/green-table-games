@@ -1,2 +1,41 @@
-# green-table-games
-A collection of ad-free, mon-predatory mobile games for android targeted at seniors.
+# Green Table games
+
+A collection of ad-free, non-predatory mobile games for Android, targeted at seniors.
+
+Green Table Mahjong and Green Table Spider, built from one project into two separate Android apps.
+No ads, no account, no internet permission.
+
+Since version 3 the Android apps are native: Java and Android's own drawing, with no web page inside and nothing downloaded.
+The earlier web versions are kept in `web/` for playing in a browser.
+
+## Where things are
+- `app/src/main/`: everything the two apps share: home screen, dialogs, settings, buttons, saving, sound, logo (`GameActivity`, `Store`, `Art`, `Key`, `Sound`, `Pen`). A change here reaches both.
+- `app/src/mahjong/`: `Rules` (boards), `TileArt`, `BoardView` (the table), `Save`, `MainActivity` (screens).
+- `app/src/spider/`: `Rules` (deals, moves, hints), `CardArt`, `TableView`, `Save`, `MainActivity`.
+- `app/src/*/assets/`: fonts, outlines and Spider's list of deals, made from `web/` and `fonts/` by `tools/make-assets.py`. Run it after changing those.
+- `web/`: the browser versions and the logos (drawn by `web/shared/tools/make-logo.py`). `python3 build-web.py` puts each one together as a single page in `web/out/`.
+- `keys/`: signing keys and their passwords. Keep this folder private and backed up. It is not in the public repository.
+
+## Building (needs the Android SDK)
+- Both apps: `./gradlew assembleRelease`
+- One app: `./gradlew assembleMahjongRelease` or `./gradlew assembleSpiderRelease`
+
+APKs land in `app/build/outputs/apk/<game>/release/`.
+
+Both games share one version number. For each update, raise `versionCode` and `versionName` in `app/build.gradle`. An update installs over the old
+version, keeping saved games, only when it is signed with that game's own key. A game whose key is
+missing from `keys/` is built unsigned, and Android won't install it.
+
+The app IDs, the `MainActivity` names and the save files (`game` and `spider`) must stay as they are, or updates lose shortcuts and progress.
+Saves use the web versions' format. The save as version 2 left it is kept once more under `save-v2`.
+
+## Checking
+- `node tests/native.js <work-folder>`: boards, deals, hints and saves are the same as the web versions' (needs Java, Playwright and `ANDROID_HOME`).
+- `python3 tests/play-mahjong.py <screenshot-folder>` and `python3 tests/play-spider.py <screenshot-folder>`: play the installed app on an emulator, upright.
+- `node tests/mahjong.js [screenshot-folder]` and `node tests/spider.js [screenshot-folder]`: the browser versions.
+
+`web/spider/deals-*.txt` lists the deals known to be winnable, each with a full solution, found by `web/spider/tools/solve.cpp`.
+
+Fonts: Atkinson Hyperlegible, plus Yuji Boku (tiles) and Lilita One (logos) as outlines, all under the SIL Open Font License (see `fonts/`).
+
+Licence: GNU GPL 3, see `LICENSE`.

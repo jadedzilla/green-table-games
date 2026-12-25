@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>@@NAME@@</title>
+<meta name="claude:search" content="@@ABOUT@@">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+@@CSS@@
+</style>
+</head>
+<body>
+<main id="home" class="view">
+ <canvas id="pile" aria-hidden="true"></canvas>
+ <div class="panel">
+  <h1>@@LOGO@@</h1><p id="streak"></p>
+  <canvas id="fan" aria-hidden="true"></canvas>
+  <div class="menu">
+   <button class="main" id="go"></button>
+   @@MENU@@
+   <button id="day"></button>
+   <div class="pair"><button id="how">How to play</button><button id="set">Settings</button></div>
+  </div>
+ </div>
+</main>
+<section id="play" class="view" hidden>
+ @@UNDER@@
+ <div id="frame">
+  <div id="top">
+   <button class="sq" id="back" aria-label="Home"><svg class="i" viewBox="0 0 24 24"><path d="M4 11L12 4L20 11M6 10V20H18V10"/></svg></button>
+   <div><b id="ttl"></b><span id="left"></span></div>
+   <button class="sq" id="opt" aria-label="Game menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7H20M4 12H20M4 17H20"/></svg></button>
+  </div>
+  <div id="stage">@@STAGE@@<div id="toast" role="status"></div></div>
+  @@RACK@@
+  <div id="tools">
+   <button id="undo"><svg class="i" viewBox="0 0 24 24"><path d="M9 5L4 10L9 15M4 10H14A6 6 0 0 1 14 21H10"/></svg><span>Undo</span></button>
+   <button id="hint"><svg class="i" viewBox="0 0 24 24"><path d="M9 17H15M10 21H14M9 17Q9 14.500 7.500 13A6.500 6.500 0 1 1 16.500 13Q15 14.500 15 17"/></svg><span>Hint</span></button>
+   @@TOOL@@
+  </div>
+ </div>
+</section>
+<div id="veil" class="view" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+@@JS@@
+}
+</script>
+</body>
+</html>

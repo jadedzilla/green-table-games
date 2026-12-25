@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- fits the 66dp safe circle, so no launcher mask cuts it -->
+    <group android:translateX="9.41" android:translateY="8.28" android:scaleX="0.840" android:scaleY="0.840">
+    <group android:rotation="-14" android:pivotX="54" android:pivotY="80">
+        <path android:fillColor="#C8321F" android:strokeColor="#10231D" android:strokeWidth="2.4" android:pathData="M37,28H67A5,5 0 0 1 72,33V77A5,5 0 0 1 67,82H37A5,5 0 0 1 32,77V33A5,5 0 0 1 37,28Z"/>
+        <path android:strokeColor="#F7D9B8" android:strokeWidth="1.6" android:pathData="M39,32H65A3,3 0 0 1 68,35V75A3,3 0 0 1 65,78H39A3,3 0 0 1 36,75V35A3,3 0 0 1 39,32Z"/>
+    </group>
+    <group android:rotation="10" android:pivotX="54" android:pivotY="80">
+        <path android:fillColor="#FFFFFF" android:strokeColor="#10231D" android:strokeWidth="2.4" android:pathData="M41,28H71A5,5 0 0 1 76,33V77A5,5 0 0 1 71,82H41A5,5 0 0 1 36,77V33A5,5 0 0 1 41,28Z"/>
+        <group android:translateX="56" android:translateY="55.5">
+            <path android:strokeColor="#16202B" android:strokeWidth="2.7" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M4,-6L9.5,-13L8,-20M-4,-6L-9.5,-13L-8,-20M5,-4L13,-8L15.5,-14M-5,-4L-13,-8L-15.5,-14M5,-1L13.5,2L16,9M-5,-1L-13.5,2L-16,9M4,1L10.5,9L10,18M-4,1L-10.5,9L-10,18"/>
+            <path android:fillColor="#16202B" android:pathData="M0,-1C6,-1 9,4 9,9C9,15 5,19 0,19C-5,19 -9,15 -9,9C-9,4 -6,-1 0,-1Z"/>
+            <path android:fillColor="#16202B" android:pathData="M-6,-5A6,6 0 1 1 6,-5A6,6 0 1 1 -6,-5Z"/>
+            <path android:fillColor="#D3221F" android:pathData="M0,3.5L4,9L0,14.5L-4,9Z"/>
+            <path android:fillColor="#FFFFFF" android:pathData="M-3.9,-7A1.5,1.5 0 1 1 -0.9,-7A1.5,1.5 0 1 1 -3.9,-7ZM0.9,-7A1.5,1.5 0 1 1 3.9,-7A1.5,1.5 0 1 1 0.9,-7Z"/>
+        </group>
+    </group>
+    </group>
+</vector>

@@ -1,0 +1,97 @@
+package com.greentable.app;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RadialGradient;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.view.View;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.function.Consumer;
+
+/** Pictures around the game: background, logo, icons, and anything slow to draw. */
+public final class Art {
+    private Art() { }
+    /** Slow drawing happens here, so the screen keeps answering taps meanwhile. Two at a time: a game never waits for the home screen's heap. */
+    public static final ExecutorService WORK = Executors.newFixedThreadPool(2, r -> { Thread t = new Thread(r, "art"); t.setDaemon(true); return t; });
+
+    /** The table: a smooth fade out from the middle. */
+    static final class Felt extends View {
+        private final int[] colors; private final float y; private final Paint p = new Paint(Paint.DITHER_FLAG);
+        Felt(Context c, int[] colors, float y) { super(c); this.colors = colors; this.y = y; }
+        @Override protected void onSizeChanged(int w, int h, int a, int b) { if (w > 0 && h > 0) p.setShader(new RadialGradient(w / 2f, h * y, (float) Math.hypot(w / 2f, h * (1 - y)), colors, new float[]{0, y < .4f ? .5f : .55f, 1}, Shader.TileMode.CLAMP)); }
+        @Override protected void onDraw(Canvas c) { c.drawPaint(p); }
+    }
+
+    /** A picture drawn once in the background, then faded in. The last few are kept, so coming back to a screen is instant. */
+    public static final class Picture extends View {
+        public interface Maker { void draw(Canvas c, int w, int h); }
+        private static final Map<String, Bitmap> KEPT = new LinkedHashMap<String, Bitmap>(8, .75f, true) { @Override protected boolean removeEldestEntry(Map.Entry<String, Bitmap> e) { return size() > 3; } };
+        private final String name; private final Maker maker; private volatile String want; private Bitmap pic;
+        /** The name must differ for anything that looks different, apart from its size. */
+        public Picture(Context c, String name, Maker maker) { super(c); this.name = name; this.maker = maker; }
+        @Override protected void onSizeChanged(int w, int h, int a, int b) { make(w, h); }
+        /** A picture that was taken off the screen half made is started again when it comes back. */
+        @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); if (pic == null) make(getWidth(), getHeight()); }
+        private void make(int w, int h) {
+            if (w <= 0 || h <= 0) return;
+            String key = want = name + " " + w + "x" + h; pic = KEPT.get(key); if (pic != null) { setAlpha(1); return; }
+            setAlpha(0);
+            WORK.execute(() -> {
+                if (!key.equals(want)) return;
+                Bitmap made = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); maker.draw(new Canvas(made), w, h);
+                post(() -> { if (!key.equals(want)) return; KEPT.put(key, pic = made); invalidate(); animate().alpha(1).setDuration(150); });
+            });
+        }
+        @Override protected void onDetachedFromWindow() { super.onDetachedFromWindow(); want = null; }
+        @Override protected void onDraw(Canvas c) { if (pic != null) c.drawBitmap(pic, 0, 0, null); }
+    }
+
+    /** The home screen's heap is higher at the edges. How many pieces high column i is; cuts are where it steps down, as shares of the half width. */
+    public static int heapHigh(int i, float piece, int w, int h, float dp, float[] cuts) {
+        double u = Math.abs((i + .5) * piece / w - .5) * 2; if (w <= h) return u > cuts[3] ? 3 : 2;
+        return u > cuts[0] ? 4 : u > cuts[1] ? 3 : u > cuts[2] ? 2 : h <= 480 * dp ? 0 : 1; // short screens keep the middle clear for the buttons
+    }
+
+    /** The game's name in thick letters under a ribbon. The outlines come from web/<game>/logo.svg. */
+    public static final class Logo extends View {
+        private final float width; private final int side, under; private final Consumer<Pen> emblem; private Bitmap pic;
+        /** Width of the drawing, colours of the letters' sides, and the small picture drawn over one of the letters. */
+        public Logo(Context c, String name, float width, int side, int under, Consumer<Pen> emblem) { super(c); this.width = width; this.side = side; this.under = under; this.emblem = emblem; setContentDescription(name); }
+        @Override protected void onSizeChanged(int w, int h, int a, int b) {
+            if (w <= 0 || h <= 0) return; pic = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); Canvas c = new Canvas(pic); float s = Math.min(w / width, h / 261.6f);
+            c.translate(w / 2f, h / 2f); c.scale(s, s); c.translate(0, 222.6f - 261.6f / 2); paint(c);
+        }
+        @Override protected void onDraw(Canvas c) { if (pic != null) c.drawBitmap(pic, 0, 0, null); }
+        private void paint(Canvas c) {
+            Path word = Pen.outline("logo-word"); Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); p.setStrokeJoin(Paint.Join.ROUND); Pen g = new Pen(c);
+            p.setColor(Pen.INK); p.setStyle(Paint.Style.FILL_AND_STROKE); p.setStrokeWidth(14); for (int i = 9; i >= 0; i--) at(c, word, p, i * 13 / 9f, 0);
+            p.setStyle(Paint.Style.FILL); p.setColor(under); for (int i = 9; i >= 0; i--) at(c, word, p, i * 13 / 9f, 0);
+            p.setColor(side); for (int i = 9; i > 1; i--) at(c, word, p, i * 13 / 9f, -2.5f);
+            p.setColor(0xFFD3DEDB); c.drawPath(word, p);
+            Path light = new Path(); word.offset(-3.5f, -3.5f, light); light.op(word, Path.Op.INTERSECT); p.setColor(0xFFFFFFFF); c.drawPath(light, p);
+            c.save(); emblem.accept(g); c.restore();
+            String[] part = {"logo-tails", "logo-folds", "logo-band"}; int[] col = {0xFFCF8F1D, 0xFF7D4F0C, 0xFFF0B93A}; p.setStrokeWidth(5);
+            for (int i = 0; i < 3; i++) { Path d = Pen.outline(part[i]); p.setStyle(Paint.Style.FILL); p.setColor(col[i]); c.drawPath(d, p); p.setStyle(Paint.Style.STROKE); p.setColor(Pen.INK); c.drawPath(d, p); }
+            g.fill(Pen.outline("logo-text"), Pen.INK);
+        }
+        private static void at(Canvas c, Path d, Paint p, float k, float dy) { c.save(); c.translate(k, k + dy); c.drawPath(d, p); c.restore(); }
+    }
+
+    public enum Icon {
+        HOME("M4 11L12 4L20 11M6 10V20H18V10"), MENU("M4 7H20M4 12H20M4 17H20"), UNDO("M9 5L4 10L9 15M4 10H14A5.5 5.5 0 0 1 14 21H10"), HINT("M9 17H15M10 21H14M9 17Q9 14.5 7.5 13M16.5 13Q15 14.5 15 17"),
+        SHUFFLE("M3 7H7L17 17H21M3 17H7L10 14M14 10L17 7H21M18 4L21 7L18 10M18 14L21 17L18 20"), DEAL("M5 4H14V16H5ZM17 8H19V20H10V19");
+        final Path path; Icon(String d) { path = Pen.path(d); if (ordinal() == 3) path.addArc(new RectF(5.5f, 1.81f, 18.5f, 14.81f), 133.8f, 272.4f); }
+    }
+    static final class IconView extends View {
+        private final Icon icon; private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        IconView(Context c, Icon i, int color) { super(c); icon = i; p.setColor(color); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.4f); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeJoin(Paint.Join.ROUND); }
+        @Override protected void onDraw(Canvas c) { float s = getWidth() / 24f; c.scale(s, s); c.drawPath(icon.path, p); }
+    }
+}
