@@ -75,7 +75,9 @@ public final class Art {
             p.setStyle(Paint.Style.FILL); p.setColor(under); for (int i = 9; i >= 0; i--) at(c, word, p, i * 13 / 9f, 0);
             p.setColor(side); for (int i = 9; i > 1; i--) at(c, word, p, i * 13 / 9f, -2.5f);
             p.setColor(0xFFD3DEDB); c.drawPath(word, p);
-            Path light = new Path(); word.offset(-3.5f, -3.5f, light); light.op(word, Path.Op.INTERSECT); p.setColor(0xFFFFFFFF); c.drawPath(light, p);
+            // white, with shade left along the outline: widest at the lower right, none at the upper left
+            c.save(); c.clipPath(word); c.translate(-1.9f, -1.9f); p.setColor(0xFFFFFFFF); c.drawPath(word, p);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3.8f); p.setColor(0xFFD3DEDB); c.drawPath(word, p); c.restore();
             c.save(); emblem.accept(g); c.restore();
             String[] part = {"logo-tails", "logo-folds", "logo-band"}; int[] col = {0xFFCF8F1D, 0xFF7D4F0C, 0xFFF0B93A}; p.setStrokeWidth(5);
             for (int i = 0; i < 3; i++) { Path d = Pen.outline(part[i]); p.setStyle(Paint.Style.FILL); p.setColor(col[i]); c.drawPath(d, p); p.setStyle(Paint.Style.STROKE); p.setColor(Pen.INK); c.drawPath(d, p); }
