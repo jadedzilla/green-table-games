@@ -9,9 +9,6 @@ No ads, no account, no internet permission, no scams.
 - Spider Solitaire
 - Mahjong
 
-The Android apps are native: Java and Android's own drawing, with no web page inside and nothing downloaded.
-The earlier web versions are kept in `web/` for playing in a browser.
-
 ## Where things are
 - `app/src/main/`: everything the two apps share: home screen, dialogs, settings, buttons, saving, sound, logo (`GameActivity`, `Store`, `Art`, `Key`, `Sound`, `Pen`). A change here reaches both.
 - `app/src/mahjong/`: `Rules` (boards), `TileArt`, `BoardView` (the table), `Save`, `MainActivity` (screens).
