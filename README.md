@@ -36,6 +36,8 @@ Saves use the web versions' format. The save as the last web-based version left 
 
 `web/spider/deals-*.txt` lists the deals known to be winnable, each with a full solution, found by `web/spider/tools/solve.cpp`.
 
+The icons are drawn by `tools/make-icons.py`.
+
 Fonts: Atkinson Hyperlegible, plus Yuji Boku (tiles) and Lilita One (logos) as outlines, all under the SIL Open Font License (see `fonts/`).
 
 Licence: GNU GPL 3, see `LICENSE`.
