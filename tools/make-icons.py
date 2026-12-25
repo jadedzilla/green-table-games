@@ -54,7 +54,27 @@ def mono(game, back, front, sign, keep=None):
     behind = op(turned(rect(*back), -14), turned(rect(x - gap, y - gap, w + 2 * gap, h + 2 * gap, r + gap), 10), PathOp.DIFFERENCE)
     shape = turned(shape, 10); a, b = behind.bounds, shape.bounds; k = .78  # centred, since there are no thick edges to balance
     icon(game, [fill(move(q, 54 - k * (min(a[0], b[0]) + max(a[2], b[2])) / 2, 54 - k * (min(a[1], b[1]) + max(a[3], b[3])) / 2, k), "#FFFFFF") for q in (behind, shape)], "ic_mono")
+# How far each drawing's middle is from the icon's, right and down, and its size after centring. The middle is halfway between that of the box
+# and that of the smallest circle around it, so it looks right in round and square icons; soft shadows don't count
+MIDDLE = {("games", "ic_fg"): (-0.88, -0.19, 1),
+          ("mahjong", "ic_fg"): (0.3, -0.34, 1),
+          ("spider", "ic_fg"): (-0.25, 0.77, 1),
+          ("sixes", "ic_fg"): (-2.05, -0.52, 1),
+          ("dominoes", "ic_fg"): (-4.3, 0.9, 0.99),
+          ("checkers", "ic_fg"): (0.28, -0.07, 0.95),
+          ("reversi", "ic_fg"): (-0.18, -0.12, 0.98),
+          ("catdoku", "ic_fg"): (1.41, 0.59, 0.95),
+          ("games", "ic_mono"): (0.01, -2.5, 1),
+          ("mahjong", "ic_mono"): (0.28, -0.69, 1),
+          ("spider", "ic_mono"): (0.18, -0.74, 1),
+          ("sixes", "ic_mono"): (0.09, -0.8, 1),
+          ("dominoes", "ic_mono"): (0.45, -0.72, 1),
+          ("checkers", "ic_mono"): (-0.07, -0.38, 1),
+          ("reversi", "ic_mono"): (-0.07, 0.05, 1),
+          ("catdoku", "ic_mono"): (0.15, -0.7, 1)}
 def icon(game, items, name="ic_fg"):
+    x, y, k = MIDDLE.get((game, name), (0, 0, 1))
+    if (x, y, k) != (0, 0, 1): items = group(dict(pivotX=round(54 + x, 2), pivotY=round(54 + y, 2), scaleX=k, scaleY=k, translateX=-x, translateY=-y), items)
     body = "\n".join("    " + i for i in items)
     (root / f"app/src/{game}/res/drawable/{name}.xml").write_text(f'<!-- Made by tools/make-icons.py. Stays inside the 66dp safe circle, so no launcher shape cuts it -->\n<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">\n{body}\n</vector>\n')
 
