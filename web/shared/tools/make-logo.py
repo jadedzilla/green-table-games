@@ -58,11 +58,13 @@ def logo(game, word, side, under):
         box = f'x="{n(-half)}" y="{n(-H-20)}" width="{n(2*half)}" height="{n(H+20+bottom)}"'
         more = f'<radialGradient id="lg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(0 {n(-H*.62)}) scale({n(half*1.12)} {n(H*1.5)})"><stop stop-color="#1fa277"/><stop offset=".5" stop-color="#0f6a4e"/><stop offset="1" stop-color="#042a1e"/></radialGradient><clipPath id="lu">{wall}</clipPath><clipPath id="ls">{sides}</clipPath>'
         body = f'<g clip-path="url(#lu)"><rect {box} fill="url(#lg)"/><rect {box} fill="{INK}" opacity=".45"/></g><rect {box} fill="url(#lg)" clip-path="url(#ls)"/>'
+    front = '<use href="#lw" fill="#d3dedb"/><g clip-path="url(#lc)"><use href="#lw" x="-3.5" y="-3.5" fill="#fff"/></g>'
+    if game == "games": front = '<use href="#lw" fill="#d3dedb"/><g clip-path="url(#lc)"><use href="#lw" x="-1.9" y="-1.9" fill="#fff" stroke="#d3dedb" stroke-width="3.8" stroke-linejoin="round"/></g>'  # shade that follows the outline: widest at the lower right, none at the upper left
     svg = f'''<svg {'xmlns="http://www.w3.org/2000/svg"' if game == "games" else 'id="logo"'} viewBox="{n(-half)} {n(top)} {n(2*half)} {n(bottom-top)}" role="img" aria-label="Green Table {word.title()}">
 <defs><path id="lw" d="{d}"/><clipPath id="lc"><use href="#lw"/></clipPath>{more}</defs>
 <g fill="{INK}" stroke="{INK}" stroke-width="{2*O}" stroke-linejoin="round">{ink}</g>
 {body}
-<use href="#lw" fill="#d3dedb"/><g clip-path="url(#lc)"><use href="#lw" x="-3.5" y="-3.5" fill="#fff"/></g>
+{front}
 {art}
 <g stroke="{INK}" stroke-width="5" stroke-linejoin="round"><path d="{tail(-1)}{tail(1)}" fill="#cf8f1d"/><path d="{fold(-1)}{fold(1)}" fill="#7d4f0c"/><path d="{band}" fill="{GOLD}"/></g>
 <path d="{small}" fill="{INK}"/>
