@@ -97,9 +97,13 @@ public final class MainActivity extends GameActivity<Rules.Game> {
     void won() {
         Rules.Game g = game(); save.games.remove(g.slot); save.won++; if (g.daily()) save.dailyWon(g.key); else save.level.put(g.suits, Integer.parseInt(g.key) + 1); moved();
         int[][] art = new int[4][]; for (int i = 0; i < 4; i++) art[i] = new int[]{13 - i, g.done.get(i).get(0).suit};
-        soon((int) (1150 * TableView.PACE), () -> { play(Sound.WIN);
+        boolean[] told = {false}; Fireworks[] f = {null};
+        Runnable tell = () -> {
+            if (told[0] || game() != g) return; told[0] = true; f[0].behind();
             show(true, fan(art), g.daily() ? "Daily deal done" : g.name + " won", new String[]{g.daily() ? save.comeBack("deal") : "All eight runs, King to Ace. " + (save.won > 1 ? save.won + " games won so far." : "Your first win!")}, null, true,
-                new Object[]{"Play deal " + save.level.get(save.suits), (Runnable) () -> start(false, false)}, new Object[]{"Home", (Runnable) this::home}); });
+                new Object[]{"Play deal " + save.level.get(save.suits), (Runnable) () -> start(false, false)}, new Object[]{"Home", (Runnable) this::home});
+        };
+        soon((int) (1150 * TableView.PACE), () -> { close(); play(Sound.WIN); screen.addView(f[0] = new Fireworks(this, tell)); soon(Fireworks.SHOW, tell); });
     }
 
     // ---------- help and settings ----------

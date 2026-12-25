@@ -104,7 +104,7 @@ public abstract class Screen extends Activity {
     // ---------- dialogs ----------
     protected interface Body { View make(); }
     protected final GradientDrawable card(int color, double r, double line) { GradientDrawable d = new GradientDrawable(); d.setColor(color); d.setCornerRadius(px(r)); d.setStroke(px(line), Pen.INK); return d; }
-    private void close() { dialog = null; veil.setVisibility(View.GONE); bars(); veil.removeAllViews(); }
+    protected final void close() { dialog = null; veil.setVisibility(View.GONE); bars(); veil.removeAllViews(); }
     private static View art(View v) { if (v.getParent() != null) ((ViewGroup) v.getParent()).removeView(v); return v; }
     /** Shows a dialog. art is one picture or null. Each button is {text, what to do or null}; with main set the first is red. */
     protected final void show(boolean lock, View art, String title, String[] text, Body body, boolean main, Object[]... buttons) {
