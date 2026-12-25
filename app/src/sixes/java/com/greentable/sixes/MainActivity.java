@@ -147,6 +147,8 @@ public final class MainActivity extends GameActivity<Rules.Game> {
     @Override protected View table(Rules.Game g, View stage, View rack) { return table = new TableView(this, save, g, stage, rack); }
     @Override protected Object[][] menuExtras() { return game().daily() ? super.menuExtras() : new Object[][]{{"New game", (Runnable) this::setUp}}; }
     @Override protected void undo() { if (mine()) table.undo(); }
+    /** Not when people play each other: that would be help from outside. */
+    @Override protected boolean hasHint(Rules.Game g) { return g.people() == 1; }
     @Override protected void hint() {
         if (!mine()) { hidden(); return; } table.clear(); List<Rules.Move> m = Rules.moves(game().table, game().now().hand); if (m.isEmpty()) toast(game().bag.isEmpty() ? "Nothing fits. Press Pass" : "Nothing fits. Swap some tiles"); else { table.hint(m.get(0)); toast("Worth " + m.get(0).score + (m.get(0).score == 1 ? " point" : " points")); }
     }

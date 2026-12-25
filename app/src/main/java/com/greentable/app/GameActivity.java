@@ -55,6 +55,8 @@ public abstract class GameActivity<G> extends Activity {
     protected boolean hasRack() { return false; }
     protected abstract void undo();
     protected abstract void hint();
+    /** Whether this game offers hints. */
+    protected boolean hasHint(G g) { return true; }
     /** The third button under the table. */
     protected abstract Key tool();
     protected abstract void howTo();
@@ -155,15 +157,15 @@ public abstract class GameActivity<G> extends Activity {
         LinearLayout bar = stack(true); bar.setGravity(Gravity.CENTER_VERTICAL); int sq = px(56); bar.addView(back, new LinearLayout.LayoutParams(sq, WRAP));
         bar.addView(wide ? new View(this) : title, new LinearLayout.LayoutParams(0, wide ? 1 : WRAP, 1)); bar.addView(menu, new LinearLayout.LayoutParams(sq, WRAP));
 
-        undo = tool(Art.Icon.UNDO, "Undo", this::undo); Key hint = tool(Art.Icon.HINT, "Hint", this::hint), third = tool(); LinearLayout all = stack(wide); all.setPadding(leftEdge, top, right, bottom);
+        undo = tool(Art.Icon.UNDO, "Undo", this::undo); Key third = tool(); Key[] keys = hasHint(game) ? new Key[]{undo, tool(Art.Icon.HINT, "Hint", this::hint), third} : new Key[]{undo, third}; LinearLayout all = stack(wide); all.setPadding(leftEdge, top, right, bottom);
         if (wide) {
             all.addView(stage, new LinearLayout.LayoutParams(0, FILL, 1)); LinearLayout side = stack(false); side.setPadding(0, px(low() ? 8 : 16), px(16), px(low() ? 4 : 16));
             add(side, bar, FILL, WRAP, 0); add(side, title, FILL, WRAP, low() ? 0 : 6); LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(FILL, 0, 1); rp.setMargins(0, px(low() ? 4 : 10), 0, 0); side.addView(rack, rp);
-            for (Key k : new Key[]{undo, hint, third}) add(side, k, FILL, WRAP, low() ? 4 : 10); all.addView(side, new LinearLayout.LayoutParams(px(172), FILL));
+            for (Key k : keys) add(side, k, FILL, WRAP, low() ? 4 : 10); all.addView(side, new LinearLayout.LayoutParams(px(172), FILL));
         } else {
             bar.setPadding(px(16), px(12), px(16), px(8)); all.addView(bar, new LinearLayout.LayoutParams(FILL, WRAP)); all.addView(stage, new LinearLayout.LayoutParams(FILL, 0, 1));
             if (hasRack()) { LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(FILL, px(Math.max(56, Math.min(vh(10), 140)))); rp.setMargins(px(14), 0, px(14), 0); all.addView(rack, rp); }
-            LinearLayout tools = across(narrow() ? 8 : 16, undo, hint, third); double side = narrow() ? 8 : 14; add(all, tools, px(Math.min(662, (root.getWidth() - leftEdge - right) / dp - 2 * side)), WRAP, narrow() ? 8 : 10); ((LinearLayout.LayoutParams) tools.getLayoutParams()).bottomMargin = px(narrow() ? 4 : 16);
+            LinearLayout tools = across(narrow() ? 8 : 16, keys); double side = narrow() ? 8 : 14; add(all, tools, px(Math.min(662, (root.getWidth() - leftEdge - right) / dp - 2 * side)), WRAP, narrow() ? 8 : 10); ((LinearLayout.LayoutParams) tools.getLayoutParams()).bottomMargin = px(narrow() ? 4 : 16);
         }
         screen.addView(all); status();
     }
