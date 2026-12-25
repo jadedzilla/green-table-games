@@ -63,16 +63,14 @@ const suitColour=s=>S.four?['#16202b',RED,GRN,ORG][s]:s%2?RED:'#16202b';
 const fillP=(g,d,c)=>{g.fillStyle=c;g.fill(new Path2D(d))};
 const lineP=(g,d,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.stroke(new Path2D(d))};
 const both=(g,d,c,w=3)=>{fillP(g,d,c);lineP(g,d,INK,w)};
-// flat colour with one hard-edged darker side, like the tiles
-const pip=(g,s,x,y,size)=>{const c=suitColour(s),p=new Path2D(PIP[s]);g.save();g.translate(x,y);g.scale(size/100,size/100);g.fillStyle=c;g.fill(p);g.save();g.clip(p);
- g.fillStyle='rgba(8,14,34,.34)';g.translate(-7,-7);const q=new Path2D();q.rect(-80,-80,180,180);q.addPath(p);g.fill(q,'evenodd');g.restore();g.restore()};
+// one flat colour: printed on the card, not carved like the tiles
+const pip=(g,s,x,y,size)=>{g.save();g.translate(x,y);g.scale(size/100,size/100);fillP(g,PIP[s],suitColour(s));g.restore()};
 // Jack, Queen and King: head and shoulders, drawn from -50 to 50
 const court=(g,r,s,x,y,size)=>{const c=suitColour(s),skin='#f6cfa4',hair=r===13?'#f4efe2':r===12?'#8a3d17':'#c9812b';
  g.save();g.translate(x,y);g.scale(size/100,size/100);
  if(r===12)both(g,'M-24-14Q-34 12-28 34H28Q34 12 24-14Z',hair);
  if(r===11)both(g,'M-22-14Q-28 8-20 16H20Q28 8 22-14Z',hair);
  both(g,'M-48 50Q-46 24-14 18H14Q46 24 48 50Z',c);
- fillP(g,'M14 18Q46 24 48 50H26Q28 30 6 18Z','rgba(8,14,34,.3)');
  both(g,'M-16 18L0 38L16 18L10 12H-10Z',r===11?'#fdf8ec':GOLD);
  both(g,'M-19-16H19V-2Q18 20 0 21Q-18 20-19-2Z',skin);
  if(r===13)both(g,'M-20-6Q-22 34 0 38Q22 34 20-6Q16 4 8 4Q0-1-8 4Q-16 4-20-6Z',hair);
@@ -119,12 +117,14 @@ const place=()=>{
   let y=T.y+m;const R=runOf(c);
   c.forEach((k,j)=>{spots.set(k[3],[colX[i],y,1,j]);if(k[2]&&j<c.length-R)blocked.add(k[3]);y+=k[2]?up:dn});
  });
- const wide=K.w>K.h,mw=W*mini,mh=mw*RATIO;
- const sx=p=>wide?K.x+K.w-mw-(G.stock.length-1-p)*mw*.26:K.x+p*mw*.3,sy=wide?K.y+(K.h-mh)/2:K.y;
+ const mw=W*mini,mh=mw*RATIO,sx=p=>rack.above?K.x+p*mw*.3:K.x+K.w-mw-(G.stock.length-1-p)*mw*.26,sy=rack.above?K.y:K.y+(K.h-mh)/2;
  G.stock.forEach((p,i)=>p.forEach((k,j)=>spots.set(k[3],[sx(i),sy,mini,i*10+9-j])));
  G.done.forEach((p,i)=>p.forEach((k,j)=>spots.set(k[3],[...doneSpot(i),mini,i*13+12-j])));
 };
-const doneSpot=i=>{const wide=K.w>K.h,mw=W*mini,mh=mw*RATIO;return wide?[K.x+i*mw*.52,K.y+(K.h-mh)/2]:[K.x+i*(K.w-mw)/7,K.y+K.h-mh]};
+// Finished runs each have their own place, never overlapping: eight in a row, or two rows of four, beside or below the pack
+const doneSpot=i=>{const mw=W*mini,mh=mw*RATIO,rows=8/rack.per,all=rows*mh+(rows-1)*mw*.1,y=rack.above?K.y+K.h-all:K.y+(K.h-all)/2;return[K.x+i%rack.per*mw*1.1,y+Math.floor(i/rack.per)*(mh+mw*.1)]};
+const RACKS=[{per:8,across:11.05,down:1.42},{per:4,across:6.65,down:2.94},{per:4,across:4.3,down:4.6,above:true}]; // sizes in card widths, pack included
+let rack=RACKS[0];
 const PACE=1.8; // how slowly cards move: 1 is brisk, 2 takes twice as long
 const now=()=>performance.now();
 const ease=q=>1-(1-q)**3;
@@ -145,11 +145,11 @@ const measure=()=>{
  const m=(T.w<600*dpr?4:12)*dpr,gap=.07,old=W;
  W=Math.floor(Math.min((T.w-2*m)/(10+9*gap),T.h/4.6,130*dpr));H=W*RATIO;
  const step=Math.min(W*1.3,(T.w-2*m-W)/9),x0=T.x+(T.w-step*9-W)/2;colX=[...Array(10)].map((_,i)=>x0+i*step);
- const wide=K.w>K.h;mini=Math.max(8,Math.min(wide?Math.min((K.h-6*dpr)/RATIO,K.w/7.2):Math.min((K.h-10*dpr)/2/RATIO,K.w/2.6),W))/W;
+ const size=r=>Math.min(K.w/r.across,(K.h-6*dpr)/r.down);rack=RACKS.reduce((a,b)=>size(b)>size(a)?b:a);mini=Math.max(8,Math.min(size(rack),W))/W;
  if(W!==old)sprites={};
  view.clear();drag=null;place();upMap=ups();draw();
 };
-const slot=(x,y,w,a,clear)=>{rr(cx,x,y,w,w*RATIO,w*.1);cx.globalAlpha=a;cx.fillStyle='rgba(4,30,20,.55)';if(!clear)cx.fill();cx.strokeStyle='#fdf8ec';cx.lineWidth=Math.max(1,1.5*dpr);cx.stroke();cx.globalAlpha=1};
+const slot=(x,y,w,a)=>{rr(cx,x,y,w,w*RATIO,w*.1);cx.globalAlpha=a;cx.fillStyle='rgba(4,30,20,.55)';cx.fill();cx.strokeStyle='#fdf8ec';cx.lineWidth=Math.max(1,1.5*dpr);cx.stroke();cx.globalAlpha=1};
 const paint=(c,p,t,o={})=>{
  const v=view.get(c[3]);let k=1,face=c;
  if(v&&v.flip){const q=t<=v.t0?0:Math.min(1,(t-v.t0)/v.ms);k=Math.max(.04,Math.abs(1-2*q));if(q<.5)face=[c[0],c[1],c[2]?0:1,c[3]]}
@@ -159,7 +159,7 @@ const paint=(c,p,t,o={})=>{
 const draw=()=>{raf=0;if(!G)return;
  const t=now();cx.clearRect(0,0,cv.width,cv.height);
  colX.forEach((x,i)=>slot(x,T.y+(T.w<600*dpr?5:12)*dpr,W,.5));
- for(let i=0;i<8;i++){const[x,y]=doneSpot(i);slot(x,y,W*mini,.4,i)}
+ for(let i=0;i<8;i++){const[x,y]=doneSpot(i);slot(x,y,W*mini,.4)}
  const move=[],held=drag&&drag.on?new Set(drag.cards.map(c=>c[3])):null,going=c=>{const v=view.get(c[3]);return v&&t<v.t0+v.ms};
  const pile=(p,only)=>p.forEach((c,j)=>{if(held&&held.has(c[3]))return;if(going(c)&&view.get(c[3]).moved){move.push(c);return}if(!only||j===only-1)paint(c,shown(c[3],t),t)});
  // in a pack only its top card shows

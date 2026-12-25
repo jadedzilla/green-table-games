@@ -36,6 +36,10 @@ final class TableView extends View {
     /** Card pictures of one size: 0 is the back. Kept between games, so coming back to a table is instant. */
     private static final class Set { final float w; final boolean four; final Bitmap[] face = new Bitmap[53]; Set(float w, boolean four) { this.w = w; this.four = four; } }
 
+    /** Finished runs each have their own place, never overlapping: eight in a row, or two rows of four, beside or below the pack. Sizes in card widths, pack included. */
+    private enum Rack { ROW(8, 11.05f, 1.42f), BESIDE(4, 6.65f, 2.94f), BELOW(4, 4.3f, 4.6f); final int per; final float across, down; Rack(int per, float across, float down) { this.per = per; this.across = across; this.down = down; } }
+    private Rack layout = Rack.ROW;
+
     private final Save save; private final Rules.Game g; private final MainActivity on; private final View stage, rack; private final float dp;
     private RectF T = new RectF(), K = new RectF(); private final float[] colX = new float[10]; private float W, H, mini;
     private final Spot[] spots = new Spot[104]; private final Glide[] glides = new Glide[104]; private final boolean[] up = new boolean[104], blocked = new boolean[104];
@@ -59,7 +63,7 @@ final class TableView extends View {
         float m = (T.width() < 600 * dp ? 4 : 12) * dp, room = T.width() - 2 * m;
         W = Math.max(8, (float) Math.floor(Math.min(Math.min(room / 10.63f, T.height() / 4.6f), 130 * dp))); H = W * CardArt.RATIO;
         float step = Math.min(W * 1.3f, (room - W) / 9), x0 = T.left + (T.width() - step * 9 - W) / 2; for (int i = 0; i < 10; i++) colX[i] = x0 + i * step;
-        float most = K.width() > K.height() ? Math.min((K.height() - 6 * dp) / CardArt.RATIO, K.width() / 7.2f) : Math.min((K.height() - 10 * dp) / 2 / CardArt.RATIO, K.width() / 2.6f);
+        float most = 0; for (Rack r : Rack.values()) { float size = Math.min(K.width() / r.across, (K.height() - 6 * dp) / r.down); if (size > most) { most = size; layout = r; } }
         mini = Math.max(8, Math.min(most, W)) / W; Arrays.fill(glides, null); drag = null; place(); pictures();
     }
     /** Gets the card pictures for this size, in the background unless they are ready. */
@@ -84,12 +88,15 @@ final class TableView extends View {
             if (nd * dn + nu * open > avail) { dn = Math.max(W * .1f, Math.min(dn, (avail - nu * open) / Math.max(1, nd))); if (nd * dn + nu * open > avail) open = Math.max(W * .12f, (avail - nd * dn) / Math.max(1, nu)); }
             float y = T.top + m; for (int j = 0; j < c.size(); j++) { Card k = c.get(j); spots[k.id] = new Spot(colX[i], y, 1, j); blocked[k.id] = k.up && j < c.size() - run; y += k.up ? open : dn; }
         }
-        boolean wide = K.width() > K.height(); float mw = W * mini, mh = mw * CardArt.RATIO; int n = g.stock.size();
-        for (int i = 0; i < n; i++) { float x = wide ? K.right - mw - (n - 1 - i) * mw * .26f : K.left + i * mw * .3f, y = wide ? K.top + (K.height() - mh) / 2 : K.top; List<Card> p = g.stock.get(i); for (int j = 0; j < p.size(); j++) spots[p.get(j).id] = new Spot(x, y, mini, i * 10 + 9 - j); }
+        boolean above = layout == Rack.BELOW; float mw = W * mini, mh = mw * CardArt.RATIO; int n = g.stock.size();
+        for (int i = 0; i < n; i++) { float x = above ? K.left + i * mw * .3f : K.right - mw - (n - 1 - i) * mw * .26f, y = above ? K.top : K.top + (K.height() - mh) / 2; List<Card> p = g.stock.get(i); for (int j = 0; j < p.size(); j++) spots[p.get(j).id] = new Spot(x, y, mini, i * 10 + 9 - j); }
         for (int i = 0; i < g.done.size(); i++) { float[] a = doneSpot(i); List<Card> p = g.done.get(i); for (int j = 0; j < p.size(); j++) spots[p.get(j).id] = new Spot(a[0], a[1], mini, i * 13 + 12 - j); }
         for (Card c : cards()) up[c.id] = c.up;
     }
-    private float[] doneSpot(int i) { float mw = W * mini, mh = mw * CardArt.RATIO; return K.width() > K.height() ? new float[]{K.left + i * mw * .52f, K.top + (K.height() - mh) / 2} : new float[]{K.left + i * (K.width() - mw) / 7, K.bottom - mh}; }
+    private float[] doneSpot(int i) {
+        float mw = W * mini, mh = mw * CardArt.RATIO; int rows = 8 / layout.per; float all = rows * mh + (rows - 1) * mw * .1f, y = layout == Rack.BELOW ? K.bottom - all : K.top + (K.height() - all) / 2;
+        return new float[]{K.left + i % layout.per * mw * 1.1f, y + i / layout.per * (mh + mw * .1f)};
+    }
 
     // ---------- moving ----------
     private static boolean going(Glide v, long t) { return v != null && t < v.t0 + v.ms; }
@@ -116,8 +123,8 @@ final class TableView extends View {
     }
 
     // ---------- drawing ----------
-    private void slot(Canvas c, float x, float y, float w, float alpha, boolean clear) {
-        float r = w * .1f; box.set(x, y, x + w, y + w * CardArt.RATIO); if (!clear) { pen.setStyle(Paint.Style.FILL); pen.setColor(0xFF041E14); pen.setAlpha(Math.round(alpha * 140)); c.drawRoundRect(box, r, r, pen); }
+    private void slot(Canvas c, float x, float y, float w, float alpha) {
+        float r = w * .1f; box.set(x, y, x + w, y + w * CardArt.RATIO); pen.setStyle(Paint.Style.FILL); pen.setColor(0xFF041E14); pen.setAlpha(Math.round(alpha * 140)); c.drawRoundRect(box, r, r, pen);
         pen.setStyle(Paint.Style.STROKE); pen.setColor(0xFFFDF8EC); pen.setAlpha(Math.round(alpha * 255)); pen.setStrokeWidth(Math.max(1, 1.5f * dp)); c.drawRoundRect(box, r, r, pen);
     }
     private void ring(Canvas c, float x, float y, float w, float h, int col, float alpha) {
@@ -136,8 +143,8 @@ final class TableView extends View {
     }
     @Override protected void onDraw(Canvas c) {
         if (W == 0) return; long t = now();
-        for (float x : colX) slot(c, x, T.top + margin(), W, .5f, false);
-        for (int i = 0; i < 8; i++) { float[] a = doneSpot(i); slot(c, a[0], a[1], W * mini, .4f, i > 0); }
+        for (float x : colX) slot(c, x, T.top + margin(), W, .5f);
+        for (int i = 0; i < 8; i++) { float[] a = doneSpot(i); slot(c, a[0], a[1], W * mini, .4f); }
         if (!ready()) return;
         List<Card> fly = new ArrayList<>(); for (List<Card> p : g.stock) pile(c, p, true, t, fly); for (List<Card> p : g.done) pile(c, p, true, t, fly); for (List<Card> p : g.cols) pile(c, p, false, t, fly);
         float a = t - hintAt < 2600 ? .55f + .45f * (float) Math.cos((t - hintAt) / 150.0) : 1;

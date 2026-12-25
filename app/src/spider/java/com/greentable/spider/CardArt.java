@@ -18,9 +18,6 @@ final class CardArt {
         Pen.path("M0 46C-12 26-46 6-46-18C-46-46-10-50 0-24C10-50 46-46 46-18C46 6 12 26 0 46Z"),
         Pen.path("M-7 20C-16 38-46 34-46 10C-46-10-26-14-18-10C-32-30-18-48 0-48C18-48 32-30 18-10C26-14 46-10 46 10C46 34 16 38 7 20Q8 38 20 48H-20Q-8 38-7 20Z"),
         Pen.path("M0-50Q16-22 38 0Q16 22 0 50Q-16 22-38 0Q-16-22 0-50Z")};
-    /** The darker lower right side of each pip. */
-    private static final Path[] SIDE = new Path[4];
-    static { for (int i = 0; i < 4; i++) { Path q = new Path(); PIP[i].offset(-7, -7, q); SIDE[i] = new Path(); SIDE[i].op(PIP[i], q, Path.Op.DIFFERENCE); } }
 
     /** Room round the card for its shadow. */
     static int pad(float w) { return (int) Math.ceil(w * .12f); }
@@ -43,7 +40,7 @@ final class CardArt {
         g.box(0, 0, w, h, r, INK, o); return b;
     }
     private static void pip(Pen g, int suit, boolean four, float x, float y, float size) {
-        g.c.save(); g.c.translate(x, y); g.c.scale(size / 100, size / 100); g.fill(PIP[suit], colour(suit, four)); g.fill(SIDE[suit], 0x57080E22); g.c.restore();
+        g.c.save(); g.c.translate(x, y); g.c.scale(size / 100, size / 100); g.fill(PIP[suit], colour(suit, four)); g.c.restore();
     }
     private static void both(Pen g, String d, int color) { Path p = Pen.path(d); g.fill(p, color); g.line(p, INK, 3); }
     /** Jack, Queen and King: head and shoulders, drawn from -50 to 50. */
@@ -53,7 +50,6 @@ final class CardArt {
         if (queen) both(g, "M-24-14Q-34 12-28 34H28Q34 12 24-14Z", hair);
         if (jack) both(g, "M-22-14Q-28 8-20 16H20Q28 8 22-14Z", hair);
         both(g, "M-48 50Q-46 24-14 18H14Q46 24 48 50Z", col);
-        g.fill("M14 18Q46 24 48 50H26Q28 30 6 18Z", 0x4D080E22);
         both(g, "M-16 18L0 38L16 18L10 12H-10Z", jack ? 0xFFFDF8EC : GOLD);
         both(g, "M-19-16H19V-2Q18 20 0 21Q-18 20-19-2Z", 0xFFF6CFA4);
         if (king) both(g, "M-20-6Q-22 34 0 38Q22 34 20-6Q16 4 8 4Q0-1-8 4Q-16 4-20-6Z", hair);
