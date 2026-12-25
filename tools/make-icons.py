@@ -1,4 +1,4 @@
-"""Draws the apps' icons (res/drawable/ic_fg.xml) in the games' own style: the same colours, edges, hard shadows and carving as TileArt and CardArt.
+"""Draws the apps' icons (res/drawable/ic_fg.xml, and ic_mono.xml for one-colour icons, which Android tints) in the games' own style: the same colours, edges, hard shadows and carving as TileArt and CardArt.
 Only needed to change an icon (needs: pip install fonttools brotli skia-pathops)."""
 import math, pathlib
 import pathops
@@ -42,9 +42,19 @@ def card(x, y, w, h, rim, face, more):
     return [fill(move(edge, w * .045, w * .045), "#66081812"), *lit(x, y, w, h, r, w * .045, rim, face), *more, line(data(b), INK, o)]
 def group(attrs, items): return ["<group " + " ".join(f'android:{k}="{v}"' for k, v in attrs.items()) + ">", *("    " + i for i in items), "</group>"]
 def tilt(deg, items): return group(dict(rotation=deg, pivotX=54, pivotY=80), items)
-def icon(game, items):
+def turned(p, deg):
+    """The same turn as tilt(), made in the outline itself so outlines can be cut from each other."""
+    a = math.radians(deg); c, s = math.cos(a), math.sin(a); return p.transform(c, s, -s, c, 54 - 54 * c + 80 * s, 80 - 54 * s - 80 * c)
+def mono(game, back, front, sign, keep=None):
+    """One flat colour: the front (x, y, w, h, r) with the sign cut out, and the back showing behind it across a gap."""
+    x, y, w, h, r = front; gap = 2.6; shape = op(rect(*front), sign, PathOp.DIFFERENCE)
+    if keep: shape = op(shape, keep, PathOp.UNION)
+    behind = op(turned(rect(*back), -14), turned(rect(x - gap, y - gap, w + 2 * gap, h + 2 * gap, r + gap), 10), PathOp.DIFFERENCE)
+    shape = turned(shape, 10); a, b = behind.bounds, shape.bounds; k = .78  # centred, since there are no thick edges to balance
+    icon(game, [fill(move(q, 54 - k * (min(a[0], b[0]) + max(a[2], b[2])) / 2, 54 - k * (min(a[1], b[1]) + max(a[3], b[3])) / 2, k), "#FFFFFF") for q in (behind, shape)], "ic_mono")
+def icon(game, items, name="ic_fg"):
     body = "\n".join("    " + i for i in items)
-    (root / f"app/src/{game}/res/drawable/ic_fg.xml").write_text(f'<!-- Made by tools/make-icons.py. Stays inside the 66dp safe circle, so no launcher shape cuts it -->\n<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">\n{body}\n</vector>\n')
+    (root / f"app/src/{game}/res/drawable/{name}.xml").write_text(f'<!-- Made by tools/make-icons.py. Stays inside the 66dp safe circle, so no launcher shape cuts it -->\n<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">\n{body}\n</vector>\n')
 
 GREEN, BONE = ("#1A7D3C", "#146530"), ("#BBA77E", "#9C8860")
 han = next(l.split("\t")[1] for l in (root / "app/src/mahjong/assets/outlines.txt").read_text(encoding="utf-8").splitlines() if l.startswith("中\t"))
@@ -52,6 +62,7 @@ glyph = svg(han); x0, y0, x1, y1 = glyph.bounds; k = 33 / (y1 - y0); glyph = mov
 icon("mahjong", group(dict(pivotX=51.22, pivotY=57.17, scaleX=.7804, scaleY=.7804, translateX=2.78, translateY=-3.17),
     tilt(-14, tile(30, 28, 38, 50, GREEN, BONE, "#23914A", "#2FAE57", .38)) +
     tilt(10, tile(35, 28, 38, 50, BONE, ("#2FAE57", "#1A7D3C"), "#DCCBA2", "#F6EACB", .62) + carved(glyph, 38, "#D3221F", "#1AFFFFFF", "#24060A1C"))))
+mono("mahjong", (30, 28, 38, 50, 5), (35, 28, 38, 50, 5), glyph)
 
 def web(cx, cy, R):
     at = lambda k, r: (lambda a: f"{cx + math.cos(a) * r:.2f},{cy + math.sin(a) * r * 1.18:.2f}")(k * math.pi / 4 + math.pi / 8)
@@ -63,6 +74,9 @@ SPIDER = group(dict(translateX=56, translateY=55.5), [
 icon("spider", group(dict(translateX=9.41, translateY=8.28, scaleX=.84, scaleY=.84),
     tilt(-14, card(32, 28, 40, 54, "#8F1F12", "#C8321F", [line(data(rect(35.6, 31.6, 32, 46, 2.4)), "#F7D9B8", 1.1), line(web(51.6, 54.6, 14.4), "#F7D9B8", .9)])) +
     tilt(10, card(36, 28, 40, 54, "#D3DEDB", "#FFFFFF", SPIDER))))
+legs = svg("M4,-6L9.5,-13L8,-20M-4,-6L-9.5,-13L-8,-20M5,-4L13,-8L15.5,-14M-5,-4L-13,-8L-15.5,-14M5,-1L13.5,2L16,9M-5,-1L-13.5,2L-16,9M4,1L10.5,9L10,18M-4,1L-10.5,9L-10,18"); legs.stroke(2.9, pathops.LineCap.ROUND_CAP, pathops.LineJoin.ROUND_JOIN, 4); legs.convertConicsToQuads(.02)
+body = op(svg("M0,-1C6,-1 9,4 9,9C9,15 5,19 0,19C-5,19 -9,15 -9,9C-9,4 -6,-1 0,-1Z"), svg("M-6,-5A6,6 0 1 1 6,-5A6,6 0 1 1 -6,-5Z"), PathOp.UNION)
+mono("spider", (32, 28, 40, 54, 4.5), (36, 28, 40, 54, 4.5), move(op(legs, body, PathOp.UNION), 56, 55.5), move(svg("M0,3.5L4,9L0,14.5L-4,9Z"), 56, 55.5))
 
 star = svg("M" + "L".join(f"{54 + math.sin(a) * r:.2f} {55 - math.cos(a) * r:.2f}" for i in range(10) for a, r in ((math.pi * i / 5, 17 if i % 2 == 0 else 7.2),)) + "Z")
 dot = svg("M36 52A14 14 0 1 1 64 52A14 14 0 1 1 36 52Z")
@@ -70,3 +84,4 @@ DARK = ("#46535A", "#333E44")
 icon("sixes", group(dict(pivotX=54, pivotY=54, scaleX=.8, scaleY=.8, translateY=-1),
     tilt(-14, tile(29, 31, 42, 42, DARK, DARK, "#1C2327", "#2B343A", .5, 2.5) + [fill(dot, "#F2432F")]) +
     tilt(10, tile(33, 32, 42, 42, DARK, DARK, "#1C2327", "#2B343A", .5, 2.5) + [fill(star, "#FFC928")])))
+mono("sixes", (29, 31, 42, 42, 5.5), (33, 32, 42, 42, 5.5), star)
