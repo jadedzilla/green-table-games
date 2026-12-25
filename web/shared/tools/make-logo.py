@@ -13,7 +13,7 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.boundsPen import BoundsPen
 root = pathlib.Path(__file__).resolve().parents[3]
 font = TTFont(root / "fonts/lilita-one-latin-400-normal.woff2"); gs = font.getGlyphSet(); cmap = font.getBestCmap()
-INK, GOLD = "#10231d", "#f0b93a"
+INK, GOLD = "#10231d", ("#ffd869", "#ecae2d", "#a56a0c")
 def bounds(ch):
     p = BoundsPen(gs); gs[cmap[ord(ch)]].draw(p); return p.bounds
 CAP = bounds("H")[3]
@@ -85,6 +85,7 @@ def logo(game, word, fade):
     top = y0 - bend(R) - 4; bottom = BEND + D + O + 3
     # the icons' fade, in the logo's own colour, stretched once across the whole word
     more = f'<radialGradient id="lg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(0 {n(-H*.62)}) scale({n(half*1.6)} {n(H*2.1)})">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in zip((0, .5, 1), fade)) + "</radialGradient>"
+    more += f'<radialGradient id="lr" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(0 {n(y0+h/2)}) scale({n(R*1.6)} 110)">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in zip((0, .5, 1), GOLD)) + "</radialGradient>"  # and on the ribbon
     body = f'<path d="{data(wall)}" fill="url(#lg)"/><path d="{data(wall)}" fill="{INK}" opacity=".45"/><path d="{data(lit)}" fill="url(#lg)"/>'
     front = '<use href="#lw" fill="#d3dedb"/><g clip-path="url(#lc)"><use href="#lw" x="-1.9" y="-1.9" fill="#fff" stroke="#d3dedb" stroke-width="3.8" stroke-linejoin="round"/></g>'  # shade that follows the outline: widest at the lower right, none at the upper left
     svg = f'''<svg {'xmlns="http://www.w3.org/2000/svg"' if game == "games" else 'id="logo"'} viewBox="{n(-half)} {n(top)} {n(2*half)} {n(bottom-top)}" role="img" aria-label="Green Table {word.title()}">
@@ -93,7 +94,7 @@ def logo(game, word, fade):
 {body}
 {front}
 {art}
-<g stroke="{INK}" stroke-width="5" stroke-linejoin="round"><path d="{tail(-1)}{tail(1)}" fill="#cf8f1d"/><path d="{fold(-1)}{fold(1)}" fill="#7d4f0c"/><path d="{band}" fill="{GOLD}"/></g>
+<g stroke="{INK}" stroke-width="5" stroke-linejoin="round"><path d="{tail(-1)}{tail(1)}" fill="#cf8f1d"/><path d="{fold(-1)}{fold(1)}" fill="#7d4f0c"/><path d="{band}" fill="url(#lr)"/></g>
 <path d="{small}" fill="{INK}"/>
 </svg>'''
     (root / ("logo.svg" if game == "games" else f"web/{game}/logo.svg")).write_text(svg + "\n"); print(game, len(svg), "bytes", n(2*half), "x", n(bottom-top))

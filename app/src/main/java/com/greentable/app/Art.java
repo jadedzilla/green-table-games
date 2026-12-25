@@ -74,16 +74,20 @@ public final class Art {
             Path word = Pen.outline("logo-word"); Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); p.setStrokeJoin(Paint.Join.ROUND); Pen g = new Pen(c);
             Path wall = Pen.outline("logo-wall"); g.fill(Pen.outline("logo-ink"), Pen.INK);
             // one fade across the whole word, as wide as in make-logo.py
-            RadialGradient across = new RadialGradient(0, 0, 1, fade, new float[]{0, .5f, 1}, Shader.TileMode.CLAMP); Matrix m = new Matrix(); m.setScale(width * .8f, 247.8f); m.postTranslate(0, -73.2f); across.setLocalMatrix(m);
-            p.setShader(across); c.drawPath(wall, p); g.fill(wall, 0x73000000 | Pen.INK & 0xFFFFFF); c.drawPath(Pen.outline("logo-lit"), p); p.setShader(null);
+            p.setShader(across(fade, width * .8f, 247.8f, -73.2f)); c.drawPath(wall, p); g.fill(wall, 0x73000000 | Pen.INK & 0xFFFFFF); c.drawPath(Pen.outline("logo-lit"), p); p.setShader(null);
             p.setColor(0xFFD3DEDB); c.drawPath(word, p);
             // white, with shade left along the outline: widest at the lower right, none at the upper left
             c.save(); c.clipPath(word); c.translate(-1.9f, -1.9f); p.setColor(0xFFFFFFFF); c.drawPath(word, p);
             p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3.8f); p.setColor(0xFFD3DEDB); c.drawPath(word, p); c.restore();
             c.save(); emblem.accept(g); c.restore();
-            String[] part = {"logo-tails", "logo-folds", "logo-band"}; int[] col = {0xFFCF8F1D, 0xFF7D4F0C, 0xFFF0B93A}; p.setStrokeWidth(5);
-            for (int i = 0; i < 3; i++) { Path d = Pen.outline(part[i]); p.setStyle(Paint.Style.FILL); p.setColor(col[i]); c.drawPath(d, p); p.setStyle(Paint.Style.STROKE); p.setColor(Pen.INK); c.drawPath(d, p); }
+            String[] part = {"logo-tails", "logo-folds", "logo-band"}; int[] col = {0xFFCF8F1D, 0xFF7D4F0C, 0xFFFFFFFF}; p.setStrokeWidth(5);
+            for (int i = 0; i < 3; i++) { Path d = Pen.outline(part[i]); p.setStyle(Paint.Style.FILL); p.setColor(col[i]);
+                if (i == 2) { RectF b = new RectF(); d.computeBounds(b, true); p.setShader(across(new int[]{0xFFFFD869, 0xFFECAE2D, 0xFFA56A0C}, b.right * 1.6f, 110, -170)); } // the ribbon fades too
+                c.drawPath(d, p); p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setColor(Pen.INK); c.drawPath(d, p); }
             g.fill(Pen.outline("logo-text"), Pen.INK);
+        }
+        private static Shader across(int[] fade, float rx, float ry, float y) {
+            Shader s = new RadialGradient(0, 0, 1, fade, new float[]{0, .5f, 1}, Shader.TileMode.CLAMP); Matrix m = new Matrix(); m.setScale(rx, ry); m.postTranslate(0, y); s.setLocalMatrix(m); return s;
         }
     }
 
