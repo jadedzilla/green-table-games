@@ -5,7 +5,7 @@ A collection of ad-free, non-predatory mobile games for Android, targeted at sen
 Green Table Mahjong and Green Table Spider, built from one project into two separate Android apps.
 No ads, no account, no internet permission.
 
-Since version 3 the Android apps are native: Java and Android's own drawing, with no web page inside and nothing downloaded.
+The Android apps are native: Java and Android's own drawing, with no web page inside and nothing downloaded.
 The earlier web versions are kept in `web/` for playing in a browser.
 
 ## Where things are
@@ -27,7 +27,7 @@ version, keeping saved games, only when it is signed with that game's own key. A
 missing from `keys/` is built unsigned, and Android won't install it.
 
 The app IDs, the `MainActivity` names and the save files (`game` and `spider`) must stay as they are, or updates lose shortcuts and progress.
-Saves use the web versions' format. The save as version 2 left it is kept once more under `save-v2`.
+Saves use the web versions' format. The save as the last web-based version left it is kept once more under `save-v2`.
 
 ## Checking
 - `node tests/native.js <work-folder>`: boards, deals, hints and saves are the same as the web versions' (needs Java, Playwright and `ANDROID_HOME`).

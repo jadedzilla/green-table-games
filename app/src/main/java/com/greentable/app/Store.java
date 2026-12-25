@@ -23,7 +23,7 @@ public abstract class Store {
     /** Called by each game's constructor, once its own fields are ready to be filled in. */
     protected final void load() {
         String text = prefs.getString("save", "{}");
-        // the save as version 2 left it, kept once in case the move to version 3 ever needs undoing
+        // the save as the last web-based version left it, kept once in case the move ever needs undoing
         if (!prefs.contains("save-v2")) prefs.edit().putString("save-v2", text).apply();
         JSONObject o; try { o = new JSONObject(text); } catch (JSONException e) { return; }
         look = o.optString("look", look); if (look.equals("leather")) look = "brown"; // its name in Mahjong 1.18 and Spider 1.6
