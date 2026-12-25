@@ -23,7 +23,7 @@ public final class MainActivity extends Screen {
         {com.greentable.checkers.MainActivity.class, "checkers", 0xFFFFBC5C, 0xFFC0690C, "1-2 players"}, {com.greentable.reversi.MainActivity.class, "reversi", 0xFF93A2AA, 0xFF434F56, "1-2 players"}, {com.greentable.catdoku.MainActivity.class, "catdoku", 0xFFFF9AC9, 0xFFC23F82, "1 player"}};
     /** Each box's width, and how far it lies from the middle, both for the width of the stack. From the top down. */
     private static final double[][] LIES = {{.80, .03}, {.86, -.035}, {.90, .03}, {.89, -.02}, {.94, .02}, {.90, -.03}, {1, 0}};
-    private static final double LID = .13, DEEP = .5; // how much of each lid is seen, and how far back the shadow reaches, both for the height of a box
+    private static final double LID = .27, DEEP = .5; // how much of each lid is seen, and how far back the shadow reaches, both for the height of a box
 
     @Override protected Store settle() { return new Shared(getSharedPreferences("games", MODE_PRIVATE)); }
     @Override protected void leave() { }
