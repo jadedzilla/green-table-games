@@ -69,7 +69,7 @@ def web(cx, cy, R):
     at = lambda k, r: (lambda a: f"{cx + math.cos(a) * r:.2f},{cy + math.sin(a) * r * 1.18:.2f}")(k * math.pi / 4 + math.pi / 8)
     return "".join(f"M{cx},{cy}L{at(i, R)}" for i in range(8)) + "".join(f"M{at(0, R * f)}" + "".join(f"Q{at(i - .5, R * f * .74)} {at(i, R * f)}" for i in range(1, 9)) for f in (.34, .64, .94))
 path = lambda d, color: f'<path android:fillColor="{color}" android:pathData="{d}"/>'
-SPIDER = group(dict(translateX=56, translateY=55.5), [line(sm.LEGS, sm.BLACK, sm.LEG), path(sm.BODY, sm.BLACK), path(sm.HEAD, sm.BLACK), path(sm.MARK, sm.RED), path(sm.EYES, sm.WHITE)])
+SPIDER = group(dict(translateX=56, translateY=55.5), [line(sm.LEGS, sm.BLACK, sm.LEG), path(sm.BODY, sm.BLACK), path(sm.HEAD, sm.BLACK), path(sm.MARK, sm.RED)])
 icon("spider", group(dict(translateX=9.41, translateY=8.28, scaleX=.84, scaleY=.84),
     tilt(-14, card(32, 28, 40, 54, "#8F1F12", "#C8321F", [line(data(rect(35.6, 31.6, 32, 46, 2.4)), "#F7D9B8", 1.1), line(web(51.6, 54.6, 14.4), "#F7D9B8", .9)])) +
     tilt(10, card(36, 28, 40, 54, "#D3DEDB", "#FFFFFF", SPIDER))))

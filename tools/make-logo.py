@@ -66,7 +66,7 @@ def logo(game, word, fade):
         elif (game, ch) == ("spider", "I"):  # a spider for the dot
             paths.append(glyph("I", H * .5, cx, y, deg)); px, py = up(H * .81); r = 32; paths.append(circle(px, py, r))
             art += f'<g transform="translate({n(px)} {n(py)}) scale(1.15)"><path d="{sm.LEGS}" fill="none" stroke="{sm.BLACK}" stroke-width="{sm.LEG}" stroke-linecap="round" stroke-linejoin="round"/>'
-            art += "".join(f'<path d="{d}" fill="{c}"/>' for d, c in ((sm.BODY, sm.BLACK), (sm.HEAD, sm.BLACK), (sm.MARK, sm.RED), (sm.EYES, sm.WHITE))) + "</g>"
+            art += "".join(f'<path d="{d}" fill="{c}"/>' for d, c in ((sm.BODY, sm.BLACK), (sm.HEAD, sm.BLACK), (sm.MARK, sm.RED))) + "</g>"
         elif (game, ch) == ("sixes", "I"):   # and here a star
             paths.append(glyph("I", H * .5, cx, y, deg)); px, py = up(H * .81); paths.append(circle(px, py, 32)); star = [(px + math.sin(a) * r, py + 1.5 - math.cos(a) * r) for i in range(10) for a, r in ((math.pi * i / 5, 24 if i % 2 == 0 else 11.5),)]
             art += f'<path d="M{"L".join(f"{n(a)} {n(b)}" for a, b in star)}Z" fill="#ffc928" stroke="{INK}" stroke-width="3.6" stroke-linejoin="round"/>'
