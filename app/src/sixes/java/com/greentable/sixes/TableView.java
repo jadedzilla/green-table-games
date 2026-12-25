@@ -23,12 +23,12 @@ import java.util.stream.Collectors;
  * It lies under the whole screen, so tiles can be dragged from the rack to the table. The view follows the game; a drag or pinch moves it by hand.
  */
 final class TableView extends View {
-    static final double[][] DROP = {{330, 0, .08, .14, 1}, {494, .04, .1, .1, 1}}, SCORE = {{659, 0, .3, .16, 0}, {988, .09, .42, .16, 0}}, SIX = {{523, 0, .14, .16, 1}, {587, .11, .14, .16, 1}, {659, .22, .14, .16, 1}, {784, .33, .14, .16, 1}, {880, .44, .14, .16, 1}, {1047, .55, .7, .17, 0}, {1319, .55, .7, .14, 0}, {1568, .55, .7, .11, 0}}, // a note for each tile
+    static final double[][] DROP = {{330, 0, .08, .14, 1}, {494, .04, .1, .1, 1}}, SCORE = {{659, 0, .3, .16, 0}, {988, .09, .42, .16, 0}}, SIX = {{523, 0, .14, .16, 1}, {587, .22, .14, .16, 1}, {659, .44, .14, .16, 1}, {784, .66, .14, .16, 1}, {880, .88, .14, .16, 1}, {1047, 1.1, .7, .17, 0}, {1319, 1.1, .7, .14, 0}, {1568, 1.1, .7, .11, 0}}, // a note for each tile
         MIX = {{300, 0, .09, .1, 1}, {360, .05, .09, .1, 1}, {430, .1, .09, .1, 1}, {510, .15, .09, .1, 1}};
     private static final int GOLD = 0xFFF3B340, ORANGE = 0xFFFF7A1A, CREAM = 0xFFFDF8EC, HIDDEN = -1;
     private static final float FACE = .89f; // a tile's face, as a share of the space it has
 
-    private static final int STEP = 110, POP = 340, FALL = 1700; // from one tile of a six to the next, how long each takes, and how long the confetti lasts
+    private static final int STEP = 220, POP = 680, FALL = 3400; // from one tile of a six to the next, how long each takes, and how long the confetti lasts
     static final int PARTY = 5 * STEP + POP + 260;
 
     /** A tile on its way: from this place and size to where it belongs. */
@@ -139,8 +139,8 @@ final class TableView extends View {
         }
     }
     private void confetti(Canvas c, Party p, long t, float[] v) {
-        float q = (t - p.t0 - 5 * STEP - POP * .3f) / 1000f; if (q < 0) return; if (!p.burst) { float[] a = tableAt(p.line.get(5), v); p.x = a[0] + v[0] / 2; p.y = a[1] + v[0] / 2; p.burst = true; }
-        float slow = (1 - (float) Math.exp(-2.6 * q)) / 2.6f, fall = 420 * dp * q * q, fade = Math.max(0, Math.min(1, (FALL / 1000f - q) / .4f));
+        float q = (t - p.t0 - 5 * STEP - POP * .3f) / 2000f; if (q < 0) return; if (!p.burst) { float[] a = tableAt(p.line.get(5), v); p.x = a[0] + v[0] / 2; p.y = a[1] + v[0] / 2; p.burst = true; }
+        float slow = (1 - (float) Math.exp(-2.6 * q)) / 2.6f, fall = 420 * dp * q * q, fade = Math.max(0, Math.min(1, (FALL / 2000f - q) / .4f));
         for (Scrap k : p.confetti) { c.save(); c.translate(p.x + k.vx * slow, p.y + k.vy * slow + fall); c.rotate(k.spin * q); c.scale(1, (float) Math.cos(k.flip * q)); pen.setStyle(Paint.Style.FILL); float o = 1.4f * dp; pen.setColor(Pen.INK); pen.setAlpha((int) (fade * 255)); c.drawRect(-k.w / 2 - o, -k.h / 2 - o, k.w / 2 + o, k.h / 2 + o, pen); pen.setColor(k.color); pen.setAlpha((int) (fade * 255)); c.drawRect(-k.w / 2, -k.h / 2, k.w / 2, k.h / 2, pen); c.restore(); }
     }
     /** Someone else's turn has begun. */
