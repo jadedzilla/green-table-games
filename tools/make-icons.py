@@ -29,9 +29,9 @@ def line(d, color, w): return f'<path android:strokeColor="{color}" android:stro
 def lit(x, y, w, h, r, edge, rim, face):
     """A front with one flat shade along its lower right."""
     b = rect(x, y, w, h, r); return [fill(b, rim), fill(op(rect(x - 2 * edge, y - 2 * edge, w + edge, h + edge, r), b, PathOp.INTERSECTION), face)]
-def tile(x, y, w, h, near, far, rim, face, split):
+def tile(x, y, w, h, near, far, rim, face, split, d=5):
     """near and far: (right wall, bottom wall) colours of the layers behind the front, which meet at split."""
-    d, r, o = 5, w * .12, 1.2; hull = sweep(x - o, y - o, w + 2 * o, h + 2 * o, r + o, 0, d); f = r * .29
+    r, o = w * .12, 1.2; hull = sweep(x - o, y - o, w + 2 * o, h + 2 * o, r + o, 0, d); f = r * .29
     under = svg(f"M{x-9} {y+h-r}L{x+f} {y+h-f}L{x+w-f} {y+h-f}L{x+w-f+20} {y+h-f+20}L{x-9} {y+h+30}Z"); out = [fill(move(hull, w * .05, w * .05), SHADOW), fill(hull, INK)]
     for (a, b, (right, bottom)) in ((split * d, d, far), (0, split * d, near)): s = sweep(x, y, w, h, r, a, b); out += [fill(s, right), fill(op(s, under, PathOp.INTERSECTION), bottom)]
     return out + lit(x, y, w, h, r, w * .05, rim, face)
@@ -65,9 +65,9 @@ icon("spider", group(dict(translateX=9.41, translateY=8.28, scaleX=.84, scaleY=.
     tilt(10, card(36, 28, 40, 54, "#D3DEDB", "#FFFFFF", SPIDER))))
 
 star = svg("M" + "L".join(f"{54 + math.sin(a) * r:.2f} {55 - math.cos(a) * r:.2f}" for i in range(10) for a, r in ((math.pi * i / 5, 15.5 if i % 2 == 0 else 7.6),)) + "Z")
-bolt = svg("M43 32L31 49H40L37 62L52 43H43Z")
-DARK, BACK = ("#46535A", "#333E44"), ("#E9DAB4", "#BBA77E")
+dot = svg("M29.5 51A12.5 12.5 0 1 1 54.5 51A12.5 12.5 0 1 1 29.5 51Z")
+DARK = ("#46535A", "#333E44")
 soft = lambda p, w: (lambda q: (q.stroke(w, pathops.LineCap.ROUND_CAP, pathops.LineJoin.ROUND_JOIN, 4), q.convertConicsToQuads(), op(p, q, PathOp.UNION))[2])(Path(p))
 icon("sixes", group(dict(pivotX=54, pivotY=54, scaleX=.8, scaleY=.8, translateY=-1),
-    tilt(-14, tile(29, 31, 42, 42, DARK, BACK, "#1C2327", "#2B343A", .5) + carved(soft(bolt, 2.4), 42, "#F2432F", "#1AFFFFFF", "#24060A1C")) +
-    tilt(10, tile(33, 32, 42, 42, DARK, BACK, "#1C2327", "#2B343A", .5) + carved(soft(star, 3), 42, "#FFC928", "#1AFFFFFF", "#24060A1C"))))
+    tilt(-14, tile(29, 31, 42, 42, DARK, DARK, "#1C2327", "#2B343A", .5, 2.5) + carved(dot, 42, "#F2432F", "#1AFFFFFF", "#24060A1C")) +
+    tilt(10, tile(33, 32, 42, 42, DARK, DARK, "#1C2327", "#2B343A", .5, 2.5) + carved(soft(star, 3), 42, "#FFC928", "#1AFFFFFF", "#24060A1C"))))
