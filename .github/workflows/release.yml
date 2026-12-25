@@ -90,5 +90,7 @@ jobs:
           {
             if [ -n "$NOTES" ]; then printf '%s\n\n' "$NOTES"; fi
             echo "To install, download an APK on your phone or tablet and open it. Android may ask you to allow installs from your browser. It installs over the version you have and keeps your saved games."
+            echo
+            python3 tools/obtainium-links.py out
           } > notes.md
           gh release create "v$VERSION" out/*.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Green Table Games $VERSION" --notes-file notes.md --draft="$DRAFT"

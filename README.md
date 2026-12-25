@@ -45,6 +45,7 @@ missing from `keys/` is built unsigned, and Android won't install it.
 ## Releasing
 On GitHub, open Actions, choose Release, then Run workflow. It builds and signs the apps from `main` and publishes them as a release named
 after the version in `app/build.gradle`. It refuses a version that is already released, so raise the version first.
+The notes end with an [Obtainium](https://github.com/ImranR98/Obtainium) link for each app, made by `tools/obtainium-links.py`. Add new games to its list, or the release stops.
 
 It needs one repository secret, `SIGNING_KEYS`: the `keys/` folder packed into text. To make it, run
 `(cd keys && tar -cz keys.properties *.keystore) | base64 -w0`. Make it again whenever a game is added. Anyone who has that text can sign apps as you, so paste it only into the secret.
