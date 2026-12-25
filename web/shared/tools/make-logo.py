@@ -1,4 +1,4 @@
-"""Draws each game's logo into web/<game>/logo.svg. Only needed to change a logo (needs: pip install fonttools brotli).
+"""Draws each game's logo into web/<game>/logo.svg, and the lettering that tools/make-games-logo.py uses for the logo of both. Only needed to change a logo (needs: pip install fonttools brotli).
 Letters are Lilita One outlines, built like the game pieces: white face, coloured thickness, one ink line outside."""
 import math, pathlib
 from fontTools.ttLib import TTFont
@@ -18,7 +18,7 @@ def glyph(ch, size, x, y, deg):          # x, y = middle of the letter's foot
 width = lambda ch, size: (bounds(ch)[2] - bounds(ch)[0]) * size / CAP
 def circle(x, y, r): return f"M{n(x-r)} {n(y)}A{n(r)} {n(r)} 0 1 1 {n(x+r)} {n(y)}A{n(r)} {n(r)} 0 1 1 {n(x-r)} {n(y)}Z"
 
-def logo(game, word, side, under):
+def draw(game, word, side, under):
     H, GAP, BEND, TURN = 118, 7, 16, 4.5
     round_ = {"mahjong": "O"}.get(game)
     ws = [H * 1.06 if ch == round_ else 54 if (game, ch) == ("spider", "I") else width(ch, H) for ch in word]
@@ -61,6 +61,10 @@ def logo(game, word, side, under):
 <g stroke="{INK}" stroke-width="5" stroke-linejoin="round"><path d="{tail(-1)}{tail(1)}" fill="#cf8f1d"/><path d="{fold(-1)}{fold(1)}" fill="#7d4f0c"/><path d="{band}" fill="{GOLD}"/></g>
 <path d="{small}" fill="{INK}"/>
 </svg>'''
+    return svg, half, top, bottom
+def logo(game, *a):
+    svg, half, top, bottom = draw(game, *a)
     (root / f"web/{game}/logo.svg").write_text(svg + "\n"); print(game, len(svg), "bytes", n(2*half), "x", n(bottom-top))
-logo("mahjong", "MAHJONG", "#2fae57", "#1a7d3c")
-logo("spider", "SPIDER", "#d8402c", "#8f1f12")
+if __name__ == "__main__":
+    logo("mahjong", "MAHJONG", "#2fae57", "#1a7d3c")
+    logo("spider", "SPIDER", "#d8402c", "#8f1f12")
