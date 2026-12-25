@@ -9,8 +9,8 @@ import com.greentable.app.Pen;
 /** The 36 tiles: six plain shapes in six colours, on flat dark tiles. Face down they are bone. */
 final class TileArt {
     static final float DEPTH = .05f;
-    /** Red, yellow, green, blue, pink and white: far apart, also for most people who see colours differently. */
-    static final int[] COLORS = {0xFFF2432F, 0xFFFFC928, 0xFF3FC463, 0xFF4299FF, 0xFFFF8CC6, 0xFFF8F3E6};
+    /** A rainbow: red, yellow, green, turquoise, blue and violet. No orange, which is hard to tell from red and yellow on a small tile. */
+    static final int[] COLORS = {0xFFF2382C, 0xFFFFD21F, 0xFF4CC23A, 0xFF35E0D8, 0xFF3478FF, 0xFFC47DFF};
     private static final Block DARK = new Block(1, DEPTH, .14f, .5f, 0xFF46535A, 0xFF333E44, 0xFF46535A, 0xFF333E44, 0xFF1C2327, 0xFF2B343A), BACK = new Block(1, DEPTH, .14f, .5f, 0xFFBBA77E, 0xFF9C8860, 0xFFBBA77E, 0xFF9C8860, 0xFFDCCBA2, 0xFFF6EACB);
 
     /** Circle, square, five-pointed star, eight-pointed star, plus and diamond, in a 100 square. Sized to look equally big. */
@@ -30,9 +30,8 @@ final class TileArt {
     static Bitmap tile(int tile, float w, boolean letters) {
         if (tile < 0) return BACK.copy(w);
         float W = w - Math.max(1.2f, w * .02f); int p = Block.pad(w); Bitmap out = DARK.copy(w), sym = Bitmap.createBitmap(out.getWidth(), out.getHeight(), Bitmap.Config.ARGB_8888); Canvas l = new Canvas(sym); Pen g = new Pen(l);
-        // pure white is Pen's cut-out colour, so the white tiles use a warm white
         float s = W / 100; l.translate(p + W * (letters ? .06f : -.01f), p + W * (letters ? .06f : -.01f)); l.scale(s, s); l.save(); float k = letters ? .86f : .94f; l.translate(50, 50); l.scale(k, k); l.translate(-50, -50); shape(g, tile % 6, COLORS[tile / 6]); l.restore();
-        if (letters) g.text("RYGBPW".substring(tile / 6, tile / 6 + 1), 9, 20, 25, COLORS[tile / 6]);
+        if (letters) g.text("RYGTBV".substring(tile / 6, tile / 6 + 1), 9, 20, 25, COLORS[tile / 6]);
         Block.carve(new Canvas(out), sym, W * .026f); sym.recycle(); return out;
     }
 }
