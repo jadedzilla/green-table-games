@@ -52,10 +52,16 @@ def logo(game, word, side, under):
         if ch != " ": small += glyph(ch, T, c, y0 + h / 2 + T / 2 + bend(c), math.degrees(math.atan(2 * BEND * 1.6 * c / R ** 2)))
     half = max(total / 2, R + 38) + O + D + 9
     top = y0 - bend(R) - 4; bottom = BEND + D + O + 3
+    sides = "".join(f'<use href="#lw" x="{n(k)}" y="{n(k-2.5)}"/>' for k in steps if k > 2.6); more = ""
+    body = f'<g fill="{under}">{wall}</g><g fill="{side}">{sides}</g>'
+    if game == "games":                   # the icons' green fade (ic_bg.xml), stretched once across the whole word
+        box = f'x="{n(-half)}" y="{n(-H-20)}" width="{n(2*half)}" height="{n(H+20+bottom)}"'
+        more = f'<radialGradient id="lg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(0 {n(-H*.62)}) scale({n(half*1.12)} {n(H*1.5)})"><stop stop-color="#1fa277"/><stop offset=".5" stop-color="#0f6a4e"/><stop offset="1" stop-color="#042a1e"/></radialGradient><clipPath id="lu">{wall}</clipPath><clipPath id="ls">{sides}</clipPath>'
+        body = f'<g clip-path="url(#lu)"><rect {box} fill="url(#lg)"/><rect {box} fill="{INK}" opacity=".45"/></g><rect {box} fill="url(#lg)" clip-path="url(#ls)"/>'
     svg = f'''<svg {'xmlns="http://www.w3.org/2000/svg"' if game == "games" else 'id="logo"'} viewBox="{n(-half)} {n(top)} {n(2*half)} {n(bottom-top)}" role="img" aria-label="Green Table {word.title()}">
-<defs><path id="lw" d="{d}"/><clipPath id="lc"><use href="#lw"/></clipPath></defs>
+<defs><path id="lw" d="{d}"/><clipPath id="lc"><use href="#lw"/></clipPath>{more}</defs>
 <g fill="{INK}" stroke="{INK}" stroke-width="{2*O}" stroke-linejoin="round">{ink}</g>
-<g fill="{under}">{wall}</g><g fill="{side}">{"".join(f'<use href="#lw" x="{n(k)}" y="{n(k-2.5)}"/>' for k in steps if k > 2.6)}</g>
+{body}
 <use href="#lw" fill="#d3dedb"/><g clip-path="url(#lc)"><use href="#lw" x="-3.5" y="-3.5" fill="#fff"/></g>
 {art}
 <g stroke="{INK}" stroke-width="5" stroke-linejoin="round"><path d="{tail(-1)}{tail(1)}" fill="#cf8f1d"/><path d="{fold(-1)}{fold(1)}" fill="#7d4f0c"/><path d="{band}" fill="{GOLD}"/></g>
@@ -64,4 +70,4 @@ def logo(game, word, side, under):
     (root / ("logo.svg" if game == "games" else f"web/{game}/logo.svg")).write_text(svg + "\n"); print(game, len(svg), "bytes", n(2*half), "x", n(bottom-top))
 logo("mahjong", "MAHJONG", "#2fae57", "#1a7d3c")
 logo("spider", "SPIDER", "#d8402c", "#8f1f12")
-logo("games", "GAMES", "#0f6a4e", "#094936")  # the green of the games' background
+logo("games", "GAMES", None, None)
