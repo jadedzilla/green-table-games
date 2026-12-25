@@ -50,4 +50,6 @@ The icons are drawn by `tools/make-icons.py`, and `logo.svg` by `tools/make-logo
 
 Fonts: Atkinson Hyperlegible, plus Yuji Boku (tiles) and Lilita One (logos) as outlines, all under the SIL Open Font License (see `fonts/`).
 
+The tables' felt is made by `tools/make-felt.py` from [Caban](https://polyhaven.com/a/caban) by Poly Haven (CC0).
+
 Licence: GNU GPL 3, see `LICENSE`.

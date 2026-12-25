@@ -2,6 +2,8 @@ package com.greentable.app;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.Matrix;
 import android.graphics.Paint;
@@ -10,6 +12,8 @@ import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.view.View;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -22,12 +26,25 @@ public final class Art {
     /** Slow drawing happens here, so the screen keeps answering taps meanwhile. Two at a time: a game never waits for the home screen's heap. */
     public static final ExecutorService WORK = Executors.newFixedThreadPool(2, r -> { Thread t = new Thread(r, "art"); t.setDaemon(true); return t; });
 
-    /** The table: a smooth fade out from the middle. */
+    /** The table: a smooth fade out from the middle, with a faint nap of felt over it. */
     static final class Felt extends View {
-        private final int[] colors; private final float y; private final Paint p = new Paint(Paint.DITHER_FLAG);
+        private final int[] colors; private final float y; private final Paint p = new Paint(Paint.DITHER_FLAG), nap = new Paint();
+        private static volatile Shader cloth;
         Felt(Context c, int[] colors, float y) { super(c); this.colors = colors; this.y = y; }
         @Override protected void onSizeChanged(int w, int h, int a, int b) { if (w > 0 && h > 0) p.setShader(new RadialGradient(w / 2f, h * y, (float) Math.hypot(w / 2f, h * (1 - y)), colors, new float[]{0, y < .4f ? .5f : .55f, 1}, Shader.TileMode.CLAMP)); }
-        @Override protected void onDraw(Canvas c) { c.drawPaint(p); }
+        /** The cloth is the same everywhere, so it is read once, in the background; until then the table is plain. */
+        @Override protected void onAttachedToWindow() {
+            super.onAttachedToWindow(); if (cloth != null) return;
+            WORK.execute(() -> { try { if (cloth == null) cloth = new BitmapShader(nap(getContext()), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT); postInvalidate(); } catch (IOException e) { /* the table stays plain */ } });
+        }
+        @Override protected void onDraw(Canvas c) { c.drawPaint(p); if (cloth != null) { nap.setShader(cloth); c.drawPaint(nap); } }
+        /** felt.webp is grey: lighter than the middle becomes a trace of white over the table's colour, darker a trace of black. */
+        private static Bitmap nap(Context x) throws IOException {
+            Bitmap b; try (InputStream in = x.getAssets().open("felt.webp")) { b = BitmapFactory.decodeStream(in); } if (b == null) throw new IOException("felt");
+            int n = Math.round(400 * x.getResources().getDisplayMetrics().density); b = Bitmap.createScaledBitmap(b, n, n, true); int[] a = new int[n * n]; b.getPixels(a, 0, n, 0, 0, n, n);
+            for (int i = 0; i < a.length; i++) { int v = (a[i] & 255) - 128; a[i] = v > 0 ? Math.round(v * .2f) << 24 | 0xFFFFFF : Math.round(-v * .4f) << 24; }
+            return Bitmap.createBitmap(a, n, n, Bitmap.Config.ARGB_8888);
+        }
     }
 
     /** A picture drawn once in the background, then faded in. The last few are kept, so coming back to a screen is instant. */
