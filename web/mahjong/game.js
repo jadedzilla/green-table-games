@@ -165,12 +165,12 @@ const makeTile=(f,CW,CH,dim)=>{
  // symbol
  const lay=()=>{const e=document.createElement('canvas');e.width=c.width;e.height=c.height;return e},L=lay(),l=L.getContext('2d'),s=W/60*.92;
  l.translate(p+o/2+W*.03,p+o/2+(H-80*s)/2);l.scale(s,s);paint(l,f);
- // carved in: flat shadow under the upper left rim, flat light on the lower right wall. Nothing falls outside the cut, which would read as raised
+ // gently carved in: a soft shadow under the upper left rim, soft light on the lower right wall, each fading out in three steps. Nothing falls outside the cut, which would read as raised
  const e=W*.026,cut=(dx,dy,col)=>{const M=lay(),m=M.getContext('2d');m.drawImage(L,0,0);m.globalCompositeOperation='destination-out';m.drawImage(L,dx,dy);m.globalCompositeOperation='source-in';m.fillStyle=col;m.fillRect(0,0,c.width,c.height);return M};
  g.save();g.setTransform(1,0,0,1,0,0);
  g.drawImage(L,0,0);
- g.drawImage(cut(-e*.6,-e*.6,'rgba(255,255,255,.42)'),0,0);
- g.drawImage(cut(e,e,'rgba(6,10,28,.6)'),0,0);
+ for(const k of[1,2/3,1/3])g.drawImage(cut(-e*.6*k,-e*.6*k,'rgba(255,255,255,.1)'),0,0);
+ for(const k of[1,2/3,1/3])g.drawImage(cut(e*k,e*k,'rgba(6,10,28,.14)'),0,0);
  if(dim){g.globalCompositeOperation='source-atop';g.fillStyle='rgba(10,30,34,.52)';g.fillRect(0,0,c.width,c.height)}
  g.restore();c.pad=p;return c;
 };

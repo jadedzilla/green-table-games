@@ -137,11 +137,11 @@ final class TileArt {
         Bitmap sym = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888); Canvas l = new Canvas(sym); float s = W / 60 * .92f;
         l.translate(p + o / 2 + W * .03f, p + o / 2 + (H - 80 * s) / 2); l.scale(s, s); new TileArt(l, corner).paint(face);
         c.drawBitmap(sym, 0, 0, null);
-        // carved in: flat light on the lower right wall, flat shadow under the upper left rim. Nothing falls outside the cut, which would read as raised
+        // gently carved in: soft light on the lower right wall, a soft shadow under the upper left rim, each fading out in three steps. Nothing falls outside the cut, which would read as raised
         float cut = W * .026f; Bitmap m = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888); Canvas k = new Canvas(m);
-        for (int i = 0; i < 2; i++) {
-            float off = i == 0 ? -cut * .6f : cut; Paint gone = over(PorterDuff.Mode.DST_OUT); gone.setFilterBitmap(true);
-            m.eraseColor(0); k.drawBitmap(sym, 0, 0, null); k.drawBitmap(sym, off, off, gone); k.drawColor(i == 0 ? 0x6BFFFFFF : 0x99060A1C, PorterDuff.Mode.SRC_IN); c.drawBitmap(m, 0, 0, null);
+        for (int i = 0; i < 6; i++) {
+            boolean lit = i < 3; float off = (lit ? -cut * .6f : cut) * (3 - i % 3) / 3; Paint gone = over(PorterDuff.Mode.DST_OUT); gone.setFilterBitmap(true);
+            m.eraseColor(0); k.drawBitmap(sym, 0, 0, null); k.drawBitmap(sym, off, off, gone); k.drawColor(lit ? 0x1AFFFFFF : 0x24060A1C, PorterDuff.Mode.SRC_IN); c.drawBitmap(m, 0, 0, null);
         }
         sym.recycle(); m.recycle(); return out;
     }

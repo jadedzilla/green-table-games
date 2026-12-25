@@ -36,7 +36,7 @@ def tile(x, y, w, h, near, far, rim, face, split):
     for (a, b, (right, bottom)) in ((split * d, d, far), (0, split * d, near)): s = sweep(x, y, w, h, r, a, b); out += [fill(s, right), fill(op(s, under, PathOp.INTERSECTION), bottom)]
     return out + lit(x, y, w, h, r, w * .05, rim, face)
 def carved(p, w, color, light, dark):
-    cut = w * .026; return [fill(p, color), fill(op(p, move(p, -cut * .6, -cut * .6), PathOp.DIFFERENCE), light), fill(op(p, move(p, cut, cut), PathOp.DIFFERENCE), dark)]
+    cut = w * .026; return [fill(p, color)] + [fill(op(p, move(p, m * k, m * k), PathOp.DIFFERENCE), c) for m, c in ((-cut * .6, light), (cut, dark)) for k in (1, 2 / 3, 1 / 3)]
 def card(x, y, w, h, rim, face, more):
     r = w * .1; o = 1.2; b = rect(x, y, w, h, r); edge = rect(x - o / 2, y - o / 2, w + o, h + o, r + o / 2)
     return [fill(move(edge, w * .045, w * .045), "#66081812"), *lit(x, y, w, h, r, w * .045, rim, face), *more, line(data(b), INK, o)]
@@ -51,7 +51,7 @@ han = next(l.split("\t")[1] for l in (root / "app/src/mahjong/assets/outlines.tx
 glyph = svg(han); x0, y0, x1, y1 = glyph.bounds; k = 33 / (y1 - y0); glyph = move(glyph, 54 - (x0 + x1) / 2 * k, 53 - (y0 + y1) / 2 * k, k)
 icon("mahjong", group(dict(pivotX=51.22, pivotY=57.17, scaleX=.7804, scaleY=.7804, translateX=2.78, translateY=-3.17),
     tilt(-14, tile(30, 28, 38, 50, GREEN, BONE, "#23914A", "#2FAE57", .38)) +
-    tilt(10, tile(35, 28, 38, 50, BONE, ("#2FAE57", "#1A7D3C"), "#DCCBA2", "#F6EACB", .62) + carved(glyph, 38, "#D3221F", "#6BFFFFFF", "#99060A1C"))))
+    tilt(10, tile(35, 28, 38, 50, BONE, ("#2FAE57", "#1A7D3C"), "#DCCBA2", "#F6EACB", .62) + carved(glyph, 38, "#D3221F", "#1AFFFFFF", "#24060A1C"))))
 
 def web(cx, cy, R):
     at = lambda k, r: (lambda a: f"{cx + math.cos(a) * r:.2f},{cy + math.sin(a) * r * 1.18:.2f}")(k * math.pi / 4 + math.pi / 8)
