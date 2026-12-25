@@ -1,4 +1,4 @@
-"""Draws each game's logo into web/<game>/logo.svg, and the lettering that tools/make-games-logo.py uses for the logo of both. Only needed to change a logo (needs: pip install fonttools brotli).
+"""Draws each game's logo into web/<game>/logo.svg, and the one for both games into logo.svg in the main folder. Only needed to change a logo (needs: pip install fonttools brotli).
 Letters are Lilita One outlines, built like the game pieces: white face, coloured thickness, one ink line outside."""
 import math, pathlib
 from fontTools.ttLib import TTFont
@@ -18,7 +18,7 @@ def glyph(ch, size, x, y, deg):          # x, y = middle of the letter's foot
 width = lambda ch, size: (bounds(ch)[2] - bounds(ch)[0]) * size / CAP
 def circle(x, y, r): return f"M{n(x-r)} {n(y)}A{n(r)} {n(r)} 0 1 1 {n(x+r)} {n(y)}A{n(r)} {n(r)} 0 1 1 {n(x-r)} {n(y)}Z"
 
-def draw(game, word, side, under):
+def logo(game, word, side, under):
     H, GAP, BEND, TURN = 118, 7, 16, 4.5
     round_ = {"mahjong": "O"}.get(game)
     ws = [H * 1.06 if ch == round_ else 54 if (game, ch) == ("spider", "I") else width(ch, H) for ch in word]
@@ -38,7 +38,7 @@ def draw(game, word, side, under):
         else: paths.append(glyph(ch, H, cx, y, deg))
     D, O = 13, 7                          # thickness, ink width
     d = "".join(paths); use = lambda k, extra: f'<use href="#lw" x="{n(k)}" y="{n(k)}" {extra}/>'
-    steps = [D * i / 9 for i in range(9, -1, -1)]
+    N = 45 if game == "games" else 9; steps = [D * i / N for i in range(N, -1, -1)]  # more slices for the one shown large
     ink = "".join(use(k, "") for k in steps); wall = "".join(use(k, "") for k in steps)
     # ribbon: follows the same bend, with folded tails behind
     R = 215 if game == "mahjong" else 178; y0 = -H - 75; h = 46; bend = lambda x: BEND * 1.6 * (x / R) ** 2
@@ -52,7 +52,7 @@ def draw(game, word, side, under):
         if ch != " ": small += glyph(ch, T, c, y0 + h / 2 + T / 2 + bend(c), math.degrees(math.atan(2 * BEND * 1.6 * c / R ** 2)))
     half = max(total / 2, R + 38) + O + D + 9
     top = y0 - bend(R) - 4; bottom = BEND + D + O + 3
-    svg = f'''<svg id="logo" viewBox="{n(-half)} {n(top)} {n(2*half)} {n(bottom-top)}" role="img" aria-label="Green Table {word.title()}">
+    svg = f'''<svg {'xmlns="http://www.w3.org/2000/svg"' if game == "games" else 'id="logo"'} viewBox="{n(-half)} {n(top)} {n(2*half)} {n(bottom-top)}" role="img" aria-label="Green Table {word.title()}">
 <defs><path id="lw" d="{d}"/><clipPath id="lc"><use href="#lw"/></clipPath></defs>
 <g fill="{INK}" stroke="{INK}" stroke-width="{2*O}" stroke-linejoin="round">{ink}</g>
 <g fill="{under}">{wall}</g><g fill="{side}">{"".join(f'<use href="#lw" x="{n(k)}" y="{n(k-2.5)}"/>' for k in steps if k > 2.6)}</g>
@@ -61,10 +61,7 @@ def draw(game, word, side, under):
 <g stroke="{INK}" stroke-width="5" stroke-linejoin="round"><path d="{tail(-1)}{tail(1)}" fill="#cf8f1d"/><path d="{fold(-1)}{fold(1)}" fill="#7d4f0c"/><path d="{band}" fill="{GOLD}"/></g>
 <path d="{small}" fill="{INK}"/>
 </svg>'''
-    return svg, half, top, bottom
-def logo(game, *a):
-    svg, half, top, bottom = draw(game, *a)
-    (root / f"web/{game}/logo.svg").write_text(svg + "\n"); print(game, len(svg), "bytes", n(2*half), "x", n(bottom-top))
-if __name__ == "__main__":
-    logo("mahjong", "MAHJONG", "#2fae57", "#1a7d3c")
-    logo("spider", "SPIDER", "#d8402c", "#8f1f12")
+    (root / ("logo.svg" if game == "games" else f"web/{game}/logo.svg")).write_text(svg + "\n"); print(game, len(svg), "bytes", n(2*half), "x", n(bottom-top))
+logo("mahjong", "MAHJONG", "#2fae57", "#1a7d3c")
+logo("spider", "SPIDER", "#d8402c", "#8f1f12")
+logo("games", "GAMES", "#0f6a4e", "#094936")  # the green of the games' background

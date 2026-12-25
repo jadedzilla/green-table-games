@@ -1,4 +1,4 @@
-<p align="center"><img src="logo.svg" alt="Green Table Games" width="600"></p>
+<p align="center"><img src="logo.svg" alt="Green Table Games" width="420"></p>
 
 # Green Table games
 
@@ -45,7 +45,7 @@ Saves use the web versions' format. The save as the last web-based version left 
 
 `web/spider/deals-*.txt` lists the deals known to be winnable, each with a full solution, found by `web/spider/tools/solve.cpp`.
 
-The icons are drawn by `tools/make-icons.py`, and `logo.svg` by `tools/make-games-logo.py`.
+The icons are drawn by `tools/make-icons.py`, and `logo.svg` by `web/shared/tools/make-logo.py`.
 
 Fonts: Atkinson Hyperlegible, plus Yuji Boku (tiles) and Lilita One (logos) as outlines, all under the SIL Open Font License (see `fonts/`).
 
