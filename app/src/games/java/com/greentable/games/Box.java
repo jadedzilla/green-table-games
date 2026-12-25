@@ -37,14 +37,18 @@ final class Box extends View {
         c.translate(e + spring.at(this) * 7 * dp, e + lid); // the front's upper left corner
         fill(c, poly(true, 0, 0, in, -lid, w - in, -lid, w, 0), w, mix(over, 0xFFFFFFFF, .12f), mix(over, deep, .12f)); fill(c, poly(true, 0, 0, w, 0, w, h, 0, h), w, mix(face, light, .35f), mix(face, deep, .22f));
         c.save(); c.clipRect(0, 0, w, h); pattern(c, w - h * .12f, h * .17f, h); c.restore();
+        // the front turns away from the light: bright along the fold, darker towards the bottom and the right end
+        int dark = mix(deep, Pen.INK, .22f) & 0xFFFFFF; p.setStyle(Paint.Style.FILL); p.setColor(0xFF000000); p.setShader(new LinearGradient(0, 0, 0, h, new int[]{0x42FFFFFF, 0x12FFFFFF, 0x00FFFFFF, dark, 0x94000000 | dark}, new float[]{0, .16f, .38f, .4f, 1}, Shader.TileMode.CLAMP)); c.drawRect(0, 0, w, h, p);
+        p.setShader(new LinearGradient(w - h * .9f, 0, w, 0, dark, 0x50000000 | dark, Shader.TileMode.CLAMP)); c.drawRect(w - h * .9f, 0, w, h, p); p.setShader(null);
         if (top) {
             c.save(); c.clipPath(poly(true, 0, 0, in, -lid, w - in, -lid, w, 0)); c.translate(0, -lid); c.scale(1, lid / h); pattern(c, w - h * .12f - in * .5f, h * .17f, h); c.restore();
             float a = m, near = in * .13f, far = in * .87f; line(c, poly(true, near + a, -lid * .13f, far + a, -lid * .87f, w - far - a, -lid * .87f, w - near - a, -lid * .13f), t * .75f, edge);
         }
-        line(c, poly(true, m, m, w - m, m, w - m, h - m, m, h - m), t * .75f, edge); line(c, poly(false, 0, 0, w, 0), t * .9f, edge); line(c, poly(false, 0, h, 0, 0, in, -lid, w - in, -lid, w, 0, w, h, 0, h, 0, 0), t, isFocused() ? 0xFFF0B93A : Pen.INK);
+        float g = t * .75f; line(c, poly(true, m + g, m + g, w - m + g, m + g, w - m + g, h - m + g, m + g, h - m + g), g, 0x40FFFFFF); // the border is pressed in: its lower right side catches the light
+        line(c, poly(true, m, m, w - m, m, w - m, h - m, m, h - m), g, mix(edge, Pen.INK, .18f)); line(c, poly(false, 0, t * .7f, w, t * .7f), t * .8f, 0x73FFFFFF); line(c, poly(false, 0, 0, w, 0), t * .7f, edge); line(c, poly(false, 0, h, 0, 0, in, -lid, w - in, -lid, w, 0, w, h, 0, h, 0, 0), t, isFocused() ? 0xFFF0B93A : Pen.INK);
         float s = h * 1.08f, x = h * .64f, y = h * .5f; pic.setBounds(Math.round(x - s * .75f), Math.round(y - s * .75f), Math.round(x + s * .75f), Math.round(y + s * .75f)); pic.draw(c); // the icons are drawn in the middle two thirds
         float size = h * .44f, from = h * 1.27f, room = w - from - h * .2f; p.setTypeface(Pen.bold); p.setTextAlign(Paint.Align.LEFT); p.setTextSize(size); float wide = p.measureText(name); if (wide > room) p.setTextSize(size *= room / wide);
-        float foot = h * .5f + size * .34f; p.setStyle(Paint.Style.STROKE); p.setStrokeJoin(Paint.Join.ROUND); p.setStrokeWidth(size * .2f); p.setColor(Pen.INK); c.drawText(name, from, foot, p); p.setStyle(Paint.Style.FILL); p.setColor(0xFFFFFFFF); c.drawText(name, from, foot, p);
+        float foot = h * .5f + size * .34f; p.setStyle(Paint.Style.STROKE); p.setStrokeJoin(Paint.Join.ROUND); p.setStrokeWidth(size * .2f); p.setColor(0x4D061410); c.drawText(name, from + size * .07f, foot + size * .09f, p); p.setColor(Pen.INK); c.drawText(name, from, foot, p); p.setStyle(Paint.Style.FILL); p.setColor(0xFFFFFFFF); c.drawText(name, from, foot, p);
         if (players != null) {
             float q = Math.max(h * .17f, 12 * dp); p.setTextSize(q); p.setTextAlign(Paint.Align.CENTER); float half = p.measureText(players) / 2 + q * .7f, mid = w - h * .22f - half; p.setColor(0xC810231D); c.drawRoundRect(mid - half, h * .5f - q * .85f, mid + half, h * .5f + q * .85f, q * .85f, q * .85f, p); p.setColor(0xFFFFF6DF); c.drawText(players, mid, h * .5f + q * .35f, p);
         }
