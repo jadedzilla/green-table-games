@@ -23,13 +23,20 @@ import java.util.stream.Collectors;
  * It lies under the whole screen, so tiles can be dragged from the rack to the table. The view follows the game; a drag or pinch moves it by hand.
  */
 final class TableView extends View {
-    static final double[][] DROP = {{330, 0, .08, .14, 1}, {494, .04, .1, .1, 1}}, SCORE = {{659, 0, .3, .16, 0}, {988, .09, .42, .16, 0}}, SIX = {{659, 0, .4, .17, 0}, {784, .09, .4, .17, 0}, {988, .18, .4, .17, 0}, {1319, .27, .7, .17, 0}},
+    static final double[][] DROP = {{330, 0, .08, .14, 1}, {494, .04, .1, .1, 1}}, SCORE = {{659, 0, .3, .16, 0}, {988, .09, .42, .16, 0}}, SIX = {{523, 0, .14, .16, 1}, {587, .11, .14, .16, 1}, {659, .22, .14, .16, 1}, {784, .33, .14, .16, 1}, {880, .44, .14, .16, 1}, {1047, .55, .7, .17, 0}, {1319, .55, .7, .14, 0}, {1568, .55, .7, .11, 0}}, // a note for each tile
         MIX = {{300, 0, .09, .1, 1}, {360, .05, .09, .1, 1}, {430, .1, .09, .1, 1}, {510, .15, .09, .1, 1}};
     private static final int GOLD = 0xFFF3B340, ORANGE = 0xFFFF7A1A, CREAM = 0xFFFDF8EC, HIDDEN = -1;
     private static final float FACE = .89f; // a tile's face, as a share of the space it has
 
+    private static final int STEP = 110, POP = 340, FALL = 1700; // from one tile of a six to the next, how long each takes, and how long the confetti lasts
+    static final int PARTY = 5 * STEP + POP + 260;
+
     /** A tile on its way: from this place and size to where it belongs. */
     private static final class Glide { float x, y, size; long t0; int ms; }
+    /** A piece of confetti: how fast it sets off, how it tumbles, and what it looks like. */
+    private static final class Scrap { float vx, vy, spin, flip, w, h; int color; }
+    /** A finished line of six, when its first tile pops, and its confetti, which sets off from x, y once the last has. */
+    private static final class Party { List<Integer> line; long t0; final List<Scrap> confetti = new ArrayList<>(); boolean burst; float x, y; }
     /** Tile pictures of one size. Kept between games, so coming back to a table is instant. */
     private static final class Set { final float w; final boolean letters; final Bitmap[] pic = new Bitmap[Rules.KINDS + 1]; volatile boolean ready; Set(float w, boolean letters) { this.w = w; this.letters = letters; } }
     private static final List<Set> KEPT = new ArrayList<>();
@@ -40,6 +47,7 @@ final class TableView extends View {
     private Set big, small; private final Map<Integer, Glide> flying = new HashMap<>(); private Glide[] slide = new Glide[Rules.HAND];
     private int sel = -1; private final List<Integer> picks = new ArrayList<>(); private boolean swapping, dealing; private List<Integer> spots = new ArrayList<>(); private Rules.Move hint; private long hintAt, shakeAt; private int shaken = -1;
     private int finger = -1; private float downX, downY, lastX, lastY, gap; private boolean moving, dragging, onRack; // the touch in progress
+    private final List<Party> parties = new ArrayList<>();
     private final Paint pic = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG), pen = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     TableView(MainActivity on, Save save, Rules.Game g, View stage, View rack) {
@@ -117,6 +125,24 @@ final class TableView extends View {
     }
     /** Slides the first tiles in, as soon as their pictures are ready. */
     void dealt() { if (big == null || !big.ready) { dealing = true; return; } dealing = false; for (int i = 0; i < Rules.HAND; i++) slide[i] = glide(getWidth() + hand, rackAt(i)[1], hand, i * 70, 420); on.play(MIX); invalidate(); }
+    /** Makes the tiles of a finished line pop one after another, with confetti from the last. */
+    void six(List<Integer> line) {
+        if (!held) see(Rules.ints(line)); Party p = new Party(); p.line = line; p.t0 = now(); parties.add(p);
+        for (int i = 0; i < 64; i++) { Scrap k = new Scrap(); double a = Math.random() * 2 * Math.PI, f = (.35 + .65 * Math.random()) * 620 * dp; k.vx = (float) (Math.cos(a) * f); k.vy = (float) (Math.sin(a) * f * .8 - 330 * dp); k.spin = (float) (Math.random() - .5) * 900; k.flip = 6 + (float) Math.random() * 9; k.w = (7 + (float) Math.random() * 5) * dp; k.h = k.w * (.55f + (float) Math.random() * .45f); k.color = TileArt.COLORS[i % 6]; p.confetti.add(k); }
+        invalidate();
+    }
+    /** The line's tiles on top of their neighbours. Those that have popped stay marked for a moment. */
+    private void pop(Canvas c, Party p, long t, float[] v) {
+        if (t > p.t0 + PARTY) return;
+        for (int i = 0; i < p.line.size(); i++) {
+            int a = p.line.get(i); float q = (t - p.t0 - i * STEP) / (float) POP; if (q < 0 || !g.table.containsKey(a)) continue; float[] o = tableAt(a, v); float k = v[0] * (q >= 1 ? 1 : 1 + (i == 5 ? .75f : .5f) * (float) Math.sin(q * Math.PI) * (1 - q)), x = o[0] - (k - v[0]) / 2, y = o[1] - (k - v[0]) / 2; tile(c, g.table.get(a), x, y, k, 1); ring(c, x, y, k, GOLD, 1);
+        }
+    }
+    private void confetti(Canvas c, Party p, long t, float[] v) {
+        float q = (t - p.t0 - 5 * STEP - POP * .3f) / 1000f; if (q < 0) return; if (!p.burst) { float[] a = tableAt(p.line.get(5), v); p.x = a[0] + v[0] / 2; p.y = a[1] + v[0] / 2; p.burst = true; }
+        float slow = (1 - (float) Math.exp(-2.6 * q)) / 2.6f, fall = 420 * dp * q * q, fade = Math.max(0, Math.min(1, (FALL / 1000f - q) / .4f));
+        for (Scrap k : p.confetti) { c.save(); c.translate(p.x + k.vx * slow, p.y + k.vy * slow + fall); c.rotate(k.spin * q); c.scale(1, (float) Math.cos(k.flip * q)); pen.setStyle(Paint.Style.FILL); float o = 1.4f * dp; pen.setColor(Pen.INK); pen.setAlpha((int) (fade * 255)); c.drawRect(-k.w / 2 - o, -k.h / 2 - o, k.w / 2 + o, k.h / 2 + o, pen); pen.setColor(k.color); pen.setAlpha((int) (fade * 255)); c.drawRect(-k.w / 2, -k.h / 2, k.w / 2, k.h / 2, pen); c.restore(); }
+    }
     /** Someone else's turn has begun. */
     void turn() { clear(); held = false; aim(true); }
     void clear() { sel = -1; spots.clear(); picks.clear(); swapping = false; hint = null; invalidate(); }
@@ -149,13 +175,14 @@ final class TableView extends View {
 
     @Override protected void onDraw(Canvas c) {
         if (B.isEmpty()) return;
-        long t = now(); float[] v = view(); float s = v[0]; flying.values().removeIf(f -> t >= f.t0 + f.ms); for (int i = 0; i < slide.length; i++) if (slide[i] != null && t >= slide[i].t0 + slide[i].ms) slide[i] = null;
-        boolean more = t < camAt + 320 || !flying.isEmpty(); Rules.Player p = on.shown(); float glow = .6f + .4f * (float) Math.cos((t - hintAt) / 170.0);
+        long t = now(); float[] v = view(); float s = v[0]; flying.values().removeIf(f -> t >= f.t0 + f.ms); for (int i = 0; i < slide.length; i++) if (slide[i] != null && t >= slide[i].t0 + slide[i].ms) slide[i] = null; parties.removeIf(o -> t > o.t0 + 5 * STEP + POP + FALL);
+        boolean more = t < camAt + 320 || !flying.isEmpty() || !parties.isEmpty(); Rules.Player p = on.shown(); float glow = .6f + .4f * (float) Math.cos((t - hintAt) / 170.0);
         List<Integer> all = new ArrayList<>(g.table.keySet()); all.sort((a, b) -> Rules.x(a) + Rules.y(a) - Rules.x(b) - Rules.y(b));
         c.save(); c.clipRect(B);
         if (g.table.isEmpty() && spots.isEmpty()) spot(c, v[1], v[2], s);
         for (int a : all) if (!flying.containsKey(a)) { float[] q = tableAt(a, v); if (q[0] > B.right || q[1] > B.bottom || q[0] < B.left - s || q[1] < B.top - s) continue; tile(c, g.table.get(a), q[0], q[1], s, 1); }
         for (int a : g.placed.isEmpty() ? g.last : g.placed) if (!flying.containsKey(a)) { float[] q = tableAt(a, v); ring(c, q[0], q[1], s, g.placed.isEmpty() ? CREAM : GOLD, 1); }
+        for (Party o : parties) pop(c, o, t, v);
         for (int a : spots) { float[] q = tableAt(a, v); spot(c, q[0], q[1], s); }
         if (hint != null) { more = true; for (int i = 0; i < hint.at.length; i++) { float[] q = tableAt(hint.at[i], v); tile(c, hint.tiles[i], q[0], q[1], s, .4f + .35f * glow); ring(c, q[0], q[1], s, ORANGE, .4f + .6f * glow); } }
         c.restore(); chips(c);
@@ -167,6 +194,7 @@ final class TableView extends View {
         }
         for (int a : all) { Glide f = flying.get(a); if (f == null || t < f.t0) continue; float[] q = tableAt(a, v); q = on(f, q[0], q[1], s); tile(c, g.table.get(a), q[0], q[1], q[2], 1); }
         if (dragging && sel >= 0 && p != null && sel < p.hand.size()) { int near = near(); if (near >= 0) { float[] q = tableAt(near, v); ring(c, q[0], q[1], s, GOLD, 1); } tile(c, p.hand.get(sel), lastX - hand / 2, lastY - hand * .8f, hand, 1); }
+        for (Party o : parties) confetti(c, o, t, v);
         if (more) postInvalidateOnAnimation();
     }
 

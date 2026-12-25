@@ -7,8 +7,10 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.DoubleSupplier;
 
 /**
@@ -69,8 +71,9 @@ final class Rules {
         HashSet<List<Integer>> lines = new HashSet<>(); for (int a : placed) for (int[] w : WAYS) { List<Integer> l = line(t, a, w); if (l.size() > 1) lines.add(l); }
         int n = 0; for (List<Integer> l : lines) n += l.size() == 6 ? 12 : l.size(); return Math.max(1, n);
     }
-    static int sixes(Map<Integer, Integer> t, List<Integer> placed) {
-        HashSet<List<Integer>> lines = new HashSet<>(); for (int a : placed) for (int[] w : WAYS) { List<Integer> l = line(t, a, w); if (l.size() == 6) lines.add(l); } return lines.size();
+    /** The lines of six these tiles have finished. */
+    static List<List<Integer>> sixes(Map<Integer, Integer> t, List<Integer> placed) {
+        Set<List<Integer>> lines = new LinkedHashSet<>(); for (int a : placed) for (int[] w : WAYS) { List<Integer> l = line(t, a, w); if (l.size() == 6) lines.add(l); } return new ArrayList<>(lines);
     }
 
     // ---------- moves ----------

@@ -109,14 +109,18 @@ public final class MainActivity extends GameActivity<Rules.Game> {
     }
     private void computer(Rules.Game g, Rules.Move m) {
         String who = name(g.turn); int wait = 1500;
-        if (m != null) { table.lay(m); String said = scored(who); wait = 1300 + m.at.length * 220; moved(); then(m.at.length * 220 + 250, () -> toast(said)); }
+        if (m != null) { table.lay(m); int landed = m.at.length * 220 + 250; List<List<Integer>> six = Rules.sixes(g.table, g.placed); String said = scored(who); wait = Math.max(1300 + m.at.length * 220, celebrate(six, landed)); moved(); then(landed, () -> toast(said)); }
         else if (g.bag.isEmpty()) { Rules.pass(g); toast(who + " can't play"); moved(); }
         else { List<Integer> t = Rules.unwanted(g); Rules.swap(g, t); toast(who + " swapped " + t.size() + (t.size() == 1 ? " tile" : " tiles")); moved(); }
         table.invalidate(); then(wait, this::next);
     }
     /** Ends the turn and says what it was worth. */
     private String scored(String who) {
-        Rules.Game g = game(); int six = Rules.sixes(g.table, g.placed), n = Rules.done(g); play(six > 0 ? TableView.SIX : TableView.SCORE); return (six > 0 ? "A line of six! " : "") + who + (who.equals("You") ? " score " : " scores ") + n;
+        Rules.Game g = game(); boolean six = !Rules.sixes(g.table, g.placed).isEmpty(); int n = Rules.done(g); if (!six) play(TableView.SCORE); return (six ? "A line of six! " : "") + who + (who.equals("You") ? " score " : " scores ") + n;
+    }
+    /** Each line of six gets its moment, one after another, starting after this wait. Returns how long to hold the next turn. */
+    private int celebrate(List<List<Integer>> six, int wait) {
+        for (List<Integer> l : six) { then(wait, () -> { play(TableView.SIX); table.six(l); }); wait += TableView.PARTY; } return six.isEmpty() ? 0 : wait + 600;
     }
     private void handOver() {
         int t = game().turn; String who = name(t);
@@ -156,13 +160,13 @@ public final class MainActivity extends GameActivity<Rules.Game> {
     /** The third button is Swap, Done, Cancel or Pass, whichever is of use now. */
     private void act() {
         Rules.Game g = game(); if (!mine()) return;
-        if (!g.placed.isEmpty()) { table.keep(() -> { String said = scored(name(g.turn)); toast(said); }); ended(); }
-        else if (table.swapping()) { List<Integer> t = table.picked(); if (t.isEmpty()) table.swapping(false); else { table.keep(() -> Rules.swap(g, t)); table.swapping(false); play(Sound.PICK); ended(); } }
-        else if (g.bag.isEmpty()) { if (stuck()) { Rules.pass(g); ended(); } }
+        if (!g.placed.isEmpty()) { List<List<Integer>> six = Rules.sixes(g.table, g.placed); table.keep(() -> toast(scored(name(g.turn)))); ended(Math.max(900, celebrate(six, 150))); }
+        else if (table.swapping()) { List<Integer> t = table.picked(); if (t.isEmpty()) table.swapping(false); else { table.keep(() -> Rules.swap(g, t)); table.swapping(false); play(Sound.PICK); ended(900); } }
+        else if (g.bag.isEmpty()) { if (stuck()) { Rules.pass(g); ended(900); } }
         else table.swapping(true);
         status();
     }
-    private void ended() { busy = true; moved(); then(900, this::next); }
+    private void ended(int wait) { busy = true; moved(); then(wait, this::next); }
     @Override protected void status() {
         super.status(); Rules.Game g = game(); boolean mine = mine(); int n = table.picked().size();
         if (mine && !g.placed.isEmpty()) third.turn(Key.Style.GREEN, Art.Icon.DONE, "Done"); else if (mine && table.swapping()) { if (n > 0) third.turn(Key.Style.GREEN, Art.Icon.SWAP, "Swap " + n); else third.turn(Key.Style.PAPER, Art.Icon.CANCEL, "Cancel"); }
