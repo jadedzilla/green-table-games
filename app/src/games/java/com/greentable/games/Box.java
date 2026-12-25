@@ -83,7 +83,7 @@ final class Box extends View {
     }
     private static int mix(int a, int b, float t) { int o = 0xFF; for (int s = 16; s >= 0; s -= 8) o = o << 8 | Math.round((a >> s & 255) * (1 - t) + (b >> s & 255) * t); return o; }
 
-    /** The stack's shadow on the felt: a thin dark line where the lowest box touches it, and a soft one falling to the right and back from the box's own corner. */
+    /** The stack's shadow on the felt: a soft edge where the lowest box touches it, and a wider one falling to the right and back from the box's own corner. */
     static final class Shade extends View {
         private final float left, right, base, h, lid; private Bitmap pic;
         /** left, right and base: the lowest box's front edge; h: the height of its front; lid: how far back the shadow starts to fall. All in this view's pixels. */
@@ -91,11 +91,13 @@ final class Box extends View {
         /** Painted once, into a picture, as graphics chips don't all blur. */
         @Override protected void onSizeChanged(int w, int height, int a, int b) {
             if (w <= 0 || height <= 0) return; pic = Bitmap.createBitmap(w, height, Bitmap.Config.ARGB_8888); Canvas c = new Canvas(pic); float in = lid * LEAN, back = right - (right - left) * .3f;
-            c.save(); c.clipRect(0, 0, w, base + h * .012f);
-            soft(c, .1f, .62f, back, base - h * .02f, right, base - h * .02f, right + h * 1.25f, base - lid * .62f, right + h * 1.1f, base - lid * 1.12f, right - in, base - lid * 1.12f, back, base - lid);
-            soft(c, .045f, .6f, back, base - h * .01f, right + h * .02f, base - h * .01f, right + h * .5f, base - lid * .42f, right + h * .3f, base - lid * .95f, back, base - lid);
-            soft(c, .04f, .6f, left + in * .2f, base - h * .03f, left - h * .03f, base - h * .03f, left + in - h * .05f, base - lid, left + in + h * .2f, base - lid); c.restore();
-            soft(c, .016f, .95f, left + h * .01f, base - h * .06f, left + h * .01f, base + h * .018f, right + h * .01f, base + h * .018f, right + h * .05f, base - h * .06f);
+            // the cast shadow starts behind the box, so that only its soft edge comes round the corner
+            soft(c, .11f, .5f, back, base - h * .3f, right - h * .05f, base - h * .07f, right + h * .55f, base - lid * .36f, right + h * 1.2f, base - lid * .72f, right + h * 1.05f, base - lid * 1.12f, right - in, base - lid * 1.12f, back, base - lid);
+            soft(c, .065f, .42f, back, base - h * .2f, right, base - h * .05f, right + h * .42f, base - lid * .5f, right + h * .26f, base - lid * .95f, back, base - lid);
+            soft(c, .05f, .36f, left + in * .3f, base - h * .06f, left, base - h * .06f, left + in - h * .05f, base - lid, left + in + h * .2f, base - lid);
+            // where it touches the felt: a soft edge all along the front, darkest right under the box
+            soft(c, .06f, .5f, left + h * .04f, base - h * .12f, left + h * .04f, base + h * .015f, right, base + h * .015f, right + h * .06f, base - h * .12f);
+            soft(c, .02f, .5f, left + h * .02f, base - h * .06f, left + h * .02f, base + h * .01f, right, base + h * .01f, right + h * .03f, base - h * .06f);
         }
         private void soft(Canvas c, float blur, float dark, float... q) {
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); p.setColor(0xFF030C09); p.setAlpha(Math.round(dark * 255)); p.setMaskFilter(new BlurMaskFilter(Math.max(.5f, h * blur * 1.73f), BlurMaskFilter.Blur.NORMAL));
