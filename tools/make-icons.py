@@ -64,9 +64,9 @@ icon("spider", group(dict(translateX=9.41, translateY=8.28, scaleX=.84, scaleY=.
     tilt(-14, card(32, 28, 40, 54, "#8F1F12", "#C8321F", [line(data(rect(35.6, 31.6, 32, 46, 2.4)), "#F7D9B8", 1.1), line(web(51.6, 54.6, 14.4), "#F7D9B8", .9)])) +
     tilt(10, card(36, 28, 40, 54, "#D3DEDB", "#FFFFFF", SPIDER))))
 
-star = svg("M" + "L".join(f"{54 + math.sin(a) * r:.2f} {55 - math.cos(a) * r:.2f}" for i in range(10) for a, r in ((math.pi * i / 5, 18.5 if i % 2 == 0 else 7.8),)) + "Z")
-dot = svg("M34 52A16 16 0 1 1 66 52A16 16 0 1 1 34 52Z")
-DARK = ("#2A3135", "#2A3135")
+star = svg("M" + "L".join(f"{54 + math.sin(a) * r:.2f} {55 - math.cos(a) * r:.2f}" for i in range(10) for a, r in ((math.pi * i / 5, 17 if i % 2 == 0 else 7.2),)) + "Z")
+dot = svg("M36 52A14 14 0 1 1 64 52A14 14 0 1 1 36 52Z")
+DARK = ("#46535A", "#333E44")
 icon("sixes", group(dict(pivotX=54, pivotY=54, scaleX=.8, scaleY=.8, translateY=-1),
-    tilt(-14, tile(29, 31, 42, 42, DARK, DARK, "#14181B", "#14181B", .5, 1) + [fill(dot, "#F2432F")]) +
-    tilt(10, tile(33, 32, 42, 42, DARK, DARK, "#14181B", "#14181B", .5, 1) + [fill(star, "#FFC928")])))
+    tilt(-14, tile(29, 31, 42, 42, DARK, DARK, "#1C2327", "#2B343A", .5, 2.5) + [fill(dot, "#F2432F")]) +
+    tilt(10, tile(33, 32, 42, 42, DARK, DARK, "#1C2327", "#2B343A", .5, 2.5) + [fill(star, "#FFC928")])))
