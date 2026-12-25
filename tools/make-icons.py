@@ -2,6 +2,7 @@
 Only needed to change an icon (needs: pip install fonttools brotli skia-pathops)."""
 import math, pathlib
 import pathops
+import catmark as cm
 import spidermark as sm
 from pathops import Path, PathOp
 from fontTools.svgLib.path import parse_path
@@ -30,9 +31,9 @@ def line(d, color, w): return f'<path android:strokeColor="{color}" android:stro
 def lit(x, y, w, h, r, edge, rim, face):
     """A front with one flat shade along its lower right."""
     b = rect(x, y, w, h, r); return [fill(b, rim), fill(op(rect(x - 2 * edge, y - 2 * edge, w + edge, h + edge, r), b, PathOp.INTERSECTION), face)]
-def tile(x, y, w, h, near, far, rim, face, split, d=5):
+def tile(x, y, w, h, near, far, rim, face, split, d=5, corner=.12):
     """near and far: (right wall, bottom wall) colours of the layers behind the front, which meet at split."""
-    r, o = w * .12, 1.2; hull = sweep(x - o, y - o, w + 2 * o, h + 2 * o, r + o, 0, d); f = r * .29
+    r, o = w * corner, 1.2; hull = sweep(x - o, y - o, w + 2 * o, h + 2 * o, r + o, 0, d); f = r * .29
     under = svg(f"M{x-9} {y+h-r}L{x+f} {y+h-f}L{x+w-f} {y+h-f}L{x+w-f+20} {y+h-f+20}L{x-9} {y+h+30}Z"); out = [fill(move(hull, w * .05, w * .05), SHADOW), fill(hull, INK)]
     for (a, b, (right, bottom)) in ((split * d, d, far), (0, split * d, near)): s = sweep(x, y, w, h, r, a, b); out += [fill(s, right), fill(op(s, under, PathOp.INTERSECTION), bottom)]
     return out + lit(x, y, w, h, r, w * .05, rim, face)
@@ -58,7 +59,7 @@ def icon(game, items, name="ic_fg"):
     (root / f"app/src/{game}/res/drawable/{name}.xml").write_text(f'<!-- Made by tools/make-icons.py. Stays inside the 66dp safe circle, so no launcher shape cuts it -->\n<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">\n{body}\n</vector>\n')
 
 GREEN, BONE = ("#1A7D3C", "#146530"), ("#BBA77E", "#9C8860")
-han = next(l.split("\t")[1] for l in (root / "app/src/mahjong/assets/outlines.txt").read_text(encoding="utf-8").splitlines() if l.startswith("中\t"))
+han = next(l.split("\t")[1] for l in (root / "app/src/mahjong/assets/mahjong.txt").read_text(encoding="utf-8").splitlines() if l.startswith("中\t"))
 glyph = svg(han); x0, y0, x1, y1 = glyph.bounds; k = 33 / (y1 - y0); glyph = move(glyph, 54 - (x0 + x1) / 2 * k, 53 - (y0 + y1) / 2 * k, k)
 icon("mahjong", group(dict(pivotX=51.22, pivotY=57.17, scaleX=.7804, scaleY=.7804, translateX=2.78, translateY=-3.17),
     tilt(-14, tile(30, 28, 38, 50, GREEN, BONE, "#23914A", "#2FAE57", .38)) +
@@ -84,3 +85,45 @@ icon("sixes", group(dict(pivotX=54, pivotY=54, scaleX=.8, scaleY=.8, translateY=
     tilt(-14, tile(29, 31, 42, 42, DARK, DARK, "#1C2327", "#2B343A", .5, 2.5) + [fill(dot, "#F2432F")]) +
     tilt(10, tile(33, 32, 42, 42, DARK, DARK, "#1C2327", "#2B343A", .5, 2.5) + [fill(star, "#FFC928")])))
 mono("sixes", (29, 31, 42, 42, 5.5), (33, 32, 42, 42, 5.5), star)
+
+def plate(cx, cy, w, sides, rim, face, sign=()): return tile(cx - w / 2, cy - w / 2, w, w, sides[0], sides[1], rim, face, .5, 4, .5) + list(sign)
+BLACK, WHITE = ("#39444A", "#283136"), ("#D8CFBA", "#B5AA91")
+turn = lambda items: group(dict(pivotX=54, pivotY=54, scaleX=.8, scaleY=.8, translateX=-1.5, translateY=-1.5), items)
+icon("reversi", turn(plate(42, 46, 42, (WHITE, BLACK), "#12181B", "#252D31") + plate(65, 62, 42, (BLACK, WHITE), "#DDD5C3", "#FFFDF6")))
+gap = 2.6; round_ = lambda cx, cy, r: rect(cx - r, cy - r, 2 * r, 2 * r, r)
+def discs(game, back, front):
+    both = op(back, front, PathOp.UNION).bounds; k = .8; icon(game, [fill(move(q, 54 - k * (both[0] + both[2]) / 2, 54 - k * (both[1] + both[3]) / 2, k), "#FFFFFF") for q in (back, front)], "ic_mono")
+discs("reversi", op(round_(42, 46, 21), round_(65, 62, 21 + gap), PathOp.DIFFERENCE), op(round_(65, 62, 21), round_(65, 62, 16.5), PathOp.DIFFERENCE))
+crown = move(svg("M24 66L19 36L36 48L50 27L64 48L81 36L76 66Z"), 63 - 23.5, 60 - 22.5, .47); hoop = op(round_(63, 60, 20.5), round_(63, 60, 18.8), PathOp.DIFFERENCE)
+RED, IVORY = ("#8E2015", "#6B150D"), ("#BBA77E", "#9C8860")
+icon("checkers", turn(plate(43, 45, 44, (IVORY, IVORY), "#DCCBA2", "#FAF1D8", [fill(op(round_(43, 45, 16), round_(43, 45, 14), PathOp.DIFFERENCE), "#CDB98C")]) + plate(63, 60, 50, (RED, RED), "#A32A1C", "#D13F2C", [fill(hoop, "#97261A"), line(data(crown), INK, 3), fill(crown, "#FFC928")])))
+discs("checkers", op(round_(43, 45, 22), round_(63, 60, 25 + gap), PathOp.DIFFERENCE), op(round_(63, 60, 25), crown, PathOp.DIFFERENCE))
+def spots(x, y, w, n, r=.1): return [round_(x + w * (.5 + a * .25), y + w * (.5 + b * .25), w * r) for a, b in {2: ((-1, -1), (1, 1)), 3: ((-1, -1), (0, 0), (1, 1)), 4: ((-1, -1), (1, 1), (1, -1), (-1, 1)), 5: ((-1, -1), (1, 1), (1, -1), (-1, 1), (0, 0))}[n]]
+def bone(x, y, w, a, b): return tile(x, y, w, w * 2, IVORY, BLACK, "#DCCBA2", "#F8EED4", .5, 4, .14) + [line(f"M{x + w * .16} {y + w}H{x + w * .84}", "#B39E72", 1.2)] + [fill(q, "#16202B") for q in spots(x, y, w, a) + spots(x, y + w, w, b)]
+icon("dominoes", turn(tilt(-14, bone(31, 25, 29, 2, 4)) + tilt(10, bone(41, 25, 29, 5, 3))))
+sign = rect(41 + 5, 54 - 1, 19, 2, 1)
+for q in spots(41, 25, 29, 5, .105) + spots(41, 54, 29, 3, .105): sign = op(sign, q, PathOp.UNION)
+mono("dominoes", (31, 25, 29, 58, 4), (41, 25, 29, 58, 4), sign)
+
+head, ears, nose, eyes = move(svg(cm.HEAD), 60, 53, .43), move(svg(cm.EARS), 60, 53, .43), move(svg(cm.NOSE), 60, 53, .43), op(round_(60 - 6.45, 53, 2.7), round_(60 + 6.45, 53, 2.7), PathOp.UNION)
+mouth, whiskers = data(move(svg(cm.MOUTH), 60, 53, .43)).replace("Z", ""), data(move(svg(cm.WHISKERS), 60, 53, .43)).replace("Z", "")
+PINK, TEAL = ("#B8447C", "#8F2D5E"), ("#2F9AA3", "#1F7780")
+front = [line(whiskers, INK, 1.1), line(data(head), INK, 2.6), fill(head, "#D97A22"), fill(op(move(head, -1.2, -1.2), head, PathOp.INTERSECTION), "#F9A548"), fill(ears, "#F7B7A5"), fill(eyes, INK), fill(op(round_(60 - 7.2, 52, .85), round_(60 + 5.7, 52, .85), PathOp.UNION), "#FFFFFF"), fill(nose, "#C8365F"), line(mouth, INK, 1.2)]
+icon("meow", group(dict(pivotX=54, pivotY=54, scaleX=.8, scaleY=.8, translateY=-1), tilt(-14, tile(29, 31, 44, 44, PINK, PINK, "#D977AC", "#F3A0CB", .5, 3, .14)) + tilt(10, tile(37, 30, 46, 46, TEAL, TEAL, "#58BFC6", "#86DCE0", .5, 3, .14) + front)))
+face = op(op(move(head, 60 - 60 * 1.22, 53 - 53 * 1.22, 1.22), move(eyes, 60 - 60 * 1.22, 53 - 53 * 1.22, 1.22), PathOp.DIFFERENCE), move(nose, 60 - 60 * 1.22, 53 - 53 * 1.22, 1.22), PathOp.DIFFERENCE)
+mono("meow", (29, 31, 44, 44, 6), (37, 30, 46, 46, 6), face)
+
+# all the games together: a tile, a card and a checker
+small = lambda p, x, y, k: move(p, x, y, k)
+tileface = move(glyph, 0, 0); a, b, c, d = tileface.bounds; tileface = move(tileface, 38 - (a + c) / 2 * .72, 44 - (b + d) / 2 * .72, .72)
+ace = small(svg("M0 -11C4 -4 11 0 11 5.5C11 10 5 11.5 2 7.5C2 11 3 13 5 14.5H-5C-3 13 -2 11 -2 7.5C-5 11.5 -11 10 -11 5.5C-11 0 -4 -4 0 -11Z"), 67, 44, .85)
+def spun(deg, x, y, items): return group(dict(rotation=deg, pivotX=x, pivotY=y), items)
+king = move(crown, 54 - 63 * .8, 73 - 60 * .8, .8); hoop = op(round_(54, 73, 15.6), round_(54, 73, 14.2), PathOp.DIFFERENCE)
+icon("games", group(dict(pivotX=54, pivotY=57, scaleX=.72, scaleY=.72, translateY=-3), spun(8, 67, 46, card(51, 23, 32, 44, "#D3DEDB", "#FFFFFF", [fill(ace, "#16202B")])) + spun(-10, 38, 46, tile(23, 24, 30, 40, BONE, ("#2FAE57", "#1A7D3C"), "#DCCBA2", "#F6EACB", .62, 4) + carved(tileface, 30, "#D3221F", "#1AFFFFFF", "#24060A1C"))
+    + plate(54, 73, 38, (RED, RED), "#A32A1C", "#D13F2C", [fill(hoop, "#97261A"), line(data(king), INK, 2.4), fill(king, "#FFC928")])))
+def spin(p, deg, x, y): a = math.radians(deg); c, s = math.cos(a), math.sin(a); return p.transform(c, s, -s, c, x - x * c + y * s, y - x * s - y * c)
+hole, slot = round_(54, 73, 19 + gap), spin(rect(23 - gap, 24 - gap, 30 + 2 * gap, 40 + 2 * gap, 3.6 + gap), -10, 38, 46)
+parts = [op(op(spin(op(rect(51, 23, 32, 44, 3.4), ace, PathOp.DIFFERENCE), 8, 67, 46), slot, PathOp.DIFFERENCE), hole, PathOp.DIFFERENCE), op(spin(op(rect(23, 24, 30, 40, 3.6), tileface, PathOp.DIFFERENCE), -10, 38, 46), hole, PathOp.DIFFERENCE), op(round_(54, 73, 19), king, PathOp.DIFFERENCE)]
+icon("games", [fill(move(q, 54 - .74 * 53, 54 - .74 * 57.5, .74), "#FFFFFF") for q in parts], "ic_mono")
+# the menu of that app shows every game by its own icon
+for game in ("mahjong", "spider", "sixes", "reversi", "checkers", "dominoes", "meow"): (root / f"app/src/games/res/drawable/pic_{game}.xml").write_text((root / f"app/src/{game}/res/drawable/ic_fg.xml").read_text())

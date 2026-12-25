@@ -2,7 +2,7 @@
 
 # Green Table Games
 
-A collection of ad-free, non-predatory mobile games for Android, targeted at seniors, built from one project into three clearly labelled Android apps.
+A collection of ad-free, non-predatory mobile games for Android, targeted at seniors, built from one project into clearly labelled Android apps: one for each game, and one with all of them.
 No ads, no account, no internet permission, no scams.
 
 I got mad seeing my grandmother get 12 "YOUR CREDIT CARD IS BEING STOLEN AND YOU HAVE A VIRUS AND ITS EATING YOUR GOLDFISH" scam ads on a "Mahjong For Seniors" app on her Kindle Fire. I couldnt find any good alternatives, so I made some.
@@ -11,12 +11,22 @@ I got mad seeing my grandmother get 12 "YOUR CREDIT CARD IS BEING STOLEN AND YOU
 - Spider Solitaire
 - Mahjong
 - Sixes: line up tiles by colour or shape, against the computer or each other on one device
+- Dominoes, for two to four players
+- Checkers
+- Reversi
+- Meow: find every cat its place, one to a row, a column and a colour
+- Green Table Games: all of these in one app, with a menu
 
 ## Where things are
-- `app/src/main/`: everything the apps share: home screen, dialogs, settings, buttons, saving, sound, logo (`GameActivity`, `Store`, `Art`, `Block`, `Key`, `Sound`, `Pen`). A change here reaches them all.
+- `app/src/main/`: everything the apps share: home screen, dialogs, settings, buttons, saving, sound, logo (`Screen`, `GameActivity`, `Store`, `Art`, `Block`, `Key`, `Sound`, `Pen`). A change here reaches them all.
 - `app/src/mahjong/`: `Rules` (boards), `TileArt`, `BoardView` (the table), `Save`, `MainActivity` (screens).
 - `app/src/spider/`: `Rules` (deals, moves, hints), `CardArt`, `TableView`, `Save`, `MainActivity`.
 - `app/src/sixes/`: `Rules` (moves, scoring, computer players), `TileArt`, `TableView`, `Save`, `MainActivity`.
+- `app/src/versus/`: what Reversi, Checkers and Dominoes share: choosing players, turns, the computer's moves, how a game ends (`MatchActivity`, `Match`, `MatchSave`) and a board of squares (`BoardView`).
+- `app/src/reversi/`, `app/src/checkers/`: `Rules` (moves, computer player), `Board`, `MainActivity`.
+- `app/src/dominoes/`: `Rules`, `Chain` (how the line folds), `TileArt`, `TableView`, `MainActivity`.
+- `app/src/meow/`: `Rules` (making boards, hints), `CatArt`, `BoardView`, `Save`, `MainActivity`.
+- `app/src/games/`: Green Table Games. Only its menu is here (`MainActivity`, `Card`); the games themselves come from the folders above. It keeps its own saved games, apart from the separate apps.
 - `app/src/*/assets/`: fonts, outlines and Spider's list of deals, made from `fonts/`, `art/` and `tools/spider/` by `tools/make-assets.py`. Run it after changing those.
 - `art/`: the games' logos, drawn by `tools/make-logo.py`.
 - `tools/spider/`: the deals known to be winnable, each with a full solution, and the solver that found them.
@@ -24,7 +34,7 @@ I got mad seeing my grandmother get 12 "YOUR CREDIT CARD IS BEING STOLEN AND YOU
 
 ## Building (needs the Android SDK)
 - All the apps: `./gradlew assembleRelease`
-- One app: `./gradlew assembleMahjongRelease`, `./gradlew assembleSpiderRelease` or `./gradlew assembleSixesRelease`
+- One app: `./gradlew assembleMahjongRelease`, and the same with `Spider`, `Sixes`, `Dominoes`, `Checkers`, `Reversi`, `Meow` or `Games`
 
 APKs land in `app/build/outputs/apk/<game>/release/`.
 
@@ -37,13 +47,13 @@ On GitHub, open Actions, choose Release, then Run workflow. It builds and signs 
 after the version in `app/build.gradle`. It refuses a version that is already released, so raise the version first.
 
 It needs one repository secret, `SIGNING_KEYS`: the `keys/` folder packed into text. To make it, run
-`tar -cz -C keys keys.properties mahjong.keystore spider.keystore sixes.keystore | base64 -w0`. Anyone who has that text can sign apps as you, so paste it only into the secret.
+`(cd keys && tar -cz keys.properties *.keystore) | base64 -w0`. Make it again whenever a game is added. Anyone who has that text can sign apps as you, so paste it only into the secret.
 
-The app IDs, the `MainActivity` names and the save files (`game`, `spider` and `sixes`) must stay as they are, or updates lose shortcuts and progress.
+The app IDs, the `MainActivity` names and the save files (`game` for Mahjong, and otherwise the name of the app) must stay as they are, or updates lose shortcuts and progress.
 Saves use the format of the web-based versions from before 1.0. The save as the last of those left it is kept once more under `save-v2`.
 
 ## Checking
-- `tests/check.sh <work-folder>`: levels, daily games and hints haven't changed, old saves still open, and Sixes keeps to its rules (needs Java and `ANDROID_HOME`).
+- `tests/check.sh <work-folder>`: levels, daily games and hints haven't changed, old saves still open, the games between players keep to their rules, and Meow's boards have one answer each (needs Java and `ANDROID_HOME`).
 - `python3 tests/play-mahjong.py <screenshot-folder>` and `python3 tests/play-spider.py <screenshot-folder>`: play the installed app on an emulator, upright.
 
 The icons are drawn by `tools/make-icons.py`, and `logo.svg` by `tools/make-logo.py`.

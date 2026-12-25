@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app with all the games: its menu opens each game's own screen -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <!-- Coming back from the home screen returns to the game that was open, not to the menu -->
+        <activity
+            android:name="com.greentable.games.MainActivity"
+            android:launchMode="standard"
+            tools:replace="android:launchMode" />
+        <activity
+            android:name="com.greentable.mahjong.MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:label="@string/mahjong"
+            android:screenOrientation="fullUser" />
+        <activity
+            android:name="com.greentable.spider.MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:label="@string/spider"
+            android:screenOrientation="fullUser" />
+        <activity
+            android:name="com.greentable.sixes.MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:label="@string/sixes"
+            android:screenOrientation="fullUser" />
+        <activity
+            android:name="com.greentable.reversi.MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:label="@string/reversi"
+            android:screenOrientation="fullUser" />
+        <activity
+            android:name="com.greentable.checkers.MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:label="@string/checkers"
+            android:screenOrientation="fullUser" />
+        <activity
+            android:name="com.greentable.dominoes.MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:label="@string/dominoes"
+            android:screenOrientation="fullUser" />
+        <activity
+            android:name="com.greentable.meow.MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:label="@string/meow"
+            android:screenOrientation="fullUser" />
+    </application>
+</manifest>

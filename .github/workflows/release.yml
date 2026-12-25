@@ -70,6 +70,11 @@ jobs:
           check Mahjong dbc24b225e2e4fe60b61d8786d6a4f99ba927d92206bf47416ca44999ac8cae4
           check Spider 99f027e67fdfb1137e317dcaf760dcc33ef124054cd717ce113147b486fcfb94
           check Sixes 4c005844b20d3bacb428e698c1d800347a72ef5e1f7f1cacaf39c62b21244045
+          check Reversi 49e5a6c077a3b3a5418830d8851f195d5da50ac2cd0ab0f21fb5426c66e05798
+          check Checkers 6a10a6303ec3acd1ff6b32d0f47128cc839b12b2db94d0ecbc837788b023ca75
+          check Dominoes b8a62ee63b77a54534930e8efedb93195e2b2f43a33db15363aa38948922a77a
+          check Meow 60adbf90774bfe103494020ac6079161ed572ac1f31e89263f247095226f0745
+          check Games bc68626757cbf84757523381b1a2a4fb30b8698b6a3402ff3ba4ee13d7b4deeb
 
       - name: Remove the signing keys
         if: always()

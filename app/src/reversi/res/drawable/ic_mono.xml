@@ -1,0 +1,5 @@
+<!-- Made by tools/make-icons.py. Stays inside the 66dp safe circle, so no launcher shape cuts it -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M28,47.6C28,38.32 35.52,30.8 44.8,30.8C49.26,30.8 53.53,32.57 56.68,35.72C58.39,37.43 59.7,39.48 60.53,41.71C51.37,43 44.32,50.88 44.32,60.4C44.32,61.76 44.47,63.1 44.75,64.4C40.31,64.39 36.06,62.62 32.92,59.48C29.77,56.33 28,52.06 28,47.6Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M46.4,60.4C46.4,51.12 53.92,43.6 63.2,43.6C67.66,43.6 71.93,45.37 75.08,48.52C78.23,51.67 80,55.94 80,60.4C80,69.68 72.48,77.2 63.2,77.2C58.74,77.2 54.47,75.43 51.32,72.28C48.17,69.13 46.4,64.86 46.4,60.4ZM50,60.4C50,63.9 51.39,67.26 53.87,69.73C56.34,72.21 59.7,73.6 63.2,73.6C70.49,73.6 76.4,67.69 76.4,60.4C76.4,56.9 75.01,53.54 72.53,51.07C70.06,48.59 66.7,47.2 63.2,47.2C55.91,47.2 50,53.11 50,60.4Z"/>
+</vector>

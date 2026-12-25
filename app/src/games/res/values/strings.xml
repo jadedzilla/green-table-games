@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Green Table Games</string><string name="icon_name">Green Table</string>
+    <string name="mahjong">Mahjong</string><string name="spider">Solitaire</string><string name="sixes">Sixes</string><string name="reversi">Reversi</string><string name="checkers">Checkers</string><string name="dominoes">Dominoes</string><string name="meow">Meow</string>
+</resources>

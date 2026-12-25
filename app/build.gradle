@@ -19,7 +19,7 @@ android {
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     signingConfigs {
-        ['mahjong', 'spider', 'sixes'].each { game ->
+        ['mahjong', 'spider', 'sixes', 'reversi', 'checkers', 'dominoes', 'meow', 'games'].each { game ->
             def store = rootProject.file("keys/${game}.keystore")
             if (store.exists() && keys["${game}.storePassword"]) create(game) {
                 storeFile store
@@ -28,6 +28,12 @@ android {
                 keyPassword keys["${game}.keyPassword"]
             }
         }
+    }
+    sourceSets {
+        // What the games between players share
+        ['reversi', 'checkers', 'dominoes', 'games'].each { game -> maybeCreate(game).java.srcDir 'src/versus/java' }
+        // Green Table Games is all of them in one app
+        ['mahjong', 'spider', 'sixes', 'reversi', 'checkers', 'dominoes', 'meow'].each { game -> games.java.srcDir "src/$game/java"; games.assets.srcDir "src/$game/assets" }
     }
     flavorDimensions = ['game']
     productFlavors {
@@ -39,6 +45,21 @@ android {
         }
         sixes {
             applicationId 'com.greentable.sixes'
+        }
+        reversi {
+            applicationId 'com.greentable.reversi'
+        }
+        checkers {
+            applicationId 'com.greentable.checkers'
+        }
+        dominoes {
+            applicationId 'com.greentable.dominoes'
+        }
+        meow {
+            applicationId 'com.greentable.meow'
+        }
+        games {
+            applicationId 'com.greentable.games'
         }
         // Without its key a game still builds, as an unsigned APK that can't be installed
         all { game -> def key = signingConfigs.findByName(game.name); if (key != null) game.signingConfig key }

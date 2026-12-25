@@ -28,12 +28,12 @@ public final class Block {
         p.setColor(col); for (float k = from; k >= to; k -= step) { float a = k - grow + off; c.drawRoundRect(a, a, a + W + 2 * grow, a + H + 2 * grow, r + grow, r + grow, p); }
     }
     private Bitmap draw(float w) {
-        float h = w * tall, d = w * deep, o = Math.max(1.2f, w * .02f), W = w - o, H = h - o, r = W * round, step = Math.min(.5f, d / 20); int p = pad(w);
+        float h = w * tall, d = w * deep, m = Math.min(w, h), o = Math.max(1.2f, m * .02f), W = w - o, H = h - o, r = W * round, step = Math.min(.5f, d / 20); int p = pad(w);
         int bw = (int) Math.ceil(w + d + 2 * p), bh = (int) Math.ceil(h + d + 2 * p);
         Bitmap out = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888); Canvas c = new Canvas(out); Paint q = new Paint(Paint.ANTI_ALIAS_FLAG);
         c.save(); c.translate(p + o / 2, p + o / 2);
         // hard cast shadow. Drawn solid, then thinned, so overlapping slices don't build up
-        slab(c, q, d, 0, step, o, w * .05f, W, H, r, Pen.INK); c.drawColor(0x6B000000, PorterDuff.Mode.DST_IN);
+        slab(c, q, d, 0, step, o, m * .05f, W, H, r, Pen.INK); c.drawColor(0x6B000000, PorterDuff.Mode.DST_IN);
         slab(c, q, d, 0, step, o, 0, W, H, r, Pen.INK);                      // ink silhouette
         slab(c, q, d, d * split, step, 0, 0, W, H, r, back);
         slab(c, q, d * split - step, 0, step, 0, 0, W, H, r, body);
@@ -43,7 +43,7 @@ public final class Block {
         c.save(); c.clipPath(under); slab(c, q, d, d * split, step, 0, 0, W, H, r, backLow); slab(c, q, d * split - step, 0, step, 0, 0, W, H, r, bodyLow); c.restore();
         // face: one flat shade along the lower right, one flat light
         q.setColor(rim); c.drawRoundRect(0, 0, W, H, r, r, q);
-        Path f = new Path(), light = new Path(); float b = W * .05f; f.addRoundRect(0, 0, W, H, r, r, Path.Direction.CW); light.addRoundRect(-b * 2, -b * 2, W - b, H - b, r, r, Path.Direction.CW);
+        Path f = new Path(), light = new Path(); float b = Math.min(W, H) * .05f; f.addRoundRect(0, 0, W, H, r, r, Path.Direction.CW); light.addRoundRect(-b * 2, -b * 2, W - b, H - b, r, r, Path.Direction.CW);
         light.op(f, Path.Op.INTERSECT); q.setColor(face); c.drawPath(light, q); c.restore(); return out;
     }
     /** Draws a picture as if gently carved in: soft light on the lower right wall, a soft shadow under the upper left rim, each fading out in three steps. Nothing falls outside the cut, which would read as raised. */

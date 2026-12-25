@@ -15,6 +15,7 @@ import android.view.View;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -35,7 +36,7 @@ public final class Art {
         /** The cloth is the same everywhere, so it is read once, in the background; until then the table is plain. */
         @Override protected void onAttachedToWindow() {
             super.onAttachedToWindow(); if (cloth != null) return;
-            WORK.execute(() -> { try { if (cloth == null) cloth = new BitmapShader(nap(getContext()), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT); postInvalidate(); } catch (IOException e) { /* the table stays plain */ } });
+            WORK.execute(() -> { try { if (cloth == null) cloth = new BitmapShader(nap(getContext()), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT); post(getRootView()::invalidate); postInvalidate(); } catch (IOException e) { /* the table stays plain */ } });
         }
         @Override protected void onDraw(Canvas c) { c.drawPaint(p); if (cloth != null) { nap.setShader(cloth); c.drawPaint(nap); } }
         /** felt.webp is grey: lighter than the middle becomes a trace of white over the table's colour, darker a trace of black. */
@@ -47,13 +48,16 @@ public final class Art {
         }
     }
 
+    /** The nap of the felt, to lay over anything else made of it. Null until it has been read. */
+    public static Shader nap() { return Felt.cloth; }
+
     /** A picture drawn once in the background, then faded in. The last few are kept, so coming back to a screen is instant. */
     public static final class Picture extends View {
         public interface Maker { void draw(Canvas c, int w, int h); }
         private static final Map<String, Bitmap> KEPT = new LinkedHashMap<String, Bitmap>(8, .75f, true) { @Override protected boolean removeEldestEntry(Map.Entry<String, Bitmap> e) { return size() > 3; } };
         private final String name; private final Maker maker; private volatile String want; private Bitmap pic;
         /** The name must differ for anything that looks different, apart from its size. */
-        public Picture(Context c, String name, Maker maker) { super(c); this.name = name; this.maker = maker; }
+        public Picture(Context c, String name, Maker maker) { super(c); this.name = c.getClass().getName() + name; this.maker = maker; }
         @Override protected void onSizeChanged(int w, int h, int a, int b) { make(w, h); }
         /** A picture that was taken off the screen half made is started again when it comes back. */
         @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); if (pic == null) make(getWidth(), getHeight()); }
@@ -79,29 +83,30 @@ public final class Art {
 
     /** The game's name in thick letters under a ribbon. The outlines come from art/<game>.svg. */
     public static final class Logo extends View {
-        private final float width; private final int[] fade; private final Consumer<Pen> emblem; private Bitmap pic;
-        /** Width of the drawing, the fade on the letters' sides from the middle out, and the small picture drawn over one of the letters. */
-        public Logo(Context c, String name, float width, int[] fade, Consumer<Pen> emblem) { super(c); this.width = width; this.fade = fade; this.emblem = emblem; setContentDescription(name); }
+        private final String game; private final float width; private final int[] fade; private final Consumer<Pen> emblem; private Bitmap pic;
+        /** The game's name as in its outlines, width of the drawing, the fade on the letters' sides from the middle out, and the small picture drawn over one of the letters. */
+        public Logo(Context c, String game, float width, int[] fade, Consumer<Pen> emblem) { super(c); this.game = game; this.width = width; this.fade = fade; this.emblem = emblem; setContentDescription("Green Table " + game.substring(0, 1).toUpperCase(Locale.US) + game.substring(1)); }
+        private Path part(String name) { return Pen.outline(game + "-" + name); }
         @Override protected void onSizeChanged(int w, int h, int a, int b) {
             if (w <= 0 || h <= 0) return; pic = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); Canvas c = new Canvas(pic); float s = Math.min(w / width, h / 261.6f);
             c.translate(w / 2f, h / 2f); c.scale(s, s); c.translate(0, 222.6f - 261.6f / 2); paint(c);
         }
         @Override protected void onDraw(Canvas c) { if (pic != null) c.drawBitmap(pic, 0, 0, null); }
         private void paint(Canvas c) {
-            Path word = Pen.outline("logo-word"); Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); p.setStrokeJoin(Paint.Join.ROUND); Pen g = new Pen(c);
-            Path wall = Pen.outline("logo-wall"); g.fill(Pen.outline("logo-ink"), Pen.INK);
+            Path word = part("word"); Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); p.setStrokeJoin(Paint.Join.ROUND); Pen g = new Pen(c);
+            Path wall = part("wall"); g.fill(part("ink"), Pen.INK);
             // one fade across the whole word, as wide as in make-logo.py
-            p.setShader(across(fade, width * .8f, 247.8f, -73.2f)); c.drawPath(wall, p); g.fill(wall, 0x73000000 | Pen.INK & 0xFFFFFF); c.drawPath(Pen.outline("logo-lit"), p); p.setShader(null);
+            p.setShader(across(fade, width * .8f, 247.8f, -73.2f)); c.drawPath(wall, p); g.fill(wall, 0x73000000 | Pen.INK & 0xFFFFFF); c.drawPath(part("lit"), p); p.setShader(null);
             p.setColor(0xFFD3DEDB); c.drawPath(word, p);
             // white, with shade left along the outline: widest at the lower right, none at the upper left
             c.save(); c.clipPath(word); c.translate(-1.9f, -1.9f); p.setColor(0xFFFFFFFF); c.drawPath(word, p);
             p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3.8f); p.setColor(0xFFD3DEDB); c.drawPath(word, p); c.restore();
             c.save(); emblem.accept(g); c.restore();
-            String[] part = {"logo-tails", "logo-folds", "logo-band"}; int[] col = {0xFFCF8F1D, 0xFF7D4F0C, 0xFFFFFFFF}; p.setStrokeWidth(5);
-            for (int i = 0; i < 3; i++) { Path d = Pen.outline(part[i]); p.setStyle(Paint.Style.FILL); p.setColor(col[i]);
+            String[] name = {"tails", "folds", "band"}; int[] col = {0xFFCF8F1D, 0xFF7D4F0C, 0xFFFFFFFF}; p.setStrokeWidth(5);
+            for (int i = 0; i < 3; i++) { Path d = part(name[i]); p.setStyle(Paint.Style.FILL); p.setColor(col[i]);
                 if (i == 2) { RectF b = new RectF(); d.computeBounds(b, true); p.setShader(across(new int[]{0xFFFFD869, 0xFFECAE2D, 0xFFA56A0C}, b.right * 1.6f, 110, -170)); } // the ribbon fades too
                 c.drawPath(d, p); p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setColor(Pen.INK); c.drawPath(d, p); }
-            g.fill(Pen.outline("logo-text"), Pen.INK);
+            g.fill(part("text"), Pen.INK);
         }
         private static Shader across(int[] fade, float rx, float ry, float y) {
             Shader s = new RadialGradient(0, 0, 1, fade, new float[]{0, .5f, 1}, Shader.TileMode.CLAMP); Matrix m = new Matrix(); m.setScale(rx, ry); m.postTranslate(0, y); s.setLocalMatrix(m); return s;
@@ -111,12 +116,22 @@ public final class Art {
     public enum Icon {
         HOME("M4 11L12 4L20 11M6 10V20H18V10"), MENU("M4 7H20M4 12H20M4 17H20"), UNDO("M9 5L4 10L9 15M4 10H14A5.5 5.5 0 0 1 14 21H10"), HINT("M9 17H15M10 21H14M9 17Q9 14.5 7.5 13M16.5 13Q15 14.5 15 17"),
         SHUFFLE("M3 7H7L17 17H21M3 17H7L10 14M14 10L17 7H21M18 4L21 7L18 10M18 14L21 17L18 20"), DEAL("M5 4H14V16H5ZM17 8H19V20H10V19"),
-        SWAP("M20 8H4L8 4M4 16H20L16 20"), DONE("M4 13L9.5 18.5L20 6"), CANCEL("M6 6L18 18M18 6L6 18");
+        SWAP("M20 8H4L8 4M4 16H20L16 20"), DONE("M4 13L9.5 18.5L20 6"), CANCEL("M6 6L18 18M18 6L6 18"), NEW("M12 5V19M5 12H19");
         final Path path; Icon(String d) { path = Pen.path(d); if (ordinal() == 3) path.addArc(new RectF(5.5f, 1.81f, 18.5f, 14.81f), 133.8f, 272.4f); }
     }
     static final class IconView extends View {
         private final Icon icon; private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         IconView(Context c, Icon i, int color) { super(c); icon = i; p.setColor(color); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.4f); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeJoin(Paint.Join.ROUND); }
         @Override protected void onDraw(Canvas c) { float s = getWidth() / 24f; c.scale(s, s); c.drawPath(icon.path, p); }
+    }
+
+    public static final int[] WOOD = {0xFF5A3218, 0xFF41220F, 0xFF7B4826, 0xFF94603A};
+    /** The solid slab a board's squares lie in, lit like the pieces: from the upper left. wide: how far it reaches past the squares; s: the side of a square; col: its side, lower side, face and lit edge. */
+    public static void frame(Canvas c, RectF b, float wide, float s, float dp, int[] col) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); float o = 2.2f * dp, d = s * .1f, r = s * .2f, step = Math.max(1, d / 12), g = d + o + 3 * dp; RectF f = new RectF(b.left - wide, b.top - wide, b.right + wide, b.bottom + wide);
+        p.setColor(0x6B10231D); c.drawRoundRect(f.left + d, f.top + d, f.right + g, f.bottom + g, r, r, p);
+        p.setColor(Pen.INK); for (float k = 0; k <= d; k += step) c.drawRoundRect(f.left - o + k, f.top - o + k, f.right + o + k, f.bottom + o + k, r + o, r + o, p);
+        for (float k = d; k > 0; k -= step) { p.setColor(col[k > d / 2 ? 1 : 0]); c.drawRoundRect(f.left + k, f.top + k, f.right + k, f.bottom + k, r, r, p); }
+        p.setColor(col[2]); c.drawRoundRect(f, r, r, p); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.5f * dp); p.setColor(col[3]); f.inset(1.5f * dp, 1.5f * dp); c.drawRoundRect(f, r, r, p);
     }
 }

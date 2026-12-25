@@ -28,7 +28,7 @@ public final class MainActivity extends GameActivity<Rules.Game> {
 
     // ---------- home ----------
     @Override protected View logo() {
-        return new Art.Logo(this, "Green Table Sixes", 490f, new int[]{0xFF55A9FF, 0xFF1D66C4, 0xFF08264F}, g -> { g.fill(Pen.outline("logo-star"), 0xFFFFC928); g.line(Pen.outline("logo-star"), Pen.INK, 3.6f); }); // a star for the dot
+        return new Art.Logo(this, "sixes", 490f, new int[]{0xFF55A9FF, 0xFF1D66C4, 0xFF08264F}, g -> { g.fill(Pen.outline("sixes-star"), 0xFFFFC928); g.line(Pen.outline("sixes-star"), Pen.INK, 3.6f); }); // a star for the dot
     }
     private static List<Bitmap> tiles(List<Integer> t, float w, boolean letters) { return t.parallelStream().map(i -> TileArt.tile(i, w, letters)).collect(Collectors.toList()); }
     private static Paint smooth() { return new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG); }

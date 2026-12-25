@@ -1,6 +1,6 @@
 """Draws each game's logo into art/, and the one for all the games into logo.svg in the main folder. Only needed to change a logo (needs: pip install fonttools brotli shapely).
 Letters are Lilita One outlines, built like the game pieces: white face, coloured thickness, one ink line outside."""
-import math, pathlib
+import math, pathlib, re
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.svgLib.path import parse_path
 from shapely.affinity import translate
@@ -11,6 +11,7 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.boundsPen import BoundsPen
+import catmark as cm
 import spidermark as sm
 root = pathlib.Path(__file__).resolve().parents[1]
 font = TTFont(root / "fonts/lilita-one-latin-400-normal.woff2"); gs = font.getGlyphSet(); cmap = font.getBestCmap()
@@ -53,7 +54,7 @@ def data(p):
 def logo(game, word, fade):
     H, GAP, BEND, TURN = 118, 7, 16, 4.5
     round_ = {"mahjong": "O"}.get(game)
-    ws = [H * 1.06 if ch == round_ else 54 if (game, ch) in (("spider", "I"), ("sixes", "I")) else width(ch, H) for ch in word]
+    ws = [H * 1.06 if ch == round_ else 122 if game == "meow" and ch == "O" else 54 if ch == "I" else width(ch, H) for ch in word]
     total = sum(ws) + GAP * (len(ws) - 1); x = -total / 2; paths = []; art = ""
     for ch, w in zip(word, ws):
         cx = x + w / 2; u = cx / (total / 2); y = BEND * u * u; deg = TURN * u; x += w + GAP
@@ -70,6 +71,14 @@ def logo(game, word, fade):
         elif (game, ch) == ("sixes", "I"):   # and here a star
             paths.append(glyph("I", H * .5, cx, y, deg)); px, py = up(H * .81); paths.append(circle(px, py, 32)); star = [(px + math.sin(a) * r, py + 1.5 - math.cos(a) * r) for i in range(10) for a, r in ((math.pi * i / 5, 24 if i % 2 == 0 else 11.5),)]
             art += f'<path d="M{"L".join(f"{n(a)} {n(b)}" for a, b in star)}Z" fill="#ffc928" stroke="{INK}" stroke-width="3.6" stroke-linejoin="round"/>'
+        elif (game, ch) == ("meow", "O"):     # a cat
+            px, py = up(H * .5); at = lambda d, k=1.55: re.sub(r"([MLQ])([^MLQZ]*)", lambda m: m[1] + " ".join(n(float(v) * k + (py + 5 if i % 2 else px)) for i, v in enumerate(m[2].split())), d)
+            paths.append(at(cm.HEAD)); eyes = "".join(circle(px + s * 15 * 1.55, py + 5, 9.3) for s in (-1, 1)); shine = "".join(circle(px + s * 15 * 1.55 - 2.6, py + 1.5, 2.8) for s in (-1, 1))
+            art += f'<path d="{at(cm.EARS)}" fill="#f59ab8"/><path d="{eyes}" fill="{INK}"/><path d="{shine}" fill="#fff"/><path d="{at(cm.NOSE)}" fill="#e8557f"/><path d="{at(cm.MOUTH)}" fill="none" stroke="{INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>'
+        elif (game, ch) == ("reversi", "I"):  # a dark disc on a light one
+            paths.append(glyph("I", H * .5, cx, y, deg)); px, py = up(H * .81); paths += [circle(px, py, 32)]; art += f'<path d="{circle(px, py, 20)}" fill="#252d31"/>'
+        elif (game, ch) == ("dominoes", "I"):  # the five of a domino
+            paths.append(glyph("I", H * .5, cx, y, deg)); px, py = up(H * .81); paths.append(circle(px, py, 32)); art += f'<path d="{"".join(circle(px + a * 12, py + b * 12, 5.4) for a, b in ((0, 0), (-1, -1), (1, -1), (-1, 1), (1, 1)))}" fill="{INK}"/>'
         else: paths.append(glyph(ch, H, cx, y, deg))
     D, O = 13, 7                          # thickness, ink width
     d = "".join(paths); face = shape(d)
@@ -105,4 +114,8 @@ def logo(game, word, fade):
 logo("mahjong", "MAHJONG", ("#43cf72", "#23954a", "#0a3d1d"))
 logo("spider", "SPIDER", ("#f0604a", "#c5321f", "#4f0d06"))
 logo("sixes", "SIXES", ("#55a9ff", "#1d66c4", "#08264f"))
+logo("reversi", "REVERSI", ("#8a979e", "#434f56", "#12181b"))
+logo("checkers", "CHECKERS", ("#ffb24a", "#d0730f", "#4f2703"))
+logo("dominoes", "DOMINOES", ("#b98cff", "#6d3fc0", "#26104c"))
+logo("meow", "MEOW", ("#ff9ac9", "#d64a92", "#571039"))
 logo("games", "GAMES", ("#1fa277", "#0f6a4e", "#042a1e"))  # the icons' own greens, from ic_bg.xml

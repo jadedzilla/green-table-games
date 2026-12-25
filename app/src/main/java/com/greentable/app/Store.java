@@ -12,7 +12,9 @@ import org.json.JSONObject;
  */
 public abstract class Store {
     public String look = "green", lastDaily = ""; public boolean sound = true, dim = true, seen; public int streak;
-    private final SharedPreferences prefs;
+    private final SharedPreferences prefs; private static SharedPreferences common;
+    /** In the app with all the games, the table's colour and the sound are the same everywhere and kept here. */
+    static void common(SharedPreferences p) { common = p; }
 
     protected Store(SharedPreferences p) { prefs = p; }
 
@@ -25,12 +27,12 @@ public abstract class Store {
         String text = prefs.getString("save", "{}");
         // the save as the last web-based version left it, kept once in case the move ever needs undoing
         if (!prefs.contains("save-v2")) prefs.edit().putString("save-v2", text).apply();
-        JSONObject o; try { o = new JSONObject(text); } catch (JSONException e) { return; }
+        JSONObject o; try { o = new JSONObject(text); } catch (JSONException e) { o = new JSONObject(); }
         look = o.optString("look", look); if (look.equals("leather")) look = "brown"; // its name in Mahjong 1.18 and Spider 1.6
-        lastDaily = o.optString("lastDaily"); sound = o.optBoolean("sound", true); dim = o.optBoolean("dim", true); seen = o.optBoolean("seen"); streak = o.optInt("streak"); read(o);
+        lastDaily = o.optString("lastDaily"); sound = o.optBoolean("sound", true); dim = o.optBoolean("dim", true); seen = o.optBoolean("seen"); streak = o.optInt("streak"); if (common != null) { look = common.getString("look", "green"); sound = common.getBoolean("sound", true); } read(o);
     }
     public final void save() {
-        try { JSONObject o = new JSONObject().put("look", look).put("sound", sound).put("dim", dim).put("seen", seen).put("lastDaily", lastDaily).put("streak", streak); write(o); prefs.edit().putString("save", o.toString()).apply(); }
+        try { JSONObject o = new JSONObject().put("look", look).put("sound", sound).put("dim", dim).put("seen", seen).put("lastDaily", lastDaily).put("streak", streak); write(o); prefs.edit().putString("save", o.toString()).apply(); if (common != null) common.edit().putString("look", look).putBoolean("sound", sound).apply(); }
         catch (JSONException e) { throw new IllegalStateException(e); }
     }
 

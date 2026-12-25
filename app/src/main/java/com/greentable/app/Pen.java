@@ -12,8 +12,10 @@ import android.graphics.Typeface;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -21,16 +23,14 @@ import java.util.regex.Pattern;
 public final class Pen {
     public static final int INK = 0xFF10231D;
     public static Typeface regular, bold;
-    private static Map<String, Path> outlines;
+    private static final Map<String, Path> outlines = new ConcurrentHashMap<>(); private static final Set<String> loaded = new HashSet<>();
 
-    static synchronized void load(AssetManager a) {
-        if (outlines != null) return;
-        regular = Typeface.createFromAsset(a, "regular.ttf"); bold = Typeface.createFromAsset(a, "bold.ttf");
-        Map<String, Path> m = new HashMap<>();
-        try (BufferedReader r = new BufferedReader(new InputStreamReader(a.open("outlines.txt"), "UTF-8"))) {
-            for (String s; (s = r.readLine()) != null; ) { int t = s.indexOf('\t'); m.put(s.substring(0, t), path(s.substring(t + 1))); }
+    /** Reads the fonts and this game's outlines, which are named after it, once each. */
+    static synchronized void load(AssetManager a, String game) {
+        if (regular == null) { bold = Typeface.createFromAsset(a, "bold.ttf"); regular = Typeface.createFromAsset(a, "regular.ttf"); } if (!loaded.add(game)) return;
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(a.open(game + ".txt"), "UTF-8"))) {
+            for (String s; (s = r.readLine()) != null; ) { int t = s.indexOf('\t'); outlines.put(s.substring(0, t), path(s.substring(t + 1))); }
         } catch (IOException e) { throw new IllegalStateException(e); }
-        outlines = m;
     }
     public static Path outline(String name) { return outlines.get(name); }
 
