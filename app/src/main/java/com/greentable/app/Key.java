@@ -23,7 +23,7 @@ public final class Key extends LinearLayout {
         final int light, deep, side, text; Style(int l, int d, int s, int t) { light = l; deep = d; side = s; text = t; }
     }
     private static final int DEPTH = 6; // how thick the side is, in dp
-    private final float dp; private Style style; private Shader shine; private Style shone; private int[] hue; private int shoneW, shoneH; private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); public TextView title, small; private Art.IconView icon;
+    private final float dp; private Style style; private Shader shine; private Style shone; private int[] hue; private boolean grained; private int shoneW, shoneH; private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); public TextView title, small; private Art.IconView icon;
 
     public Key(Context c, Style s, float minHeight, float padX, float padY) {
         super(c); dp = getResources().getDisplayMetrics().density; setOrientation(VERTICAL); setGravity(Gravity.CENTER); setClickable(true); setFocusable(true); setWillNotDraw(false);
@@ -31,9 +31,11 @@ public final class Key extends LinearLayout {
     }
     private int px(float v) { return Math.round(v * dp); }
     public Key style(Style s) { style = s; for (int i = 0; i < getChildCount(); i++) if (getChildAt(i) instanceof TextView) ((TextView) getChildAt(i)).setTextColor(s.text); invalidate(); return this; }
+    /** A button of wood, like the table, with dark words on it. */
+    Key grained() { grained = true; title.setTextColor(DARK); Art.Table.need(this, true); return this; }
     /** Colours of its own: in the light, away from it, and the side. */
     public Key hue(int... colors) { hue = colors; shine = null; invalidate(); return this; }
-    public Key icon(Art.Icon i) { addView(icon = new Art.IconView(getContext(), i, style.text), 0, new LayoutParams(px(28), px(28))); return this; }
+    public Key icon(Art.Icon i) { addView(icon = new Art.IconView(getContext(), i, grained ? DARK : style.text), 0, new LayoutParams(px(28), px(28))); return this; }
     public Key label(String s, float size) { title = set(new Name(getContext()), s, size, true, style.text); addView(title, new LayoutParams(-2, -2)); gap(title, 0, 0); return this; }
     public Key small(String s, float size) { small = set(new Name(getContext()), s, size, false, style.text); addView(small, new LayoutParams(-2, -2)); gap(small, 0, 2); return this; }
     private static int room(TextView t) { return (int) Math.ceil(t.getTextSize() * .1f) + 1; }
@@ -65,7 +67,7 @@ public final class Key extends LinearLayout {
         float d = DEPTH * dp, y = d * .7f * spring.at(this), line = 2.5f * dp, w = getWidth(), h = getHeight() - d, r = Math.min(20 * dp, h * .36f);
         if (shine == null || shone != style || shoneW != getWidth() || shoneH != getHeight()) { shine = new RadialGradient(w / 2, h * .38f, Math.max(w, h) * .72f, hue != null ? hue[0] : style.light, hue != null ? hue[1] : style.deep, Shader.TileMode.CLAMP); shone = style; shoneW = getWidth(); shoneH = getHeight(); }
         p.setStyle(Paint.Style.FILL); p.setColor(Pen.INK); c.drawRoundRect(0, y, w, h + d, r, r, p); p.setColor(hue != null ? hue[2] : style.side); c.drawRoundRect(line, y + line, w - line, h + d - line, r - line, r - line, p);
-        c.save(); c.translate(0, y); p.setColor(isFocused() ? 0xFFF0B93A : Pen.INK); c.drawRoundRect(0, 0, w, h, r, r, p); p.setColor(0xFF000000); p.setShader(shine); c.drawRoundRect(line, line, w - line, h - line, r - line, r - line, p); p.setShader(null);
+        c.save(); c.translate(0, y); p.setColor(isFocused() ? 0xFFF0B93A : Pen.INK); c.drawRoundRect(0, 0, w, h, r, r, p); p.setColor(0xFF000000); p.setShader(shine); c.drawRoundRect(line, line, w - line, h - line, r - line, r - line, p); if (grained && Art.grain() != null) { p.setShader(Art.grain()); p.setFilterBitmap(true); c.drawRoundRect(line, line, w - line, h - line, r - line, r - line, p); } p.setShader(null);
         super.draw(c); c.restore();
     }
     /** Words on a button. White ones have an ink outline, as on the games' buttons. The outline has room inside the view, so it can't be cut off at the ends; margins below zero make up for that room. */

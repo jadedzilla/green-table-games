@@ -158,7 +158,7 @@ final class TableView extends View {
         pen.setColor(color); pen.setAlpha((int) (alpha * 255)); pen.setStrokeWidth(w); c.drawRoundRect(x, y, x + face, y + face, r, r, pen);
     }
     private void spot(Canvas c, float x, float y, float s) {
-        float m = s * .08f, r = s * .13f; pen.setStyle(Paint.Style.FILL); pen.setColor(CREAM); pen.setAlpha(96); c.drawRoundRect(x + m, y + m, x + s - m, y + s - m, r, r, pen); pen.setStyle(Paint.Style.STROKE); pen.setAlpha(255); pen.setStrokeWidth(Math.max(2 * dp, s * .035f)); c.drawRoundRect(x + m, y + m, x + s - m, y + s - m, r, r, pen);
+        float m = s * .08f, r = s * .13f; pen.setStyle(Paint.Style.FILL); pen.setColor(CREAM); pen.setAlpha(96); c.drawRoundRect(x + m, y + m, x + s - m, y + s - m, r, r, pen); pen.setStyle(Paint.Style.STROKE); float line = Math.max(2 * dp, s * .035f); pen.setColor(Pen.INK); pen.setAlpha(150); pen.setStrokeWidth(line * 2); c.drawRoundRect(x + m, y + m, x + s - m, y + s - m, r, r, pen); pen.setColor(CREAM); pen.setStrokeWidth(line); c.drawRoundRect(x + m, y + m, x + s - m, y + s - m, r, r, pen);
     }
     /** x, y and width of a player's score. */
     private float[] chip(int i) { int n = g.players.size(); float gap = 8 * dp, w = Math.min(210 * dp, (T.width() - 2 * 12 * dp - gap * (n - 1)) / n), x = T.centerX() - (n * w + (n - 1) * gap) / 2; return new float[]{x + i * (w + gap), B.top - 6 * dp - chipH, w}; }

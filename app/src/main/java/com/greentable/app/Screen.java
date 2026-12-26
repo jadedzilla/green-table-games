@@ -47,8 +47,9 @@ public abstract class Screen extends Activity {
     protected final boolean suite() { return getPackageName().equals("com.greentable.games"); }
 
     // ---------- shared state ----------
-    private static final String[][] LOOKS = {{"green", "Green"}, {"red", "Red"}, {"blue", "Blue"}, {"brown", "Brown"}};
-    private static final int[][] FELT = {{0xFF0F6A4E, 0xFF0B563F, 0xFF07402F}, {0xFF9E2532, 0xFF7E1A27, 0xFF500E19}, {0xFF1F5C9C, 0xFF17487D, 0xFF0C2B50}, {0xFF8F5631, 0xFF6F3F23, 0xFF452412}};
+    private static final String[][] LOOKS = {{"green", "Green"}, {"red", "Red"}, {"blue", "Blue"}, {"brown", "Wood"}}; // the wood was plain brown once, and is still saved as that
+    private static final int WOOD = 3;
+    private static final int[][] FELT = {{0xFF0F6A4E, 0xFF0B563F, 0xFF07402F}, {0xFF9E2532, 0xFF7E1A27, 0xFF500E19}, {0xFF1F5C9C, 0xFF17487D, 0xFF0C2B50}, {0xFFE0B682, 0xFFCF9F68, 0xFFA87848}};
     private final Sound sound = new Sound(); private Store save; protected Frame root; private FrameLayout veil; protected FrameLayout screen; protected int top, right, bottom, leftEdge; protected float dp;
     private Runnable dialog; private boolean locked; // rebuilds the open dialog, if there is one
 
@@ -84,6 +85,8 @@ public abstract class Screen extends Activity {
     protected final boolean narrow() { return vw(100) <= 480; }
     protected final boolean low() { return vh(100) <= 480; }
     /** The colour chosen in Settings. Light and dark green, offered up to 1.0.4, are now plain green. */
+    /** The colour of words straight on the table: the wood is light, the felts are dark. */
+    protected final int words() { return look() == WOOD ? Key.DARK : Key.PAPER; }
     private int look() { for (int i = 0; i < 4; i++) if (LOOKS[i][0].equals(save.look)) return i; return 0; }
     protected static final int FILL = ViewGroup.LayoutParams.MATCH_PARENT, WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
     protected final LinearLayout stack(boolean across) { LinearLayout l = new LinearLayout(this); l.setOrientation(across ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL); return l; }
@@ -117,7 +120,7 @@ public abstract class Screen extends Activity {
     private static void fade(View v, float from, float to, int ms) { if (!ValueAnimator.areAnimatorsEnabled()) return; AlphaAnimation a = new AlphaAnimation(from, to); a.setDuration(ms); v.startAnimation(a); }
 
     /** An empty table. light: how far down its brightest spot is. */
-    protected final void clear(float light) { screen.removeAllViews(); screen.addView(new Art.Felt(this, FELT[look()], light)); }
+    protected final void clear(float light) { screen.removeAllViews(); screen.addView(new Art.Table(this, FELT[look()], light, look() == WOOD)); }
     /** One of a few choices side by side; the chosen one is green. small may be null. */
     protected final Key choice(String text, String small, boolean on, Key.Style off, Runnable r) {
         Key k = new Key(this, on ? Key.Style.GREEN : off, low() ? 46 : 56, 4, low() ? 5 : 10).label(text, low() ? 17 : 19); if (small != null) k.small(small, low() ? 15 : 17); k.setSelected(on); return k.tap(r);
@@ -154,7 +157,7 @@ public abstract class Screen extends Activity {
     protected final void settings() {
         show(false, null, "Settings", new String[0], () -> {
             LinearLayout b = stack(false); addSwitch(b, "Sound", null, save.sound, v -> save.sound = v); addSwitches(b); Key[] k = new Key[4];
-            for (int i = 0; i < 4; i++) { int n = i; k[i] = choice(LOOKS[i][1], null, look() == i, Key.Style.GREEN, () -> { save.look = LOOKS[n][0]; save.save(); rebuild(); }).hue(FELT[i]); // each in the colour it gives the table, with a tick on the one in use
+            for (int i = 0; i < 4; i++) { int n = i; k[i] = choice(LOOKS[i][1], null, look() == i, Key.Style.GREEN, () -> { save.look = LOOKS[n][0]; save.save(); rebuild(); }).hue(FELT[i]); if (i == WOOD) k[i].grained(); // each in the colour it gives the table, with a tick on the one in use
                 if (look() == i) { k[i].setOrientation(LinearLayout.HORIZONTAL); k[i].icon(Art.Icon.DONE); k[i].gap(k[i].title, 6, 0); k[i].setContentDescription(LOOKS[i][1] + ", in use"); } }
             if (low()) add(b, across(10, k), FILL, WRAP, 8); else { add(b, across(10, k[0], k[1]), FILL, WRAP, 14); add(b, across(10, k[2], k[3]), FILL, WRAP, 6); }
             return b;
@@ -175,6 +178,7 @@ public abstract class Screen extends Activity {
     /** The status and navigation bars stay in view, with the table's colour behind them. */
     private void bars() {
         int f = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+        if (look() == WOOD && dialog == null) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | (Build.VERSION.SDK_INT >= 29 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0); // dark signs on light wood; before Android 10 the bottom bar is dark itself
         View d = getWindow().getDecorView(); if (d.getSystemUiVisibility() != f) d.setSystemUiVisibility(f);
     }
     @Override protected void onDestroy() { sound.close(); super.onDestroy(); }

@@ -37,6 +37,6 @@ click("Shuffle", u); shot("6-shuffled"); u = ui(); G = save()["games"]["level"];
 press(*S[a]); press(*S[b]); time.sleep(2); app.start(); ok(wait("Continue level 1", 90), "progress survives closing the app"); click("Continue level 1"); ok(left(ui()) == len(T) - 2, "same board after reopening")
 for a, b in plan[1:]: press(*S[a]); press(*S[b])
 ok(wait("Level 1 cleared"), "clearing the board wins"); shot("7-win"); ok(save()["level"] == 2, "moves on to level 2"); click("Play level 2"); shot("8-level2")
-click("Game menu"); shot("9-paused"); click("Settings"); shot("10-settings"); click("Numbers on tiles off"); click("Brown"); u = ui(); shot("11-brown"); ok(find("Numbers on tiles on", u) and save()["look"] == "brown", "settings change and are saved"); click("Done", u); shot("12-brown-board")
-sh("input keyevent 4"); time.sleep(2.5); ok(wait("Daily puzzle"), "back returns home"); shot("13-brown-home"); click("Daily puzzle"); shot("14-daily"); sh("input keyevent 4"); time.sleep(2); ok(wait("Settings"), "back again returns home")
+click("Game menu"); shot("9-paused"); click("Settings"); shot("10-settings"); click("Numbers on tiles off"); click("Wood"); u = ui(); shot("11-wood"); ok(find("Numbers on tiles on", u) and save()["look"] == "brown", "settings change and are saved"); click("Done", u); shot("12-wood-board")
+sh("input keyevent 4"); time.sleep(2.5); ok(wait("Daily puzzle"), "back returns home"); shot("13-wood-home"); click("Daily puzzle"); shot("14-daily"); sh("input keyevent 4"); time.sleep(2); ok(wait("Settings"), "back again returns home")
 done(app)

@@ -63,7 +63,7 @@ public abstract class GameActivity<G> extends Screen {
         LinearLayout p = stack(false); p.setPadding(leftEdge, top + px(vh(wide() ? 3 : 6)), right, 0); screen.addView(p);
         double tall = low() ? vh(26) : wide() ? Math.min(vh(27), 230) : narrow() ? Math.min(vh(21), vw(42)) : Math.min(Math.min(vh(20), vw(34)), 210);
         add(p, logo(), px(Math.min(vw(90), 640)), px(tall), 0);
-        if (!low()) { int k = save.streakNow(); TextView s = Key.text(this, k > 1 ? k + " days in a row" : wins(), 20, false, Key.PAPER); s.setMinHeight(px(28)); add(p, s, WRAP, WRAP, wide() ? 8 : narrow() ? 10 : 12); }
+        if (!low()) { int k = save.streakNow(); TextView s = Key.text(this, k > 1 ? k + " days in a row" : wins(), 20, false, words()); s.setMinHeight(px(28)); add(p, s, WRAP, WRAP, wide() ? 8 : narrow() ? 10 : 12); }
         boolean fan = !wide() && !narrow() && !low(); if (fan) { double m = Math.min(vw(100), vh(100)); add(p, samples(), px(Math.min(m * .74, 520)), px(Math.min(m * .26, 190)), vh(2.5)); }
         int min = low() ? 46 : 56, pad = low() ? 5 : 12, note = low() ? 15 : 17; double gap = (low() ? 10 : wide() ? 14 : 18) - 4; boolean on = dailyStarted(); String[] main = mainButton(); LinearLayout menu = stack(false); String part = on ? dailyNote() : null;
         add(menu, new Key(this, Key.Style.RED, low() ? 54 : 82, 22, low() ? 6 : 12).label(main[0], low() ? 22 : 27).small(main[1], note).tap(() -> { start(false, false); if (!save.seen) { save.seen = true; save.save(); howTo(); } }), FILL, WRAP, 0);
@@ -102,7 +102,7 @@ public abstract class GameActivity<G> extends Screen {
         View table = table(game, stage, rack); screen.addView(table, new FrameLayout.LayoutParams(FILL, FILL));
         toast = Key.text(this, "", 18, true, Key.DARK); toast.setBackground(card(Key.PAPER, 22, 2.5)); toast.setPadding(px(22), px(10), px(22), px(10)); toast.setAlpha(0); FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); tp.setMargins(px(12), 0, px(12), px(14)); stage.addView(toast, tp);
 
-        TextView name = Key.text(this, title(game), 22, true, Key.PAPER); left = Key.text(this, "", low() ? 15 : 17, false, Key.PAPER); LinearLayout title = stack(false); title.setGravity(Gravity.CENTER); title.addView(name, new LinearLayout.LayoutParams(FILL, WRAP)); title.addView(left, new LinearLayout.LayoutParams(FILL, WRAP));
+        TextView name = Key.text(this, title(game), 22, true, words()); left = Key.text(this, "", low() ? 15 : 17, false, words()); LinearLayout title = stack(false); title.setGravity(Gravity.CENTER); title.addView(name, new LinearLayout.LayoutParams(FILL, WRAP)); title.addView(left, new LinearLayout.LayoutParams(FILL, WRAP));
         Key back = new Key(this, Key.Style.PAPER, 56, 0, 0).icon(Art.Icon.HOME).tap(this::home), menu = new Key(this, Key.Style.PAPER, 56, 0, 0).icon(Art.Icon.MENU).tap(this::paused); back.setContentDescription("Home"); menu.setContentDescription("Game menu");
         LinearLayout bar = stack(true); bar.setGravity(Gravity.CENTER_VERTICAL); int sq = px(56); bar.addView(back, new LinearLayout.LayoutParams(sq, WRAP));
         bar.addView(wide ? new View(this) : title, new LinearLayout.LayoutParams(0, wide ? 1 : WRAP, 1)); bar.addView(menu, new LinearLayout.LayoutParams(sq, WRAP));

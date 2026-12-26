@@ -27,29 +27,34 @@ public final class Art {
     /** Slow drawing happens here, so the screen keeps answering taps meanwhile. Two at a time: a game never waits for the home screen's heap. */
     public static final ExecutorService WORK = Executors.newFixedThreadPool(2, r -> { Thread t = new Thread(r, "art"); t.setDaemon(true); return t; });
 
-    /** The table: a smooth fade out from the middle, with a faint nap of felt over it. */
-    static final class Felt extends View {
-        private final int[] colors; private final float y; private final Paint p = new Paint(Paint.DITHER_FLAG), nap = new Paint();
-        private static volatile Shader cloth;
-        Felt(Context c, int[] colors, float y) { super(c); this.colors = colors; this.y = y; }
+    /** The table: a smooth fade out from the middle, with a faint nap of felt over it, or the grain of wood. */
+    static final class Table extends View {
+        private final int[] colors; private final float y; private final boolean wood; private final Paint p = new Paint(Paint.DITHER_FLAG), over = new Paint(Paint.FILTER_BITMAP_FLAG);
+        private static volatile Shader cloth, grain;
+        Table(Context c, int[] colors, float y, boolean wood) { super(c); this.colors = colors; this.y = y; this.wood = wood; }
         @Override protected void onSizeChanged(int w, int h, int a, int b) { if (w > 0 && h > 0) p.setShader(new RadialGradient(w / 2f, h * y, (float) Math.hypot(w / 2f, h * (1 - y)), colors, new float[]{0, y < .4f ? .5f : .55f, 1}, Shader.TileMode.CLAMP)); }
-        /** The cloth is the same everywhere, so it is read once, in the background; until then the table is plain. */
-        @Override protected void onAttachedToWindow() {
-            super.onAttachedToWindow(); if (cloth != null) return;
-            WORK.execute(() -> { try { if (cloth == null) cloth = new BitmapShader(nap(getContext()), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT); post(getRootView()::invalidate); postInvalidate(); } catch (IOException e) { /* the table stays plain */ } });
+        /** Each is the same everywhere, so it is read once, in the background; until then the table is plain. The wood is only read if it is used, the cloth always: a board may be lined with it. */
+        @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); need(this, wood); }
+        static void need(View v, boolean wood) {
+            if (cloth != null && (grain != null || !wood)) return; Context x = v.getContext();
+            WORK.execute(() -> {
+                try { float dp = x.getResources().getDisplayMetrics().density; if (wood && grain == null) grain = read(x, "wood.webp", 800 * dp, false, .35f, 0xFFE3B8, .8f); if (cloth == null) cloth = read(x, "felt.webp", 400 * dp, true, .13f, 0xFFFFFF, .26f); v.post(v.getRootView()::invalidate); v.postInvalidate(); } catch (IOException e) { /* the table stays plain */ }
+            });
         }
-        @Override protected void onDraw(Canvas c) { c.drawPaint(p); if (cloth != null) { nap.setShader(cloth); c.drawPaint(nap); } }
-        /** felt.webp is grey: lighter than the middle becomes a trace of white over the table's colour, darker a trace of black. */
-        private static Bitmap nap(Context x) throws IOException {
-            Bitmap b; try (InputStream in = x.getAssets().open("felt.webp")) { b = BitmapFactory.decodeStream(in); } if (b == null) throw new IOException("felt");
-            int n = Math.round(400 * x.getResources().getDisplayMetrics().density); b = Bitmap.createScaledBitmap(b, n, n, true); int[] a = new int[n * n]; b.getPixels(a, 0, n, 0, 0, n, n);
-            for (int i = 0; i < a.length; i++) { int v = (a[i] & 255) - 128; a[i] = v > 0 ? Math.round(v * .13f) << 24 | 0xFFFFFF : Math.round(-v * .26f) << 24; }
-            return Bitmap.createBitmap(a, n, n, Bitmap.Config.ARGB_8888);
+        @Override protected void onDraw(Canvas c) { c.drawPaint(p); Shader s = wood ? grain : cloth; if (s != null) { over.setShader(s); c.drawPaint(over); } }
+        /** The pictures are grey: lighter than the middle becomes a trace of light over the table's colour, darker a trace of black. sharp: scaled once, now, rather than whenever it is drawn, which takes more memory. */
+        private static Shader read(Context x, String file, float size, boolean sharp, float up, int light, float down) throws IOException {
+            Bitmap b; try (InputStream in = x.getAssets().open(file)) { b = BitmapFactory.decodeStream(in); } if (b == null) throw new IOException(file);
+            int n = sharp ? Math.round(size) : b.getWidth(); if (n != b.getWidth()) b = Bitmap.createScaledBitmap(b, n, n, true); int[] a = new int[n * n]; b.getPixels(a, 0, n, 0, 0, n, n);
+            for (int i = 0; i < a.length; i++) { int v = (a[i] & 255) - 128; a[i] = v > 0 ? Math.round(v * up) << 24 | light : Math.round(-v * down) << 24; }
+            BitmapShader s = new BitmapShader(Bitmap.createBitmap(a, n, n, Bitmap.Config.ARGB_8888), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT); Matrix m = new Matrix(); m.setScale(size / n, size / n); if (!sharp) s.setLocalMatrix(m); return s;
         }
     }
 
     /** The nap of the felt, to lay over anything else made of it. Null until it has been read. */
-    public static Shader nap() { return Felt.cloth; }
+    public static Shader nap() { return Table.cloth; }
+    /** The grain of the wooden table, or null until it has been read. */
+    static Shader grain() { return Table.grain; }
 
     /** A picture drawn once in the background, then faded in. The last few are kept, so coming back to a screen is instant. */
     public static final class Picture extends View {
