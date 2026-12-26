@@ -58,7 +58,9 @@ final class BoardView extends Table {
         if (!anims.isEmpty() || hint != null && now - hintAt < 2700) postInvalidateOnAnimation();
     }
 
-    private void over(Canvas c, int i) { float[] p = at(i); boolean h = hint != null && (hint[0] == i || hint[1] == i); raised(c, g.tiles.get(i).face, p[0], p[1], lifts[i], 1, h ? 0 : 0xFFF3B340); }
+    private void over(Canvas c, int i) { float[] p = at(i); boolean h = hint != null && (hint[0] == i || hint[1] == i); int z = g.tiles.get(i).z; List<float[]> front = new ArrayList<>(), higher = new ArrayList<>();
+        for (int j : order) if (j != i && alive(j) && g.tiles.get(j).z >= z) { float[] q = at(j); float lean = (g.tiles.get(j).z - z) * D; if (Math.abs(q[0] - p[0]) < 1.6f * W && Math.abs(q[1] - p[1]) < 1.6f * H) { boolean f = before(q[0] + lean - p[0], q[1] + lean - p[1]); q[0] -= D * LEFT * lifts[j]; q[1] -= D * UP * lifts[j]; if (f) front.add(q); if (lean > 0) higher.add(q); } }
+        raised(c, g.tiles.get(i).face, p[0], p[1], lifts[i], 1, h ? 0 : 0xFFF3B340, front, higher); }
 
     // ---------- playing ----------
     @Override public boolean onTouchEvent(MotionEvent e) { if (e.getActionMasked() == MotionEvent.ACTION_DOWN) tap(e.getX(), e.getY()); return true; }

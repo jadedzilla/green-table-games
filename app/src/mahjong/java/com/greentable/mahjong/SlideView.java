@@ -49,9 +49,9 @@ final class SlideView extends Table {
             if (deal != null) { float q = clamp((now - deal.t0 - (x - ox + y - oy) / W * 30) / 220f); if (q <= 0) continue; y -= (1 - q) * (1 - q) * H * .7f; alpha = (int) (q * 255); }
             float l = lifts[i] = lift(i, i == held, now), z = D * HIGH * l; x -= z * LEFT; y -= z * UP; tile.setAlpha((int) (alpha * under(l))); c.drawBitmap(set.face[g.tiles.get(i).face], Math.round(x - pad), Math.round(y - pad), tile);
         }
-        for (int i : order) if (lifts[i] > 0 && i != held) over(c, i, p[i]); if (held >= 0 && lifts[held] > 0) over(c, held, p[held]);
+        for (int i : order) if (lifts[i] > 0 && i != held) over(c, i, p, 0);
         if (held >= 0) { // the held tile is ringed, and so is the pair that would clear if it were let go here
-            int n = place(); int[] pair = n >= 0 ? grid.tryOut(held, Math.max(0, way), n) : null; if (pair == null) ring(c, p[held][0], p[held][1], 0xFFF3B340, lift(held, true, now)); else for (int i : pair) ring(c, p[i][0], p[i][1], GOLD, 1);
+            int n = place(); int[] pair = n >= 0 ? grid.tryOut(held, Math.max(0, way), n) : null; if (pair != null) for (int i : pair) if (i != held) ring(c, p[i][0], p[i][1], GOLD, 1); over(c, held, p, pair != null ? GOLD : 0xFFF3B340);
         } else if (hint != null) {
             float a = now - hintAt < 2600 ? .55f + .45f * (float) Math.cos((now - hintAt) / 150.0) : 1; float[] f = p[hint.i], t = p[hint.j]; ring(c, f[0], f[1], ORANGE, a); ring(c, t[0], t[1], hint.n > 0 ? GOLD : ORANGE, a);
             if (hint.n > 0) { Rules.Tile q = g.tiles.get(hint.i); point(c, f, spot(q.x + Slide.DX[hint.d] * hint.n, q.y + Slide.DY[hint.d] * hint.n)); }
@@ -60,7 +60,10 @@ final class SlideView extends Table {
     }
     private static final float HIGH = .5f; // a held tile rises half as far as in the other game, so that it is plain where it lines up
     /** Draws a tile that is held over the others, and leaves its place where it is seen. */
-    private void over(Canvas c, int i, float[] p) { raised(c, g.tiles.get(i).face, p[0], p[1], lifts[i], HIGH, 0); p[0] -= D * HIGH * LEFT * lifts[i]; p[1] -= D * HIGH * UP * lifts[i]; }
+    private void over(Canvas c, int i, float[][] all, int ring) {
+        float[] p = all[i]; List<float[]> front = new ArrayList<>(); for (float[] q : all) if (q != null && q != p && Math.abs(q[0] - p[0]) < 1.6f * W && Math.abs(q[1] - p[1]) < 1.6f * H && before(q[0] - p[0], q[1] - p[1])) front.add(q);
+        raised(c, g.tiles.get(i).face, p[0], p[1], lifts[i], HIGH, ring, front, new ArrayList<>()); p[0] -= D * HIGH * LEFT * lifts[i]; p[1] -= D * HIGH * UP * lifts[i];
+    }
     /** Colours a square of the board. */
     private void cell(Canvas c, int x, int y, int col) { float[] p = spot(x, y); pen.setStyle(Paint.Style.FILL); pen.setColor(col); c.drawRect(p[0] + D, p[1] + D, p[0] + D + W, p[1] + D + H, pen); }
     /** Lights up a tile's row and column, as far as it can slide each way. */

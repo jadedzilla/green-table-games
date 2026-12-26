@@ -4,6 +4,8 @@ import android.animation.ValueAnimator;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
 import android.os.SystemClock;
 import android.view.View;
 import com.greentable.app.Art;
@@ -57,14 +59,24 @@ abstract class Table extends View {
     private float lifted(int i, long now) { float q = ValueAnimator.areAnimatorsEnabled() ? clamp((now - since[i]) / (float) LIFT) : 1; q = 1 - (1 - q) * (1 - q); return was[i] + ((up[i] ? 1 : 0) - was[i]) * q; }
     /** How far a tile is picked up, from 0 to 1. It rises quickly and settles gently, and goes back down the same way. */
     final float lift(int i, boolean chosen, long now) { if (chosen != up[i]) { was[i] = lifted(i, now); up[i] = chosen; since[i] = now; } if (now - since[i] < LIFT) postInvalidateOnAnimation(); return lifted(i, now); }
+    /** Whether a tile dx, dy further along the table, and no lower than another, stays before that one when it is raised: in front of it or to its right. */
+    final boolean before(float dx, float dy) { return dy > H * .75f || dx > W * .75f && dy > -H * .75f; }
+    private Bitmap solid; private float solidW; private final Paint gone = new Paint(Paint.FILTER_BITMAP_FLAG); { gone.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_OUT)); }
+    /** The outline of a whole tile, filled in, as Block draws it. */
+    private Bitmap solid() {
+        if (solid == null || solidW != W) { int pad = TileArt.pad(W); float o = Math.max(1.2f, W * .02f), r = (W - o) * .12f + o; solidW = W; solid = Bitmap.createBitmap((int) Math.ceil(W + D + 2 * pad), (int) Math.ceil(H + D + 2 * pad), Bitmap.Config.ARGB_8888); Canvas k = new Canvas(solid); Paint q = new Paint(Paint.ANTI_ALIAS_FLAG); for (float a = 0; a <= D; a += .5f) k.drawRoundRect(pad + a - o / 2, pad + a - o / 2, pad + a + W + o / 2, pad + a + H + o / 2, r, r, q); }
+        return solid;
+    }
     private Bitmap cast; private float castW; private final Paint soft = new Paint(Paint.FILTER_BITMAP_FLAG); // a raised tile's shadow, laid down in one go: many faint layers would tint what is under them
     static float under(float l) { return 1 - clamp(l * 3 - 1); }
-    /** Draws a picked up tile over all the others: it rises from x, y by LEFT and UP, and its shadow falls on what it leaves behind. l is how far up it is, high how much of the whole way it goes.
+    /** Draws a picked up tile over those behind it and to its left; front has the places of tiles that stay before it, and higher those its shadow can't reach: it rises from x, y by LEFT and UP, and its shadow falls on what it leaves behind. l is how far up it is, high how much of the whole way it goes.
      *  It is also drawn in its place among the others, so that it can fade in on top instead of jumping there; under() is how much of it is left there, or its own shadow would be drawn twice. */
-    final void raised(Canvas c, int face, float x, float y, float l, float high, int ring) {
+    final void raised(Canvas c, int face, float x, float y, float l, float high, int ring, List<float[]> front, List<float[]> higher) {
         float left = D * LEFT * high * l, up = D * UP * high * l, s = D * (1 + .35f * high * l); int pad = TileArt.pad(W); float e = W * .24f; if (cast == null || castW != W) { cast = Bitmap.createBitmap((int) Math.ceil(W + 2 * e), (int) Math.ceil(H + 2 * e), Bitmap.Config.ALPHA_8); castW = W; Pen.shadow(new Canvas(cast), e, e, e + W, e + H, W * .12f, e, .9f); }
-        soft.setColor(0xFF081812); soft.setAlpha((int) (80 * l * l)); c.drawBitmap(cast, x + s - e, y + s - e, soft);
-        tile.setColorFilter(null); tile.setAlpha((int) (255 * clamp(l * 3))); c.drawBitmap(set.face[face], x - left - pad, y - up - pad, tile); if (ring != 0) ring(c, x - left, y - up, ring, l);
+        soft.setColor(0xFF081812); soft.setAlpha((int) (80 * l * l)); if (!higher.isEmpty()) c.saveLayer(x + s - e, y + s - e, x + s + W + e, y + s + H + e, null); c.drawBitmap(cast, x + s - e, y + s - e, soft); if (!higher.isEmpty()) { for (float[] f : higher) c.drawBitmap(solid(), f[0] - pad, f[1] - pad, gone); c.restore(); }
+        x -= left; y -= up; if (!front.isEmpty()) c.saveLayer(x - pad, y - pad, x + W + D + pad, y + H + D + pad, null);
+        tile.setColorFilter(null); tile.setAlpha((int) (255 * clamp(l * 3))); c.drawBitmap(set.face[face], x - pad, y - pad, tile); if (ring != 0) ring(c, x, y, ring, l);
+        if (!front.isEmpty()) { for (float[] f : front) c.drawBitmap(solid(), f[0] - pad, f[1] - pad, gone); c.restore(); }
     }
     final Anim anim(char kind, int ms) { Anim a = new Anim(); a.kind = kind; a.ms = ms; a.t0 = SystemClock.uptimeMillis(); anims.add(a); invalidate(); return a; }
     /** Two equal tiles at these places come together and fade. */
