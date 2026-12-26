@@ -1,0 +1,63 @@
+package com.greentable.mahjong;
+
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.os.SystemClock;
+import android.view.View;
+import com.greentable.app.Art;
+import com.greentable.app.Pen;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+/** What the two ways of playing share: the tile pictures, the rings round tiles and the short animations. */
+abstract class Table extends View {
+    static final double[][] MATCH = {{659, 0, .3, .18, 0}, {988, .09, .42, .18, 0}}, MIX = {{300, 0, .09, .1, 1}, {360, .05, .09, .1, 1}, {430, .1, .09, .1, 1}, {510, .15, .09, .1, 1}};
+    static final class Anim { char kind; long t0; int ms, i, face; float[] a, b; }
+    /** Tile pictures of one size. Kept between games, so coming back to a board is instant. */
+    static final class Set { final float w; final boolean corner; final Bitmap[] face = new Bitmap[Rules.FACES]; Set(float w, boolean corner) { this.w = w; this.corner = corner; } }
+
+    final Save save; final Save.Game g; final MainActivity on; final float dp; final List<Anim> anims = new ArrayList<>(); float W, H, D; private static Set kept; Set set; boolean dealing;
+    final Paint tile = new Paint(Paint.FILTER_BITMAP_FLAG), pen = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    Table(MainActivity on, Save save, Save.Game g) { super(on); this.save = save; this.g = g; this.on = on; dp = getResources().getDisplayMetrics().density; pen.setStyle(Paint.Style.STROKE); setContentDescription("Mahjong board"); }
+    /** Says so when nothing can be matched. */
+    abstract void check();
+    abstract void undo();
+    abstract void hint();
+    abstract boolean shuffle();
+    /** Works out how large the tiles are and where they lie, then calls restyle(). */
+    abstract void fit();
+    @Override protected final void onSizeChanged(int w, int h, int ow, int oh) { fit(); }
+    final boolean alive(int i) { return g.tiles.get(i).alive; }
+
+    /** Gets the tile pictures this board needs, in the background unless they are ready. Until then the old ones, or none, are shown. */
+    final void restyle() {
+        Set s = kept != null && kept.w == W && kept.corner == save.corner ? kept : new Set(W, save.corner); kept = s; if (set != null && set.w != W) set = null;
+        List<Integer> need = g.tiles.stream().map(t -> t.face).distinct().filter(f -> s.face[f] == null).collect(Collectors.toList());
+        if (need.isEmpty()) { ready(s); return; }
+        Art.WORK.execute(() -> { need.parallelStream().forEach(f -> s.face[f] = TileArt.tile(f, s.w, s.corner)); post(() -> { if (s.w == W && s.corner == save.corner) ready(s); }); });
+    }
+    private void ready(Set s) { set = s; invalidate(); if (dealing) { dealing = false; anim('d', 1000); on.play(MIX); } }
+    /** Lets the tiles drop in, as soon as their pictures are ready. */
+    final void dealt() { dealing = true; if (set != null) ready(set); }
+
+    static float clamp(float v) { return Math.max(0, Math.min(1, v)); }
+    final void ring(Canvas c, float x, float y, int col, float w, float alpha) {
+        float r = W * .13f; pen.setColor(Pen.INK); pen.setAlpha((int) (alpha * 255)); pen.setStrokeWidth(w * 1.6f); c.drawRoundRect(x, y, x + W, y + H, r, r, pen);
+        pen.setColor(col); pen.setAlpha((int) (alpha * 255)); pen.setStrokeWidth(w); c.drawRoundRect(x, y, x + W, y + H, r, r, pen);
+    }
+    final Anim anim(char kind, int ms) { Anim a = new Anim(); a.kind = kind; a.ms = ms; a.t0 = SystemClock.uptimeMillis(); anims.add(a); invalidate(); return a; }
+    /** Two equal tiles at these places come together and fade. */
+    final void meet(float[] a, float[] b, int face) { Anim m = anim('m', 620); boolean turn = a[0] > b[0]; m.a = turn ? b : a; m.b = turn ? a : b; m.face = face; }
+    final void meeting(Canvas c, long now) {
+        int pad = TileArt.pad(W); tile.setColorFilter(null);
+        for (Anim a : anims) if (a.kind == 'm') {
+            float p = (now - a.t0) / (float) a.ms, mx = (a.a[0] + a.b[0]) / 2, my = (a.a[1] + a.b[1]) / 2, q = Math.min(1, p / .55f), e = q * q * (3 - 2 * q), o = p < .62f ? 1 : Math.max(0, 1 - (p - .62f) / .38f);
+            for (float k = 0; k < .3f; k += .18f) { float u = (p - .5f - k) / .5f; if (u > 0) { pen.setColor(0xFFFDF8EC); pen.setAlpha((int) ((1 - u) * 204)); pen.setStrokeWidth(W * .05f); c.drawCircle(mx + W / 2, my + H / 2, W * (.5f + u * .9f), pen); } }
+            tile.setAlpha((int) (o * 255));
+            for (int z = -1; z < 2; z += 2) { float[] s = z < 0 ? a.a : a.b; c.drawBitmap(set.face[a.face], s[0] + (mx + z * W * .5f - s[0]) * e - pad, s[1] + (my - s[1]) * e - (float) Math.sin(q * Math.PI) * H * .12f - pad, tile); }
+        }
+    }
+}

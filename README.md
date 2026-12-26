@@ -10,7 +10,7 @@ I got mad seeing my grandmother get 12 "YOUR CREDIT CARD IS BEING STOLEN AND YOU
 ## The Games
 - Solitaire: the classic one, drawing one card or three
 - Spider: solitaire with two packs
-- Mahjong
+- Mahjong: Classic, with stacked tiles, or Slide, where tiles slide on a flat board to meet their match
 - Sixes: line up tiles by colour or shape, against the computer or each other on one device
 - Dominoes, for two to four players
 - Checkers
@@ -20,7 +20,7 @@ I got mad seeing my grandmother get 12 "YOUR CREDIT CARD IS BEING STOLEN AND YOU
 
 ## Where things are
 - `app/src/main/`: everything the apps share: home screen, dialogs, settings, buttons, saving, sound, logo (`Screen`, `GameActivity`, `Store`, `Art`, `Block`, `Key`, `Sound`, `Pen`). A change here reaches them all.
-- `app/src/mahjong/`: `Rules` (boards), `TileArt`, `BoardView` (the table), `Save`, `MainActivity` (screens).
+- `app/src/mahjong/`: `Rules` (stacked boards), `Slide` (the sliding game's rules and boards), `TileArt`, `BoardView` and `SlideView` (their tables), `Table` (what those share), `Save`, `MainActivity` (screens).
 - `app/src/solitaire/`, `app/src/spider/`: `Rules` (deals, moves, hints), `TableView`, `Save`, `MainActivity`.
 - `app/src/cards/`: what those two share: the cards (`CardArt`) and the fireworks for a win (`Fireworks`).
 - `app/src/sixes/`: `Rules` (moves, scoring, computer players), `TileArt`, `TableView`, `Save`, `MainActivity`.
