@@ -47,12 +47,12 @@ final class SlideView extends Table {
         for (int i : order) {
             float x = p[i][0], y = p[i][1]; int alpha = 255; if (shake != null && shake.i == i) { float q = (now - shake.t0) / (float) shake.ms; x += Math.sin(q * 20) * W * .05 * (1 - q); }
             if (deal != null) { float q = clamp((now - deal.t0 - (x - ox + y - oy) / W * 30) / 220f); if (q <= 0) continue; y -= (1 - q) * (1 - q) * H * .7f; alpha = (int) (q * 255); }
-            tile.setAlpha(alpha); c.drawBitmap(set.face[g.tiles.get(i).face], Math.round(x - pad), Math.round(y - pad), tile);
+            float l = lift(i, i == held, now); x -= D * .25f * l; y -= D * .4f * l; p[i][0] -= D * .25f * l; p[i][1] -= D * .4f * l; tile.setAlpha(alpha); c.drawBitmap(set.face[g.tiles.get(i).face], Math.round(x - pad), Math.round(y - pad), tile);
         }
         if (held >= 0) { // the held tile is ringed, and so is the pair that would clear if it were let go here
-            int n = place(); int[] pair = n >= 0 ? grid.tryOut(held, Math.max(0, way), n) : null; ring(c, p[held][0], p[held][1], 0xFFF3B340, W * .075f, 1); if (pair != null) for (int i : pair) ring(c, p[i][0], p[i][1], GOLD, W * .1f, 1);
+            int n = place(); int[] pair = n >= 0 ? grid.tryOut(held, Math.max(0, way), n) : null; if (pair == null) ring(c, p[held][0], p[held][1], 0xFFF3B340, lift(held, true, now)); else for (int i : pair) ring(c, p[i][0], p[i][1], GOLD, 1);
         } else if (hint != null) {
-            float a = now - hintAt < 2600 ? .55f + .45f * (float) Math.cos((now - hintAt) / 150.0) : 1; float[] f = p[hint.i], t = p[hint.j]; ring(c, f[0], f[1], ORANGE, W * .085f, a); ring(c, t[0], t[1], hint.n > 0 ? GOLD : ORANGE, W * .085f, a);
+            float a = now - hintAt < 2600 ? .55f + .45f * (float) Math.cos((now - hintAt) / 150.0) : 1; float[] f = p[hint.i], t = p[hint.j]; ring(c, f[0], f[1], ORANGE, a); ring(c, t[0], t[1], hint.n > 0 ? GOLD : ORANGE, a);
             if (hint.n > 0) { Rules.Tile q = g.tiles.get(hint.i); point(c, f, spot(q.x + Slide.DX[hint.d] * hint.n, q.y + Slide.DY[hint.d] * hint.n)); }
         }
         meeting(c, now); if (!anims.isEmpty() || hint != null && now - hintAt < 2700 || now - slideAt < 220) postInvalidateOnAnimation();
@@ -97,7 +97,7 @@ final class SlideView extends Table {
         let(); on.play(Sound.NO); if (slid) { slideFrom(p); if (quick) on.toast("Line the tile up, then let go"); else if (g.undo.isEmpty()) on.toast("No match there, so the tiles slide back"); } else { anims.removeIf(a -> a.kind == 's'); anim('s', 320).i = i; }
     }
     private void play(int i, int d, int n, float[][] p) {
-        let(); int[] u = grid.play(i, d, n); g.undo.add(u); save.pairs++; Rules.Tile a = g.tiles.get(u[0]), b = g.tiles.get(u[1]); meet(spot(a.x, a.y), spot(b.x, b.y), a.face); slideFrom(p); on.play(MATCH);
+        let(); int[] u = grid.play(i, d, n); g.undo.add(u); save.pairs++; Rules.Tile a = g.tiles.get(u[0]); meet(p[u[0]], p[u[1]], a.face); slideFrom(p); on.play(MATCH);
         if (g.left() == 0) { on.busy = true; on.won(); } else { on.moved(); check(); }
     }
     @Override public boolean onTouchEvent(MotionEvent e) {

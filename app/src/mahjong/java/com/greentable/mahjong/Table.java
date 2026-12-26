@@ -1,5 +1,6 @@
 package com.greentable.mahjong;
 
+import android.animation.ValueAnimator;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -14,6 +15,7 @@ import java.util.stream.Collectors;
 /** What the two ways of playing share: the tile pictures, the rings round tiles and the short animations. */
 abstract class Table extends View {
     static final double[][] MATCH = {{659, 0, .3, .18, 0}, {988, .09, .42, .18, 0}}, MIX = {{300, 0, .09, .1, 1}, {360, .05, .09, .1, 1}, {430, .1, .09, .1, 1}, {510, .15, .09, .1, 1}};
+    private static final int LIFT = 200; // milliseconds to pick a tile up
     static final class Anim { char kind; long t0; int ms, i, face; float[] a, b; }
     /** Tile pictures of one size. Kept between games, so coming back to a board is instant. */
     static final class Set { final float w; final boolean corner; final Bitmap[] face = new Bitmap[Rules.FACES]; Set(float w, boolean corner) { this.w = w; this.corner = corner; } }
@@ -21,7 +23,7 @@ abstract class Table extends View {
     final Save save; final Save.Game g; final MainActivity on; final float dp; final List<Anim> anims = new ArrayList<>(); float W, H, D; private static Set kept; Set set; boolean dealing;
     final Paint tile = new Paint(Paint.FILTER_BITMAP_FLAG), pen = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-    Table(MainActivity on, Save save, Save.Game g) { super(on); this.save = save; this.g = g; this.on = on; dp = getResources().getDisplayMetrics().density; pen.setStyle(Paint.Style.STROKE); setContentDescription("Mahjong board"); }
+    Table(MainActivity on, Save save, Save.Game g) { super(on); this.save = save; this.g = g; int n = g.tiles.size(); was = new float[n]; since = new long[n]; up = new boolean[n]; this.on = on; dp = getResources().getDisplayMetrics().density; pen.setStyle(Paint.Style.STROKE); setContentDescription("Mahjong board"); }
     /** Says so when nothing can be matched. */
     abstract void check();
     abstract void undo();
@@ -44,10 +46,15 @@ abstract class Table extends View {
     final void dealt() { dealing = true; if (set != null) ready(set); }
 
     static float clamp(float v) { return Math.max(0, Math.min(1, v)); }
-    final void ring(Canvas c, float x, float y, int col, float w, float alpha) {
-        float r = W * .13f; pen.setColor(Pen.INK); pen.setAlpha((int) (alpha * 255)); pen.setStrokeWidth(w * 1.6f); c.drawRoundRect(x, y, x + W, y + H, r, r, pen);
-        pen.setColor(col); pen.setAlpha((int) (alpha * 255)); pen.setStrokeWidth(w); c.drawRoundRect(x, y, x + W, y + H, r, r, pen);
+    /** A ring just inside the edge of a tile's face, so that it never lies over the ring of the tile beside it. */
+    final void ring(Canvas c, float x, float y, int col, float alpha) {
+        float w = W * .054f, line = W * .012f, i = w / 2 + line, r = Math.max(1, W * .125f - i); pen.setStyle(Paint.Style.STROKE); pen.setColor(Pen.INK); pen.setAlpha((int) (alpha * 255)); pen.setStrokeWidth(w + 2 * line); c.drawRoundRect(x + i, y + i, x + W - i, y + H - i, r, r, pen);
+        pen.setColor(col); pen.setAlpha((int) (alpha * 255)); pen.setStrokeWidth(w); c.drawRoundRect(x + i, y + i, x + W - i, y + H - i, r, r, pen);
     }
+    private final float[] was; private final long[] since; private final boolean[] up;
+    private float lifted(int i, long now) { float q = ValueAnimator.areAnimatorsEnabled() ? clamp((now - since[i]) / (float) LIFT) : 1; q = 1 - (1 - q) * (1 - q); return was[i] + ((up[i] ? 1 : 0) - was[i]) * q; }
+    /** How far a tile is picked up, from 0 to 1. It rises quickly and settles gently, and goes back down the same way. */
+    final float lift(int i, boolean chosen, long now) { if (chosen != up[i]) { was[i] = lifted(i, now); up[i] = chosen; since[i] = now; } if (now - since[i] < LIFT) postInvalidateOnAnimation(); return lifted(i, now); }
     final Anim anim(char kind, int ms) { Anim a = new Anim(); a.kind = kind; a.ms = ms; a.t0 = SystemClock.uptimeMillis(); anims.add(a); invalidate(); return a; }
     /** Two equal tiles at these places come together and fade. */
     final void meet(float[] a, float[] b, int face) { Anim m = anim('m', 620); boolean turn = a[0] > b[0]; m.a = turn ? b : a; m.b = turn ? a : b; m.face = face; }
