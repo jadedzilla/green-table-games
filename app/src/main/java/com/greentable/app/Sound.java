@@ -12,7 +12,8 @@ import java.util.concurrent.Executors;
 public final class Sound {
     private static final int RATE = 44100;
     /** A sound is a list of notes, each: pitch, start, length, loudness, 1 for a softer-edged triangle wave, 2 for a rush of noise, duller the lower its pitch, 3 for cardboard scraping over cardboard, higher for its surface and lower for the hollow box, 4 for a rush that swells and dies away. */
-    public static final double[][] PICK = {{620, 0, .09, .12, 1}}, CLICK = {{3200, 0, .018, .16, 2}, {880, 0, .035, .16, 1}, {240, 0, .06, .26, 0}}, SLIDE = {{1500, 0, .23, .12, 3}, {480, 0, .24, .17, 3}, {700, 0, .3, .07, 4}, {220, .01, .29, .105, 4}, {105, .205, .11, .15, 0}, {170, .21, .09, .16, 0}, {265, .21, .055, .08, 1}, {900, .21, .04, .08, 2}},
+    public static final double[][] DROP = {{330, 0, .08, .14, 1}, {494, .04, .1, .1, 1}}, SCORE = {{659, 0, .3, .16, 0}, {988, .09, .42, .16, 0}}, MIX = {{300, 0, .09, .1, 1}, {360, .05, .09, .1, 1}, {430, .1, .09, .1, 1}, {510, .15, .09, .1, 1}},
+        PICK = {{620, 0, .09, .12, 1}}, CLICK = {{3200, 0, .018, .16, 2}, {880, 0, .035, .16, 1}, {240, 0, .06, .26, 0}}, SLIDE = {{1500, 0, .23, .12, 3}, {480, 0, .24, .17, 3}, {700, 0, .3, .07, 4}, {220, .01, .29, .105, 4}, {105, .205, .11, .15, 0}, {170, .21, .09, .16, 0}, {265, .21, .055, .08, 1}, {900, .21, .04, .08, 2}},
         NO = {{150, 0, .14, .2, 1}},
         WIN = {{523, 0, .6, .18, 0}, {659, .11, .6, .18, 0}, {784, .22, .6, .18, 0}, {1047, .33, .6, .18, 0}, {1319, .44, .6, .18, 0}};
     private final Map<double[][], AudioTrack> tracks = new IdentityHashMap<>();

@@ -10,7 +10,6 @@ import com.greentable.app.Key;
 import com.greentable.app.Pen;
 import com.greentable.app.Sound;
 import com.greentable.app.Store;
-import java.util.Arrays;
 
 /** Green Table Catdoku. Keep this name and the save file's name: updates rely on them to find shortcuts and saved games. */
 public final class MainActivity extends GameActivity<Save.Game> {
@@ -18,13 +17,13 @@ public final class MainActivity extends GameActivity<Save.Game> {
     @Override protected Store store() { return save = new Save(getSharedPreferences("catdoku", MODE_PRIVATE)); }
 
     // ---------- home ----------
-    @Override protected View logo() {
+    @Override protected Art.Logo logo() {
         return new Art.Logo(this, "catdoku", 775.1f, new int[]{0xFFFF9AC9, 0xFFD64A92, 0xFF571039}, g -> { // the O is a cat
             g.fill(Pen.outline("catdoku-ears"), 0xFFF59AB8); g.fill(Pen.outline("catdoku-eyes"), Pen.INK); g.fill(Pen.outline("catdoku-shine"), 0xFFFFFFFE); g.fill(Pen.outline("catdoku-nose"), 0xFFE8557F); g.line(Pen.outline("catdoku-mouth"), Pen.INK, 4.5f); });
     }
-    private View fan(int... colors) { return fan(Arrays.toString(colors), 1, CatArt::tile, colors); }
+    private View fan(int... colors) { return fan("", 1, CatArt::tile, colors); }
     @Override protected View samples() { return fan(5, 2, 8, 6); }
-    @Override protected View heap() { return heap("", 1, 13, 7, 1, CatArt.KINDS, .1f, CatArt::tile); }
+    @Override protected View heap() { return heap("", 1, true, 13, 7, 1, CatArt.KINDS, .1f, 6, CatArt::tile); }
     private static boolean begun(Save.Game g, String key) { return g != null && g.key.equals(key) && !g.blank(); }
     @Override protected String[] mainButton() { int n = Rules.size(save.level); return new String[]{(begun(save.levelGame, "" + save.level) ? "Continue level " : "Play level ") + save.level, n + " by " + n + " squares"}; }
     @Override protected String dailyName() { return "puzzle"; }
@@ -50,7 +49,7 @@ public final class MainActivity extends GameActivity<Save.Game> {
 
     // ---------- help and settings ----------
     @Override protected void howTo() {
-        show(false, fan(5, 1, 7), "How to play", new String[]{"Place the cats so that there is one in every row, one in every column and one in every colour. Cats never touch, not even at the corners.", "Tap a square to cross it out, and tap again for a cat. Slide over squares to cross out several.",
+        show(false, fan(5, 1, 7), "How to play", new String[]{"Place the cats so that there is one in every row, one in every column and one in every color. Cats never touch, not even at the corners.", "Tap a square to cross it out, and tap again for a cat. Slide over squares to cross out several.",
             "No guessing is needed. A hint shows the next step and why; press Hint again to have it filled in."}, null, true, new Object[]{"Got it", null});
     }
     @Override protected void addSwitches(LinearLayout to) {

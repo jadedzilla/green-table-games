@@ -15,7 +15,7 @@ import java.util.function.DoubleSupplier;
 
 /**
  * The rules, scoring and computer players. Plain Java.
- * A tile is colour * 6 + shape, and there are three of each. Every line on the table is one colour in different shapes, or one shape in different colours.
+ * A tile is color * 6 + shape, and there are three of each. Every line on the table is one color in different shapes, or one shape in different colors.
  */
 final class Rules {
     static final int KINDS = 36, COPIES = 3, HAND = 6, EASY = 0, MEDIUM = 1, HARD = 2;

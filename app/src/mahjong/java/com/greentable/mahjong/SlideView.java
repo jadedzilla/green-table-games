@@ -3,7 +3,6 @@ package com.greentable.mahjong;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.os.SystemClock;
 import android.view.MotionEvent;
 import com.greentable.app.Pen;
 import com.greentable.app.Sound;
@@ -12,7 +11,8 @@ import java.util.List;
 
 /** The table for the sliding game. On a screen that is wider than it is high the grid is laid on its side: rows become columns, and the rules stay the same. */
 final class SlideView extends Table {
-    private static final int GOLD = 0xFFFFD23F, ORANGE = 0xFFFF7A1A, STAY = 120; // how long a tile must be lined up to match, in milliseconds
+    private static final int STAY = 120; // how long a tile must be lined up to match, in milliseconds
+    private static final float HIGH = .5f; // a held tile rises half as far as in the other game, so that it is plain where it lines up
     private Slide.Grid grid; private float ox, oy; private boolean turned;
     private int held = -1, way = -1, pointer; private float downX, downY; private double far; private int lined = -1; private long linedAt; // the tile under the finger, the direction it goes in how many places, and the place it is lined up with and since when
     private Slide.Move hint; private long hintAt, slideAt; private final float[] slideX, slideY, lifts; // where tiles are still sliding from, as an offset
@@ -41,7 +41,7 @@ final class SlideView extends Table {
         if (W == 0) return; float e = Math.min(ox, oy) > 0 ? Math.min(W * .13f, Math.min(ox, oy) - 2 * dp) : 0, r = W * .16f, x0 = ox + D, y0 = oy + D, x1 = x0 + across() * W, y1 = y0 + down() * H; // the board is where the tiles stand, below and to the right of their faces
         pen.setStyle(Paint.Style.FILL); pen.setColor(0x52041E14); c.drawRoundRect(x0 - e, y0 - e, x1 + e, y1 + e, r, r, pen); pen.setStyle(Paint.Style.STROKE); pen.setColor(0x80FDF8EC); pen.setStrokeWidth(1.5f * dp); c.drawRoundRect(x0 - e, y0 - e, x1 + e, y1 + e, r, r, pen);
         pen.setColor(0x70FDF8EC); pen.setStrokeWidth(1.25f * dp); for (int i = 0; i <= across(); i++) c.drawLine(x0 + i * W, y0, x0 + i * W, y1, pen); for (int i = 0; i <= down(); i++) c.drawLine(x0, y0 + i * H, x1, y0 + i * H, pen);
-        if (set == null || dealing) return; if (held >= 0) reach(c, held); pen.setStyle(Paint.Style.STROKE); long now = SystemClock.uptimeMillis(); int pad = TileArt.pad(W); Anim deal = null, shake = null; anims.removeIf(a -> now >= a.t0 + a.ms); for (Anim a : anims) if (a.kind == 'd') deal = a; else if (a.kind == 's') shake = a;
+        if (set == null || dealing) return; if (held >= 0) reach(c, held); pen.setStyle(Paint.Style.STROKE); long now = now(); int pad = TileArt.pad(W); Anim deal = null, shake = null; anims.removeIf(a -> now >= a.t0 + a.ms); for (Anim a : anims) if (a.kind == 'd') deal = a; else if (a.kind == 's') shake = a;
         List<Integer> order = new ArrayList<>(); float[][] p = new float[g.tiles.size()][]; for (int i = 0; i < p.length; i++) if (alive(i)) { p[i] = at(i, now); order.add(i); }
         order.sort((a, b) -> Float.compare(p[a][0] + p[a][1], p[b][0] + p[b][1])); tile.setColorFilter(null);
         for (int i : order) {
@@ -51,20 +51,19 @@ final class SlideView extends Table {
         }
         for (int i : order) if (lifts[i] > 0 && i != held) over(c, i, p, 0);
         if (held >= 0) { // the held tile is ringed, and so is the pair that would clear if it were let go here
-            int n = place(); int[] pair = n >= 0 ? grid.tryOut(held, Math.max(0, way), n) : null; if (pair != null) for (int i : pair) if (i != held) ring(c, p[i][0], p[i][1], GOLD, 1); over(c, held, p, pair != null ? GOLD : 0xFFF3B340);
+            int n = place(); int[] pair = n >= 0 ? grid.tryOut(held, Math.max(0, way), n) : null; if (pair != null) for (int i : pair) if (i != held) ring(c, p[i][0], p[i][1], YELLOW, 1); over(c, held, p, pair != null ? YELLOW : GOLD);
         } else if (hint != null) {
-            float a = now - hintAt < 2600 ? .55f + .45f * (float) Math.cos((now - hintAt) / 150.0) : 1; float[] f = p[hint.i], t = p[hint.j]; ring(c, f[0], f[1], ORANGE, a); ring(c, t[0], t[1], hint.n > 0 ? GOLD : ORANGE, a);
+            float a = flash(hintAt); float[] f = p[hint.i], t = p[hint.j]; ring(c, f[0], f[1], ORANGE, a); ring(c, t[0], t[1], hint.n > 0 ? YELLOW : ORANGE, a);
             if (hint.n > 0) { Rules.Tile q = g.tiles.get(hint.i); point(c, f, spot(q.x + Slide.DX[hint.d] * hint.n, q.y + Slide.DY[hint.d] * hint.n)); }
         }
         meeting(c, now); if (!anims.isEmpty() || hint != null && now - hintAt < 2700 || now - slideAt < 220) postInvalidateOnAnimation();
     }
-    private static final float HIGH = .5f; // a held tile rises half as far as in the other game, so that it is plain where it lines up
     /** Draws a tile that is held over the others, and leaves its place where it is seen. */
     private void over(Canvas c, int i, float[][] all, int ring) {
         float[] p = all[i]; List<float[]> front = new ArrayList<>(); for (float[] q : all) if (q != null && q != p && Math.abs(q[0] - p[0]) < 1.6f * W && Math.abs(q[1] - p[1]) < 1.6f * H && before(q[0] - p[0], q[1] - p[1])) front.add(q);
         raised(c, g.tiles.get(i).face, p[0], p[1], lifts[i], HIGH, ring, front, new ArrayList<>()); p[0] -= D * HIGH * LEFT * lifts[i]; p[1] -= D * HIGH * UP * lifts[i];
     }
-    /** Colours a square of the board. */
+    /** Colors a square of the board. */
     private void cell(Canvas c, int x, int y, int col) { float[] p = spot(x, y); pen.setStyle(Paint.Style.FILL); pen.setColor(col); c.drawRect(p[0] + D, p[1] + D, p[0] + D + W, p[1] + D + H, pen); }
     /** Lights up a tile's row and column, as far as it can slide each way. */
     private void reach(Canvas c, int i) {
@@ -81,13 +80,13 @@ final class SlideView extends Table {
     /** Lets go of the tile without playing it. */
     private void let() { held = way = lined = -1; far = 0; }
     /** Remembers where the tiles are, so that they slide from there to wherever they belong next. */
-    private float[][] before() { long now = SystemClock.uptimeMillis(); float[][] p = new float[g.tiles.size()][]; for (int i = 0; i < p.length; i++) p[i] = at(i, now); return p; }
-    private void slideFrom(float[][] p) { for (int i = 0; i < p.length; i++) { Rules.Tile t = g.tiles.get(i); float[] q = spot(t.x, t.y); slideX[i] = p[i][0] - q[0]; slideY[i] = p[i][1] - q[1]; } slideAt = SystemClock.uptimeMillis(); invalidate(); }
+    private float[][] before() { long now = now(); float[][] p = new float[g.tiles.size()][]; for (int i = 0; i < p.length; i++) p[i] = at(i, now); return p; }
+    private void slideFrom(float[][] p) { for (int i = 0; i < p.length; i++) { Rules.Tile t = g.tiles.get(i); float[] q = spot(t.x, t.y); slideX[i] = p[i][0] - q[0]; slideY[i] = p[i][1] - q[1]; } slideAt = now(); invalidate(); }
     /** The place the held tile is lined up with, give or take a third of one, or -1 between two. */
     private int near() { int n = (int) Math.round(far); return way >= 0 && n > 0 && Math.abs(n - far) <= .35 ? n : -1; }
     /** How many places the held tile goes when it is let go, or -1 if it clears nothing. A tile that has been slid must have been lined up for a moment: one that is only flicked past doesn't count. */
     private int place() {
-        if (way < 0) return grid.tryOut(held, 0, 0) != null ? 0 : -1; int n = near(); return n > 0 && SystemClock.uptimeMillis() - linedAt >= STAY && grid.tryOut(held, way, n) != null ? n : -1;
+        if (way < 0) return grid.tryOut(held, 0, 0) != null ? 0 : -1; int n = near(); return n > 0 && now() - linedAt >= STAY && grid.tryOut(held, way, n) != null ? n : -1;
     }
     private void down(float x, float y) {
         if (on.busy || set == null || dealing) return; hint = null; invalidate(); if (x < ox || y < oy) return; int a = (int) ((x - ox) / W), b = (int) ((y - oy) / H), q = turned ? b : a, r = turned ? a : b; if (!grid.in(q, r)) return;
@@ -96,7 +95,7 @@ final class SlideView extends Table {
     private void drag(float x, float y) {
         float mx = x - downX, my = y - downY; boolean side = way < 0 || far < .3 ? Math.abs(mx) > Math.abs(my) : (way < 2) != turned; // it may still turn off near its own place
         if (way < 0 && Math.hypot(mx, my) < 7 * dp) return; float m = side ? mx : my; way = (side != turned ? 0 : 2) + (m > 0 ? 1 : 0); far = Math.min(Math.abs(m) / (side ? W : H), grid.room(held, way)); invalidate();
-        int n = near(), k = n < 0 ? -1 : way * 100 + n; if (k != lined) { lined = k; linedAt = SystemClock.uptimeMillis(); if (k >= 0) postInvalidateDelayed(STAY + 5); }
+        int n = near(), k = n < 0 ? -1 : way * 100 + n; if (k != lined) { lined = k; linedAt = now(); if (k >= 0) postInvalidateDelayed(STAY + 5); }
     }
     private void drop() {
         int i = held, d = Math.max(0, way), n = place(), k = near(); boolean slid = way >= 0, quick = n < 0 && k > 0 && grid.tryOut(i, d, k) != null; float[][] p = before();
@@ -126,7 +125,7 @@ final class SlideView extends Table {
         hint = null; anims.clear(); slideFrom(p); on.moved(); on.play(Sound.PICK);
     }
     @Override void hint() {
-        if (on.busy || held >= 0) return; hint = Slide.hint(g.tiles, g.cols, g.rows, Math::random); if (hint == null) { check(); return; } hintAt = SystemClock.uptimeMillis(); on.play(Sound.PICK); invalidate();
+        if (on.busy || held >= 0) return; hint = Slide.hint(g.tiles, g.cols, g.rows, Math::random); if (hint == null) { check(); return; } hintAt = now(); on.play(Sound.PICK); invalidate();
     }
     @Override boolean shuffle() {
         if (on.busy || held >= 0) return false; g.undo.add(Slide.copy(g.tiles)); Slide.reshuffle(g.tiles, g.cols, g.rows, Math::random); hint = null; anims.clear(); on.moved(); dealt(); return true;

@@ -4,14 +4,14 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
 import com.greentable.app.Art;
 import com.greentable.app.Block;
-import com.greentable.app.Key;
+import com.greentable.app.Chips;
 import com.greentable.app.Pen;
 import com.greentable.app.Sound;
+import com.greentable.app.Surface;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -22,10 +22,9 @@ import java.util.stream.Collectors;
  * The table: scores along the top, the tiles played so far, and the player's own tiles in the rack.
  * It lies under the whole screen, so tiles can be dragged from the rack to the table. The view follows the game; a drag or pinch moves it by hand.
  */
-final class TableView extends View {
-    static final double[][] DROP = {{330, 0, .08, .14, 1}, {494, .04, .1, .1, 1}}, SCORE = {{659, 0, .3, .16, 0}, {988, .09, .42, .16, 0}}, SIX = {{523, 0, .14, .16, 1}, {587, .22, .14, .16, 1}, {659, .44, .14, .16, 1}, {784, .66, .14, .16, 1}, {880, .88, .14, .16, 1}, {1047, 1.1, .7, .17, 0}, {1319, 1.1, .7, .14, 0}, {1568, 1.1, .7, .11, 0}}, // a note for each tile
-        MIX = {{300, 0, .09, .1, 1}, {360, .05, .09, .1, 1}, {430, .1, .09, .1, 1}, {510, .15, .09, .1, 1}};
-    private static final int GOLD = 0xFFF3B340, ORANGE = 0xFFFF7A1A, CREAM = 0xFFFDF8EC, HIDDEN = -1;
+final class TableView extends Surface {
+    static final double[][] SIX = {{523, 0, .14, .16, 1}, {587, .22, .14, .16, 1}, {659, .44, .14, .16, 1}, {784, .66, .14, .16, 1}, {880, .88, .14, .16, 1}, {1047, 1.1, .7, .17, 0}, {1319, 1.1, .7, .14, 0}, {1568, 1.1, .7, .11, 0}}; // a note for each tile
+    private static final int HIDDEN = -1;
     private static final float FACE = .89f; // a tile's face, as a share of the space it has
 
     private static final int STEP = 220, POP = 680, FALL = 3400; // from one tile of a six to the next, how long each takes, and how long the confetti lasts
@@ -41,27 +40,23 @@ final class TableView extends View {
     private static final class Set { final float w; final boolean letters; final Bitmap[] pic = new Bitmap[Rules.KINDS + 1]; volatile boolean ready; Set(float w, boolean letters) { this.w = w; this.letters = letters; } }
     private static final List<Set> KEPT = new ArrayList<>();
 
-    private final MainActivity on; private final Save save; private final Rules.Game g; private final View stage, rack; private final float dp;
-    private RectF T = new RectF(), K = new RectF(); private final RectF B = new RectF(), box = new RectF(); private float chipH, hand, hx, hy; private int cols = 6; // hand: the space for one tile in the rack
+    private final MainActivity on; private final Save save; private final Rules.Game g; private final View stage, rack; private final Chips chips;
+    private RectF T = new RectF(), K = new RectF(); private final RectF B = new RectF(); private float hand, hx, hy; private int cols = 6; // hand: the space for one tile in the rack
     private float size, ox, oy, size0, ox0, oy0; private long camAt; private boolean held; // the view: space for one tile, and where 0, 0 is; then where the view is coming from
     private Set big, small; private final Map<Integer, Glide> flying = new HashMap<>(); private Glide[] slide = new Glide[Rules.HAND];
     private int sel = -1; private final List<Integer> picks = new ArrayList<>(); private boolean swapping, dealing; private List<Integer> spots = new ArrayList<>(); private Rules.Move hint; private long hintAt, shakeAt; private int shaken = -1;
     private int finger = -1; private float downX, downY, lastX, lastY, gap; private boolean moving, dragging, onRack; // the touch in progress
     private final List<Party> parties = new ArrayList<>();
-    private final Paint pic = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG), pen = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     TableView(MainActivity on, Save save, Rules.Game g, View stage, View rack) {
-        super(on); this.on = on; this.save = save; this.g = g; this.stage = stage; this.rack = rack; dp = getResources().getDisplayMetrics().density; setContentDescription("Table");
-        OnLayoutChangeListener l = (v, a, b, c, d, e, f, h, i) -> measure(); stage.addOnLayoutChangeListener(l); rack.addOnLayoutChangeListener(l);
+        super(on, "Table"); this.on = on; this.save = save; this.g = g; this.stage = stage; this.rack = rack; chips = new Chips(dp);
+        watch(this::measure, stage, rack);
     }
-    private static long now() { return SystemClock.uptimeMillis(); }
 
     // ---------- where things go ----------
-    private RectF area(View v) { int[] a = new int[2], b = new int[2]; v.getLocationInWindow(a); getLocationInWindow(b); float x = a[0] - b[0], y = a[1] - b[1]; return new RectF(x, y, x + v.getWidth(), y + v.getHeight()); }
     private void measure() {
         if (getWidth() == 0 || stage.getWidth() == 0 || rack.getWidth() == 0) return;
-        RectF t = area(stage), k = area(rack); if (t.equals(T) && k.equals(K)) return; T = t; K = k; boolean low = T.height() < 420 * dp; chipH = (low ? 38 : 56) * dp; float m = 10 * dp;
-        B.set(T.left, T.top + (low ? 8 * dp : 2 * dp) + chipH + 6 * dp, T.right, T.bottom);
+        RectF t = area(stage), k = area(rack); if (t.equals(T) && k.equals(K)) return; T = t; K = k; B.set(T.left, chip(0).bottom + 8 * dp, T.right, T.bottom);
         hand = 0; for (int c = 1; c <= 6; c++) { float s = Math.min(K.width() / c, K.height() / (float) ((Rules.HAND + c - 1) / c)); if (s > hand + .5f) { hand = s; cols = c; } }
         hand = (float) Math.floor(Math.min(hand, 118 * dp)); int rows = (Rules.HAND + cols - 1) / cols; hx = K.centerX() - cols * hand / 2; hy = K.centerY() - rows * hand / 2;
         big = set(hand); held = false; aim(false);
@@ -86,7 +81,7 @@ final class TableView extends View {
         List<Integer> look = g.placed.isEmpty() ? g.last : g.placed; float fx = 0, fy = 0; for (int a : look) { fx += Rules.x(a) + .5f; fy += Rules.y(a) + .5f; } if (look.isEmpty()) { fx = (x0 + x1 + 1) / 2f; fy = (y0 + y1 + 1) / 2f; } else { fx /= look.size(); fy /= look.size(); }
         go(s, middle(B.left, B.width(), x0 - 1.1f, x1 + 2.1f, fx, s), middle(B.top, B.height(), y0 - 1.1f, y1 + 2.1f, fy, s), smooth);
     }
-    /** Where 0 goes on one axis, so that from..to is centred, or if it doesn't fit, is seen around focus. */
+    /** Where 0 goes on one axis, so that from..to is centered, or if it doesn't fit, is seen around focus. */
     private static float middle(float start, float room, float from, float to, float focus, float s) {
         if ((to - from) * s <= room + 1) return start + room / 2 - (from + to) / 2 * s; return Math.max(start + room - to * s, Math.min(start - from * s, start + room / 2 - focus * s));
     }
@@ -121,10 +116,10 @@ final class TableView extends View {
     }
     /** A computer player's tiles, sent over from its score. */
     void lay(Rules.Move m) {
-        clear(); int who = g.turn; for (int i = 0; i < m.at.length; i++) { Rules.put(g, m.tiles[i], m.at[i]); float[] c = chip(who); flying.put(m.at[i], glide(c[0] + c[2] / 2, c[1], size * .5f, i * 220, 460)); } held = false; aim(true); invalidate();
+        clear(); int who = g.turn; for (int i = 0; i < m.at.length; i++) { Rules.put(g, m.tiles[i], m.at[i]); RectF c = chip(who); flying.put(m.at[i], glide(c.centerX(), c.top, size * .5f, i * 220, 460)); } held = false; aim(true); invalidate();
     }
     /** Slides the first tiles in, as soon as their pictures are ready. */
-    void dealt() { if (big == null || !big.ready) { dealing = true; return; } dealing = false; for (int i = 0; i < Rules.HAND; i++) slide[i] = glide(getWidth() + hand, rackAt(i)[1], hand, i * 70, 420); on.play(MIX); invalidate(); }
+    void dealt() { if (big == null || !big.ready) { dealing = true; return; } dealing = false; for (int i = 0; i < Rules.HAND; i++) slide[i] = glide(getWidth() + hand, rackAt(i)[1], hand, i * 70, 420); on.play(Sound.MIX); invalidate(); }
     /** Makes the tiles of a finished line pop one after another, with confetti from the last. */
     void six(List<Integer> line) {
         if (!held) see(Rules.ints(line)); Party p = new Party(); p.line = line; p.t0 = now(); parties.add(p);
@@ -154,29 +149,16 @@ final class TableView extends View {
         if (Math.abs(k - 1) < .02f) c.drawBitmap(b, Math.round(x), Math.round(y), pic); else { box.set(x, y, x + b.getWidth() * k, y + b.getHeight() * k); c.drawBitmap(b, null, box, pic); }
     }
     private void ring(Canvas c, float x, float y, float space, int color, float alpha) {
-        float face = space * FACE, off = (space - face * (1 + TileArt.DEPTH)) / 2, r = face * .14f, w = face * .06f; x += off; y += off; pen.setStyle(Paint.Style.STROKE); pen.setColor(Pen.INK); pen.setAlpha((int) (alpha * 255)); pen.setStrokeWidth(w * 1.7f); c.drawRoundRect(x, y, x + face, y + face, r, r, pen);
-        pen.setColor(color); pen.setAlpha((int) (alpha * 255)); pen.setStrokeWidth(w); c.drawRoundRect(x, y, x + face, y + face, r, r, pen);
+        float face = space * FACE, off = (space - face * (1 + TileArt.DEPTH)) / 2, r = face * .14f, w = face * .06f; x += off; y += off; ring(c, x, y, x + face, y + face, r, w, w * 1.7f, color, alpha);
     }
-    private void spot(Canvas c, float x, float y, float s) {
-        float m = s * .08f, r = s * .13f; pen.setStyle(Paint.Style.FILL); pen.setColor(CREAM); pen.setAlpha(96); c.drawRoundRect(x + m, y + m, x + s - m, y + s - m, r, r, pen); pen.setStyle(Paint.Style.STROKE); float line = Math.max(2 * dp, s * .035f); pen.setColor(Pen.INK); pen.setAlpha(150); pen.setStrokeWidth(line * 2); c.drawRoundRect(x + m, y + m, x + s - m, y + s - m, r, r, pen); pen.setColor(CREAM); pen.setStrokeWidth(line); c.drawRoundRect(x + m, y + m, x + s - m, y + s - m, r, r, pen);
-    }
-    /** x, y and width of a player's score. */
-    private float[] chip(int i) { int n = g.players.size(); float gap = 8 * dp, w = Math.min(210 * dp, (T.width() - 2 * 12 * dp - gap * (n - 1)) / n), x = T.centerX() - (n * w + (n - 1) * gap) / 2; return new float[]{x + i * (w + gap), B.top - 6 * dp - chipH, w}; }
-    private void chips(Canvas c) {
-        for (int i = 0; i < g.players.size(); i++) {
-            float[] a = chip(i); boolean on = i == g.turn && !g.over || g.over && Rules.winners(g).contains(i); float x = a[0], y = a[1], w = a[2], r = 13 * dp, line = 2.5f * dp;
-            pen.setStyle(Paint.Style.FILL); pen.setColor(Pen.INK); c.drawRoundRect(x, y, x + w, y + chipH, r, r, pen); pen.setColor(on ? GOLD : CREAM); c.drawRoundRect(x + line, y + line, x + w - line, y + chipH - line, r - line, r - line, pen);
-            String name = this.on.name(i), n = "" + g.players.get(i).score; pen.setColor(Key.DARK); pen.setTypeface(Pen.bold);
-            if (chipH < 50 * dp || w > 150 * dp) { float by = y + chipH / 2; pen.setTextAlign(Paint.Align.RIGHT); pen.setTextSize(Math.min(26 * dp, chipH * .55f)); c.drawText(n, x + w - 12 * dp, by + pen.getTextSize() * .35f, pen); float room = w - 30 * dp - pen.measureText(n); pen.setTextAlign(Paint.Align.LEFT); fit(name, 18 * dp, room); c.drawText(name, x + 12 * dp, by + pen.getTextSize() * .35f, pen); }
-            else { pen.setTextAlign(Paint.Align.CENTER); fit(name, 16 * dp, w - 12 * dp); c.drawText(name, x + w / 2, y + 21 * dp, pen); pen.setTextSize(24 * dp); c.drawText(n, x + w / 2, y + 45 * dp, pen); }
-        }
-    }
-    private void fit(String s, float size, float room) { pen.setTextSize(size); float w = pen.measureText(s); if (w > room) pen.setTextSize(size * room / w); }
+    private void spot(Canvas c, float x, float y, float s) { float m = s * .08f; space(c, x + m, y + m, x + s - m, y + s - m, s * .13f, Math.max(2 * dp, s * .035f)); }
+    private RectF chip(int i) { return chips.along(T, getWidth() > getHeight(), i, g.players.size()); }
+    private void chips(Canvas c) { for (int i = 0; i < g.players.size(); i++) chips.draw(c, chip(i), g.over ? Rules.winners(g).contains(i) : i == g.turn, null, 1, on.name(i), null, "" + g.players.get(i).score); }
 
     @Override protected void onDraw(Canvas c) {
         if (B.isEmpty()) return;
         long t = now(); float[] v = view(); float s = v[0]; flying.values().removeIf(f -> t >= f.t0 + f.ms); for (int i = 0; i < slide.length; i++) if (slide[i] != null && t >= slide[i].t0 + slide[i].ms) slide[i] = null; parties.removeIf(o -> t > o.t0 + 5 * STEP + POP + FALL);
-        boolean more = t < camAt + 320 || !flying.isEmpty() || !parties.isEmpty(); Rules.Player p = on.shown(); float glow = .6f + .4f * (float) Math.cos((t - hintAt) / 170.0);
+        boolean more = t < camAt + 320 || !flying.isEmpty() || !parties.isEmpty(); Rules.Player p = on.shown(); float glow = glow(hintAt);
         List<Integer> all = new ArrayList<>(g.table.keySet()); all.sort((a, b) -> Rules.x(a) + Rules.y(a) - Rules.x(b) - Rules.y(b));
         c.save(); c.clipRect(B);
         if (g.table.isEmpty() && spots.isEmpty()) spot(c, v[1], v[2], s);
@@ -217,7 +199,7 @@ final class TableView extends View {
     private void shake(int i) { on.play(Sound.NO); shaken = i; shakeAt = now(); invalidate(); }
     private void put(int at, boolean dropped) {
         int i = sel, tile = on.shown().hand.get(i); float[] a = rackAt(i); if (dropped) a = new float[]{lastX - hand / 2, lastY - hand * .8f}; float x = a[0], y = a[1];
-        keep(() -> Rules.put(g, tile, at)); flying.put(at, glide(x, y, hand, 0, dropped ? 120 : 260)); aim(true); on.play(DROP); on.moved();
+        keep(() -> Rules.put(g, tile, at)); flying.put(at, glide(x, y, hand, 0, dropped ? 120 : 260)); aim(true); on.play(Sound.DROP); on.moved();
     }
     /** The free square nearest to the tile being dragged, or -1 if it is over none. */
     private int near() {

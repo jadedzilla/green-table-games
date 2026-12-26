@@ -10,7 +10,6 @@ import com.greentable.app.Block;
 import com.greentable.app.Pen;
 import com.greentable.app.Sound;
 import com.greentable.versus.BoardView;
-import com.greentable.versus.Chips;
 import com.greentable.versus.MatchActivity;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,14 +23,14 @@ final class Board extends BoardView {
 
     Board(MatchActivity<?> on, Rules.Game g, boolean show, View stage, View rack) { super(on, g, stage, rack); this.g = g; this.show = show; }
     /** 0 and 1 are men, 2 and 3 kings. */
-    static Bitmap man(int kind, float w, boolean copy) {
+    static Bitmap piece(int kind, float w) {
         boolean red = kind % 2 == 0; Bitmap b = (red ? RED : IVORY).copy(w); Canvas c = new Canvas(b); Pen p = new Pen(c); float k = w / 100; c.translate(Block.pad(w), Block.pad(w)); c.scale(k, k); c.translate(-2.5f, -2.5f); int low = red ? 0xFF97261A : 0xFFCDB98C;
         Path ring = new Path(); ring.addCircle(50, 50, 34, Path.Direction.CW); p.line(ring, low, 4.5f); if (kind < 2) { Path in = new Path(); in.addCircle(50, 50, 20, Path.Direction.CW); p.line(in, low, 4.5f); } else { p.line(CROWN, Pen.INK, 7); p.fill(CROWN, 0xFFFFC928); } return b;
     }
-    @Override protected Bitmap man(int kind, float w) { return man(kind, w, true); }
+    @Override protected Bitmap man(int kind, float w) { return piece(kind, w); }
     private static int kind(int p) { return (p > 0 ? 0 : 1) + (Math.abs(p) == 2 ? 2 : 0); }
 
-    int make(int m) { clear(); was = g.board.clone(); path = Rules.path(was, m); taken = Rules.taken(was, m); g.play(m); at = now(); on.play(MatchActivity.DROP); invalidate(); return (path.length - 1) * HOP + 60; }
+    int make(int m) { clear(); was = g.board.clone(); path = Rules.path(was, m); taken = Rules.taken(was, m); g.play(m); at = now(); on.play(Sound.DROP); invalidate(); return (path.length - 1) * HOP + 60; }
     @Override public void clear() { sel = -1; can = new ArrayList<>(); if (at > 0 && path != null && now() - at > (path.length - 1) * HOP) was = null; super.clear(); }
     void refresh() { was = null; clear(); if (g.moves.isEmpty()) path = null; }
     void undone() { was = null; path = null; clear(); }
@@ -43,12 +42,12 @@ final class Board extends BoardView {
     @Override protected boolean pieces(Canvas c, long t, float glow) {
         boolean mine = on.mine(), moving = was != null && t < at + (path.length - 1) * HOP; if (!moving) was = null; int hops = moving ? (int) ((t - at) / HOP) : 99; int[] b = moving ? was : g.board; int hf = hint >= 0 ? Rules.from(hint) : -1; int[] hp = hint >= 0 ? Rules.path(g.board, hint) : new int[0];
         if (path != null && !moving) for (int q : new int[]{path[0], path[path.length - 1]}) { pen.setStyle(Paint.Style.FILL); pen.setColor(0x59FFD76A); c.drawRect(left(q), top(q), left(q) + s, top(q) + s, pen); } // the last move
-        if (mine && sel < 0 && hint < 0 && show) for (int m : g.open) ring(c, Rules.from(m), Chips.CREAM, .75f);
+        if (mine && sel < 0 && hint < 0 && show) for (int m : g.open) ring(c, Rules.from(m), CREAM, .75f);
         for (int q = 0; q < 64; q++) {
             if (b[q] == 0 || moving && q == path[0] || dragging && q == sel) continue; float alpha = 1; if (moving) for (int i = 0; i < taken.length; i++) if (taken[i] == q) alpha = Math.max(0, Math.min(1, 1.6f - 1.3f * (t - at - i * HOP) / HOP)); if (alpha > 0) piece(c, kind(b[q]), left(q) + s / 2, top(q) + s / 2, 1, q == sel ? 1.06f : 1, alpha);
         }
-        if (sel >= 0) { ring(c, sel, Chips.GOLD, 1); for (int m : can) { int[] p = Rules.path(g.board, m); for (int i = 1; i < p.length; i++) { boolean end = i == p.length - 1; pen.setStyle(Paint.Style.FILL); pen.setColor(end ? 0xE6FFF3C9 : 0x80FFF3C9); c.drawCircle(left(p[i]) + s / 2, top(p[i]) + s / 2, s * (end ? .19f : .11f), pen); } } }
-        if (mine && hf >= 0) { ring(c, hf, Chips.ORANGE, .4f + .6f * glow); for (int i = 1; i < hp.length; i++) { ring(c, hp[i], Chips.ORANGE, .4f + .6f * glow); if (i == hp.length - 1) piece(c, kind(g.board[hf]), left(hp[i]) + s / 2, top(hp[i]) + s / 2, 1, 1, .25f + .35f * glow); } }
+        if (sel >= 0) { ring(c, sel, GOLD, 1); for (int m : can) { int[] p = Rules.path(g.board, m); for (int i = 1; i < p.length; i++) { boolean end = i == p.length - 1; pen.setStyle(Paint.Style.FILL); pen.setColor(end ? 0xE6FFF3C9 : 0x80FFF3C9); c.drawCircle(left(p[i]) + s / 2, top(p[i]) + s / 2, s * (end ? .19f : .11f), pen); } } }
+        if (mine && hf >= 0) { ring(c, hf, ORANGE, .4f + .6f * glow); for (int i = 1; i < hp.length; i++) { ring(c, hp[i], ORANGE, .4f + .6f * glow); if (i == hp.length - 1) piece(c, kind(g.board[hf]), left(hp[i]) + s / 2, top(hp[i]) + s / 2, 1, 1, .25f + .35f * glow); } }
         if (moving) { int i = Math.min(hops, path.length - 2); float q = (t - at - i * (long) HOP) / (float) HOP, e = q * q * (3 - 2 * q), x = left(path[i]) + (left(path[i + 1]) - left(path[i])) * e, y = top(path[i]) + (top(path[i + 1]) - top(path[i])) * e; piece(c, kind(was[path[0]]), x + s / 2, y + s / 2, 1, 1 + (taken.length > 0 ? .22f : .08f) * (float) Math.sin(q * Math.PI), 1); }
         if (dragging && sel >= 0) piece(c, kind(g.board[sel]), x, y - s * .35f, 1, 1.15f, 1);
         return moving;

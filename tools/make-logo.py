@@ -1,5 +1,5 @@
 """Draws each game's logo into art/, and the one for all the games into logo.svg in the main folder. Only needed to change a logo (needs: pip install fonttools brotli shapely).
-Letters are Lilita One outlines, built like the game pieces: white face, coloured thickness, one ink line outside."""
+Letters are Lilita One outlines, built like the game pieces: white face, colored thickness, one ink line outside."""
 import math, pathlib, re
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.svgLib.path import parse_path
@@ -103,7 +103,7 @@ def logo(game, word, fade):
         if ch != " ": small += glyph(ch, T, c, y0 + h / 2 + T / 2 + bend(c), math.degrees(math.atan(2 * BEND * 1.6 * c / R ** 2)))
     half = max(total / 2, R + 38) + O + D + 9
     top = y0 - bend(R) - 4; bottom = BEND + D + O + 3
-    # the icons' fade, in the logo's own colour, stretched once across the whole word
+    # the icons' fade, in the logo's own color, stretched once across the whole word
     more = f'<radialGradient id="lg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(0 {n(-H*.62)}) scale({n(half*1.6)} {n(H*2.1)})">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in zip((0, .5, 1), fade)) + "</radialGradient>"
     more += f'<radialGradient id="lr" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(0 {n(y0+h/2)}) scale({n(R*1.6)} 110)">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in zip((0, .5, 1), GOLD)) + "</radialGradient>"  # and on the ribbon
     body = f'<path d="{data(wall)}" fill="url(#lg)"/><path d="{data(wall)}" fill="{INK}" opacity=".45"/><path d="{data(lit)}" fill="url(#lg)"/>'

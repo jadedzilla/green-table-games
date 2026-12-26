@@ -6,10 +6,10 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.DoubleSupplier;
 
-/** One cat in every row, every column and every colour, and no two cats touch, not even at the corners. Squares are numbered row by row. Plain Java. */
+/** One cat in every row, every column and every color, and no two cats touch, not even at the corners. Squares are numbered row by row. Plain Java. */
 final class Rules {
     static final int EMPTY = 0, CROSS = 1, CAT = 2;
-    /** A board: its size, each square's colour, and where the cats are, row by row. */
+    /** A board: its size, each square's color, and where the cats are, row by row. */
     static final class Board {
         final int n; final int[] color, cats;
         Board(int n, int[] color, int[] cats) { this.n = n; this.color = color; this.cats = cats; }
@@ -31,7 +31,7 @@ final class Rules {
         for (int i : Chance.mix(c, r)) { cats[row] = i; if (place(cats, row + 1, used | 1 << i, r)) return true; } return false;
     }
     private static int[] beside(int q, int n) { int[] o = new int[4]; int k = 0; if (q >= n) o[k++] = q - n; if (q % n > 0) o[k++] = q - 1; if (q % n < n - 1) o[k++] = q + 1; if (q < n * (n - 1)) o[k++] = q + n; return Arrays.copyOf(o, k); }
-    /** Every colour starts at a cat and spreads; some are kept small, which gives a way in. */
+    /** Every color starts at a cat and spreads; some are kept small, which gives a way in. */
     private static int[] grow(int[] cats, DoubleSupplier r) {
         int n = cats.length; int[] color = new int[n * n]; double[] push = new double[n]; Arrays.fill(color, -1); List<Integer> names = new ArrayList<>(); for (int i = 0; i < n; i++) names.add(i); Chance.mix(names, r); for (int i = 0; i < n; i++) { color[i * n + cats[i]] = names.get(i); push[i] = .15 + r.getAsDouble() * r.getAsDouble(); }
         for (int left = n * n - n; left > 0; ) {
@@ -40,7 +40,7 @@ final class Rules {
         }
         return color;
     }
-    /** Changes squares' colours until no other answer is left. */
+    /** Changes squares' colors until no other answer is left. */
     private static boolean settle(Board b, DoubleSupplier r) {
         int n = b.n; for (int t = 0; t < 60; t++) {
             int[] o = new int[n]; if (!other(b, o, 0, 0, 0)) return true; List<int[]> can = new ArrayList<>();
@@ -49,7 +49,7 @@ final class Rules {
         }
         return false;
     }
-    /** Does the square's colour stay in one piece without it? */
+    /** Does the square's color stay in one piece without it? */
     private static boolean whole(Board b, int q) {
         int n = b.n, c = b.color[q], all = 0, start = -1; for (int i = 0; i < n * n; i++) if (i != q && b.color[i] == c) { all++; start = i; } if (all == 0) return false;
         boolean[] seen = new boolean[n * n]; int[] todo = new int[n * n]; int k = 0, got = 0; todo[k++] = start; seen[start] = seen[q] = true; while (k > 0) { int p = todo[--k]; got++; for (int s : beside(p, n)) if (!seen[s] && b.color[s] == c) { seen[s] = true; todo[k++] = s; } } return got == all;
@@ -66,25 +66,25 @@ final class Rules {
         final boolean cat; final List<Integer> squares, why; final String text;
         Step(boolean cat, List<Integer> squares, List<Integer> why, String text) { this.cat = cat; this.squares = squares; this.why = why; this.text = text; }
     }
-    /** All rows, columns and colours, each as its squares, in that order. */
+    /** All rows, columns and colors, each as its squares, in that order. */
     static List<List<Integer>> groups(Board b) { int n = b.n; List<List<Integer>> g = new ArrayList<>(); for (int i = 0; i < 3 * n; i++) g.add(new ArrayList<>()); for (int q = 0; q < n * n; q++) { g.get(q / n).add(q); g.get(n + q % n).add(q); g.get(2 * n + b.color[q]).add(q); } return g; }
-    private static String kind(int group, int n) { return group < n ? "row" : group < 2 * n ? "column" : "colour"; }
+    private static String kind(int group, int n) { return group < n ? "row" : group < 2 * n ? "column" : "color"; }
     /** The easiest next step from what is on the board, or null. */
     static Step step(Board b, int[] marks) {
         int n = b.n; boolean[] free = new boolean[n * n]; for (int q = 0; q < n * n; q++) { free[q] = marks[q] == EMPTY; for (int p = 0; free[q] && p < n * n; p++) if (marks[p] == CAT && clash(b, p, q)) free[q] = false; }
         List<List<Integer>> all = groups(b), open = new ArrayList<>(); boolean[] done = new boolean[3 * n];
         for (int g = 0; g < 3 * n; g++) { List<Integer> o = new ArrayList<>(); for (int q : all.get(g)) { if (marks[q] == CAT) done[g] = true; if (free[q]) o.add(q); } open.add(o); }
         for (int g = 0; g < 3 * n; g++) { int k = (g + 2 * n) % (3 * n); if (!done[k] && open.get(k).size() == 1) return new Step(true, open.get(k), all.get(k), "There is only one place left for a cat in this " + kind(k, n)); }
-        // some colours that fit in as many rows or columns, or the other way about
+        // some colors that fit in as many rows or columns, or the other way about
         for (int size = 1; size <= (n + 1) / 2; size++) for (int way = 0; way < 4; way++) {
             boolean byColor = way < 2; int side = way % 2 * n, from = byColor ? 2 * n : side, to = byColor ? side : 2 * n; int[] mask = new int[n]; for (int i = 0; i < n; i++) if (!done[from + i]) for (int q : open.get(from + i)) mask[i] |= 1 << (byColor ? side == 0 ? q / n : q % n : b.color[q]);
             for (int set = 1; set < 1 << n; set++) {
                 if (Integer.bitCount(set) != size) continue; int hit = 0; boolean ok = true; for (int i = 0; i < n; i++) if ((set >> i & 1) != 0) { if (done[from + i]) ok = false; hit |= mask[i]; } if (!ok || Integer.bitCount(hit) != size) continue;
                 List<Integer> out = new ArrayList<>(), why = new ArrayList<>(); for (int i = 0; i < n; i++) if ((hit >> i & 1) != 0) for (int q : open.get(to + i)) if ((set >> (byColor ? b.color[q] : side == 0 ? q / n : q % n) & 1) == 0) out.add(q); if (out.isEmpty()) continue; for (int i = 0; i < n; i++) if ((set >> i & 1) != 0) why.addAll(open.get(from + i));
-                String line = side == 0 ? "row" : "column"; return new Step(false, out, why, byColor ? size == 1 ? "This colour's cat has to be in this " + line : "These " + size + " colours need these " + size + " " + line + "s to themselves" : size == 1 ? "This " + line + "'s cat has to be this colour" : "These " + size + " " + line + "s need these " + size + " colours to themselves");
+                String line = side == 0 ? "row" : "column"; return new Step(false, out, why, byColor ? size == 1 ? "This color's cat has to be in this " + line : "These " + size + " colors need these " + size + " " + line + "s to themselves" : size == 1 ? "This " + line + "'s cat has to be this color" : "These " + size + " " + line + "s need these " + size + " colors to themselves");
             }
         }
-        // a cat here would leave some row, column or colour without a place
+        // a cat here would leave some row, column or color without a place
         for (int i = 0; i < 3 * n; i++) { int g = (i + 2 * n) % (3 * n); if (done[g] || open.get(g).isEmpty()) continue; List<Integer> out = new ArrayList<>(); for (int q = 0; q < n * n; q++) if (free[q] && !open.get(g).contains(q)) { boolean every = true; for (int p : open.get(g)) if (!clash(b, p, q)) { every = false; break; } if (every) out.add(q); } if (!out.isEmpty()) return new Step(false, out, open.get(g), "A cat here would leave no place in this " + kind(g, n)); }
         return null;
     }

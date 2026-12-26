@@ -84,17 +84,17 @@ public abstract class Screen extends Activity {
     protected final boolean wide() { return root.getWidth() > root.getHeight(); }
     protected final boolean narrow() { return vw(100) <= 480; }
     protected final boolean low() { return vh(100) <= 480; }
-    /** The colour chosen in Settings. Light and dark green, offered up to 1.0.4, are now plain green. */
     /** Is the table made of wood? Then games are played on felt let into it. */
     protected final boolean wooden() { return look() == WOOD; }
     final View inlay(View... under) { return new Art.Inlay(this, FELT[0], under); }
-    /** The colour of words straight on the table: the wood is light, the felts are dark. */
+    /** The color of words straight on the table: the wood is light, the felts are dark. */
     private int words() { return look() == WOOD ? Key.BURNT : Key.PAPER; }
     /** Words straight on the table. On wood they get a soft light behind them, so that the grain doesn't run into them. */
     protected final TextView onTable(String s, float size, boolean bold) { TextView t = Key.text(this, s, size, bold, words()); if (wooden()) t.setShadowLayer(7 * dp, 0, 0, 0xE6FFE9C8); return t; }
     /** On the wooden table, makes the buttons that are on it wooden too. Call it once they are all in place. */
     protected final void carve() { if (wooden()) carve(screen); }
     private static void carve(ViewGroup g) { for (int i = 0; i < g.getChildCount(); i++) { View v = g.getChildAt(i); if (v instanceof Key) ((Key) v).wooden(); else if (v instanceof ViewGroup) { ((ViewGroup) v).setClipChildren(false); ((ViewGroup) v).setClipToPadding(false); carve((ViewGroup) v); } } }
+    /** Which of LOOKS is chosen in Settings. Light and dark green, offered up to 1.0.4, are now plain green. */
     private int look() { for (int i = 0; i < 4; i++) if (LOOKS[i][0].equals(save.look)) return i; return 0; }
     protected static final int FILL = ViewGroup.LayoutParams.MATCH_PARENT, WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
     protected final LinearLayout stack(boolean across) { LinearLayout l = new LinearLayout(this); l.setOrientation(across ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL); return l; }
@@ -167,9 +167,10 @@ public abstract class Screen extends Activity {
     protected final void settings() {
         show(false, null, "Settings", new String[0], () -> {
             LinearLayout b = stack(false); addSwitch(b, "Sound", null, save.sound, v -> save.sound = v); addSwitches(b); Key[] k = new Key[4];
-            for (int i = 0; i < 4; i++) { int n = i; k[i] = choice(LOOKS[i][1], null, look() == i, Key.Style.GREEN, () -> { save.look = LOOKS[n][0]; save.save(); rebuild(); }).hue(FELT[i]); if (i == WOOD) k[i].grained(); // each in the colour it gives the table, with a tick on the one in use
+            for (int i = 0; i < 4; i++) { int n = i; k[i] = choice(LOOKS[i][1], null, look() == i, Key.Style.GREEN, () -> { save.look = LOOKS[n][0]; save.save(); rebuild(); }).hue(FELT[i]); if (i == WOOD) k[i].grained(); // each in the color it gives the table, with a tick on the one in use
                 if (look() == i) { k[i].setOrientation(LinearLayout.HORIZONTAL); k[i].icon(Art.Icon.DONE); k[i].gap(k[i].title, 6, 0); k[i].setContentDescription(LOOKS[i][1] + ", in use"); } }
-            if (low()) add(b, across(10, k), FILL, WRAP, 8); else { add(b, across(10, k[0], k[1]), FILL, WRAP, 14); add(b, across(10, k[2], k[3]), FILL, WRAP, 6); }
+            TextView t = Key.text(this, "Table", low() ? 18 : 20, true, Key.DARK); t.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+            if (low()) add(b, across(10, t, k[0], k[1], k[2], k[3]), FILL, WRAP, 8); else { add(b, t, FILL, WRAP, 12); add(b, across(10, k[0], k[1]), FILL, WRAP, 8); add(b, across(10, k[2], k[3]), FILL, WRAP, 10); }
             return b;
         }, true, new Object[]{"Done", null});
     }
@@ -185,7 +186,7 @@ public abstract class Screen extends Activity {
     @Override public void onBackPressed() {
         if (dialog != null) { boolean leave = locked; close(); if (leave) leave(); } else if (inside()) leave(); else super.onBackPressed();
     }
-    /** The status and navigation bars stay in view, with the table's colour behind them. */
+    /** The status and navigation bars stay in view, with the table's color behind them. */
     private void bars() {
         int f = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
         if (look() == WOOD && dialog == null) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | (Build.VERSION.SDK_INT >= 29 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0); // dark signs on light wood; before Android 10 the bottom bar is dark itself

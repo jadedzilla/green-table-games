@@ -30,8 +30,8 @@ android {
         }
     }
     sourceSets {
-        // What the games between players share
-        ['reversi', 'checkers', 'dominoes', 'games'].each { game -> maybeCreate(game).java.srcDir 'src/versus/java' }
+        // What the games for several players share
+        ['sixes', 'reversi', 'checkers', 'dominoes', 'games'].each { game -> maybeCreate(game).java.srcDir 'src/versus/java' }
         // What the card games share
         ['solitaire', 'spider', 'games'].each { game -> maybeCreate(game).java.srcDir 'src/cards/java' }
         // Green Table Games is all of them in one app

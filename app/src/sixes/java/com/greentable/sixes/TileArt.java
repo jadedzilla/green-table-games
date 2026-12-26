@@ -6,7 +6,7 @@ import android.graphics.Path;
 import com.greentable.app.Block;
 import com.greentable.app.Pen;
 
-/** The 36 tiles: six plain shapes in six colours, carved into flat dark tiles. Face down they are bone. */
+/** The 36 tiles: six plain shapes in six colors, carved into flat dark tiles. Face down they are bone. */
 final class TileArt {
     static final float DEPTH = .05f;
     /** A rainbow: red, yellow, green, turquoise, blue and violet. No orange, which is hard to tell from red and yellow on a small tile. */

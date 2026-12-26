@@ -1,4 +1,4 @@
-"""Draws the apps' icons (res/drawable/ic_fg.xml, and ic_mono.xml for one-colour icons, which Android tints) in the games' own style: the same colours, edges, hard shadows and carving as TileArt and CardArt.
+"""Draws the apps' icons (res/drawable/ic_fg.xml, and ic_mono.xml for one-color icons, which Android tints) in the games' own style: the same colors, edges, hard shadows and carving as TileArt and CardArt.
 Only needed to change an icon (needs: pip install fonttools brotli skia-pathops)."""
 import math, pathlib
 import pathops
@@ -32,7 +32,7 @@ def lit(x, y, w, h, r, edge, rim, face):
     """A front with one flat shade along its lower right."""
     b = rect(x, y, w, h, r); return [fill(b, rim), fill(op(rect(x - 2 * edge, y - 2 * edge, w + edge, h + edge, r), b, PathOp.INTERSECTION), face)]
 def tile(x, y, w, h, near, far, rim, face, split, d=5, corner=.12):
-    """near and far: (right wall, bottom wall) colours of the layers behind the front, which meet at split."""
+    """near and far: (right wall, bottom wall) colors of the layers behind the front, which meet at split."""
     r, o = w * corner, 1.2; hull = sweep(x - o, y - o, w + 2 * o, h + 2 * o, r + o, 0, d); f = r * .29
     under = svg(f"M{x-9} {y+h-r}L{x+f} {y+h-f}L{x+w-f} {y+h-f}L{x+w-f+20} {y+h-f+20}L{x-9} {y+h+30}Z"); out = [fill(move(hull, w * .05, w * .05), SHADOW), fill(hull, INK)]
     for (a, b, (right, bottom)) in ((split * d, d, far), (0, split * d, near)): s = sweep(x, y, w, h, r, a, b); out += [fill(s, right), fill(op(s, under, PathOp.INTERSECTION), bottom)]
@@ -48,11 +48,11 @@ def turned(p, deg):
     """The same turn as tilt(), made in the outline itself so outlines can be cut from each other."""
     a = math.radians(deg); c, s = math.cos(a), math.sin(a); return p.transform(c, s, -s, c, 54 - 54 * c + 80 * s, 80 - 54 * s - 80 * c)
 def mono(game, back, front, sign, keep=None):
-    """One flat colour: the front (x, y, w, h, r) with the sign cut out, and the back showing behind it across a gap."""
+    """One flat color: the front (x, y, w, h, r) with the sign cut out, and the back showing behind it across a gap."""
     x, y, w, h, r = front; gap = 2.6; shape = op(rect(*front), sign, PathOp.DIFFERENCE)
     if keep: shape = op(shape, keep, PathOp.UNION)
     behind = op(turned(rect(*back), -14), turned(rect(x - gap, y - gap, w + 2 * gap, h + 2 * gap, r + gap), 10), PathOp.DIFFERENCE)
-    shape = turned(shape, 10); a, b = behind.bounds, shape.bounds; k = .78  # centred, since there are no thick edges to balance
+    shape = turned(shape, 10); a, b = behind.bounds, shape.bounds; k = .78  # centered, since there are no thick edges to balance
     icon(game, [fill(move(q, 54 - k * (min(a[0], b[0]) + max(a[2], b[2])) / 2, 54 - k * (min(a[1], b[1]) + max(a[3], b[3])) / 2, k), "#FFFFFF") for q in (behind, shape)], "ic_mono")
 # How far each drawing's middle is from the icon's, right and down, and its size after centring. The middle is halfway between that of the box
 # and that of the smallest circle around it, so it looks right in round and square icons; soft shadows don't count

@@ -6,12 +6,11 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
 import com.greentable.app.Art;
-import com.greentable.app.Pen;
 import com.greentable.app.Sound;
+import com.greentable.app.Surface;
 import com.greentable.cards.CardArt;
 import com.greentable.solitaire.Rules.Card;
 import com.greentable.solitaire.Rules.Step;
@@ -21,10 +20,10 @@ import java.util.List;
 import java.util.function.IntUnaryOperator;
 
 /** The table: works out where every card belongs, glides them there, and turns taps and drags into moves. The pack, the open cards and the four homes are in a row above the seven columns, or at both sides of them on a screen held sideways, where height is short. */
-final class TableView extends View {
+final class TableView extends Surface {
     /** How slowly cards move: 1 is brisk, 2 takes twice as long. */
     static final double PACE = 1.6;
-    private static final double[][] DROP = {{330, 0, .08, .14, 1}, {494, .04, .1, .1, 1}}, FLIP = {{420, 0, .06, .1, 1}}, DEAL = new double[10][], UP[] = new double[13][][];
+    private static final double[][] FLIP = {{420, 0, .06, .1, 1}}, DEAL = new double[10][], UP[] = new double[13][][];
     static { for (int i = 0; i < 10; i++) DEAL[i] = new double[]{300 + i * 18, i * .045 * PACE, .07, .09, 1}; int[] scale = {0, 2, 4, 5, 7, 9, 11}; for (int i = 0; i < 13; i++) { double f = 392 * Math.pow(2, i / 7 + scale[i % 7] / 12.0); UP[i] = new double[][]{{f, 0, .3, .13, 0}, {f * 2, .02, .2, .05, 0}}; } } // a step up the scale for each rank
 
     /** Where a card is, or is going, and how far up its pile it lies. */
@@ -35,23 +34,21 @@ final class TableView extends View {
     /** Card pictures of one size: 0 is the back. Kept between games, so coming back to a table is instant. */
     private static final class Set { final float w; final boolean four; Bitmap[] face; Set(float w, boolean four) { this.w = w; this.four = four; } }
 
-    private final Save save; private final Rules.Game g; private final MainActivity on; private final View stage; private final float dp;
+    private final Save save; private final Rules.Game g; private final MainActivity on; private final View stage; 
     private RectF T = new RectF(); private final float[] colX = new float[7]; private float W, H, topY, colY, packX, homeX, homeStep; private boolean sides;
     private final Spot[] spots = new Spot[52]; private final Glide[] glides = new Glide[52]; private final boolean[] up = new boolean[52];
     private static Set kept; private Set set; private boolean dealing; private Drag drag; private long hintAt, shakeAt; private boolean[] shaking; private Rules.Idea hint; private boolean hintDraw;
-    private final Paint pic = new Paint(Paint.FILTER_BITMAP_FLAG), pen = new Paint(Paint.ANTI_ALIAS_FLAG); private final RectF box = new RectF();
 
     TableView(MainActivity on, Save save, Rules.Game g, View stage) {
-        super(on); this.on = on; this.save = save; this.g = g; this.stage = stage; dp = getResources().getDisplayMetrics().density; setContentDescription("Card table");
-        stage.addOnLayoutChangeListener((v, a, b, c, d, e, f, h, i) -> measure());
+        super(on, "Card table"); this.on = on; this.save = save; this.g = g; this.stage = stage;
+        watch(this::measure, stage);
     }
-    private static long now() { return SystemClock.uptimeMillis(); }
     private boolean ready() { return set != null && !dealing; }
 
     // ---------- where things go ----------
     private void measure() {
-        if (getWidth() == 0 || stage.getWidth() == 0) return; int[] a = new int[2], b = new int[2]; stage.getLocationInWindow(a); getLocationInWindow(b); float x = a[0] - b[0], y = a[1] - b[1];
-        RectF t = new RectF(x, y, x + stage.getWidth(), y + stage.getHeight()); if (t.equals(T)) return; T = t; float m = (T.width() < 600 * dp ? 5 : 14) * dp, room = T.width() - 2 * m;
+        if (getWidth() == 0 || stage.getWidth() == 0) return;
+        RectF t = area(stage); if (t.equals(T)) return; T = t; float m = (T.width() < 600 * dp ? 5 : 14) * dp, room = T.width() - 2 * m;
         sides = T.width() > T.height() * 1.2f; float edge = (T.height() < 480 * dp ? 6 : 10) * dp; topY = T.top + edge;
         W = Math.max(8, (float) Math.floor(sides ? Math.min(room / 9.9f, (T.height() - 2 * edge) / (4 * CardArt.RATIO + .24f)) : Math.min(Math.min(room / 7.42f, T.height() / 4.5f), 130 * dp))); H = W * CardArt.RATIO; colY = sides ? topY : topY + H + W * .2f;
         float step = Math.min(W * 1.22f, (room - W - (sides ? W * 2.7f : 0)) / 6), x0 = T.left + (T.width() - step * 6 - W) / 2; packX = x0 - W * 1.35f; homeX = x0 + step * 6 + W * 1.35f; homeStep = (T.height() - 2 * edge - H) / 3; for (int i = 0; i < 7; i++) colX[i] = x0 + i * step;
@@ -114,10 +111,7 @@ final class TableView extends View {
             double e = Math.toRadians(-50); float px = cx + a * (float) Math.cos(e), py = cy + a * (float) Math.sin(e), q = W * .13f; c.drawLine(px, py, px - q * 1.05f, py - q * .15f, pen); c.drawLine(px, py, px + q * .1f, py - q * 1.05f, pen); pen.setStrokeCap(Paint.Cap.BUTT);
         }
     }
-    private void ring(Canvas c, float x, float y, float h, int col, float alpha) {
-        float r = W * .1f, line = W * .07f; box.set(x, y, x + W, y + h); pen.setStyle(Paint.Style.STROKE); pen.setColor(Pen.INK); pen.setAlpha((int) (alpha * 255)); pen.setStrokeWidth(line * 1.6f); c.drawRoundRect(box, r, r, pen);
-        pen.setColor(col); pen.setAlpha((int) (alpha * 255)); pen.setStrokeWidth(line); c.drawRoundRect(box, r, r, pen);
-    }
+    private void ring(Canvas c, float x, float y, float h, int col, float alpha) { ring(c, x, y, x + W, y + h, W * .1f, W * .07f, W * .112f, col, alpha); }
     private void paint(Canvas c, Card k, Spot p, long t) {
         Glide v = glides[k.id]; float turn = 1; boolean face = k.up; if (v != null && v.flip) { double q = t <= v.t0 ? 0 : Math.min(1, (t - v.t0) / v.ms); turn = (float) Math.max(.04, Math.abs(1 - 2 * q)); if (q < .5) face = !face; }
         Bitmap b = set.face[face ? 1 + k.id : 0]; float pad = CardArt.pad(W), w = b.getWidth(), x = p.x - pad, y = p.y - pad;
@@ -131,11 +125,11 @@ final class TableView extends View {
             List<Card> rest = new ArrayList<>(); for (Card k : g.piles.get(i)) { if (drag != null && drag.on && drag.cards.contains(k)) continue; if (going(glides[k.id], t) && glides[k.id].far) fly.add(k); else rest.add(k); }
             for (int j = Rules.column(i) ? 0 : Math.max(0, rest.size() - (i == Rules.OPEN ? 4 : 1)); j < rest.size(); j++) paint(c, rest.get(j), shown(rest.get(j).id, t), t);
         }
-        float a = t - hintAt < 2600 ? .55f + .45f * (float) Math.cos((t - hintAt) / 150.0) : 1;
-        if (hintDraw) ring(c, pileX(Rules.PACK), topY, H, 0xFFFF7A1A, a);
+        float a = flash(hintAt);
+        if (hintDraw) ring(c, pileX(Rules.PACK), topY, H, ORANGE, a);
         else if (hint != null) {
-            List<Card> f = g.piles.get(hint.f), d = g.piles.get(hint.t); Spot s = spots[f.get(f.size() - hint.n).id]; ring(c, s.x, s.y, spots[last(f).id].y - s.y + H, 0xFFFF7A1A, a);
-            ring(c, pileX(hint.t), d.isEmpty() ? pileY(hint.t) : spots[last(d).id].y, H, 0xFFFFD23F, a);
+            List<Card> f = g.piles.get(hint.f), d = g.piles.get(hint.t); Spot s = spots[f.get(f.size() - hint.n).id]; ring(c, s.x, s.y, spots[last(f).id].y - s.y + H, ORANGE, a);
+            ring(c, pileX(hint.t), d.isEmpty() ? pileY(hint.t) : spots[last(d).id].y, H, YELLOW, a);
         }
         fly.sort((p, q) -> spots[p.id].order - spots[q.id].order); for (Card k : fly) paint(c, k, shown(k.id, t), t);
         if (drag != null && drag.on) for (int j = 0; j < drag.n; j++) paint(c, drag.cards.get(j), new Spot(drag.x - drag.dx, drag.y - drag.dy + drag.off[j], j), t);
@@ -146,7 +140,7 @@ final class TableView extends View {
 
     // ---------- playing ----------
     private void noHint() { hint = null; hintDraw = false; invalidate(); }
-    private void sound(Step s) { on.play(Rules.isHome(s.to) ? UP[g.piles.get(s.to).size() - 1] : s.from >= Rules.OPEN && s.to >= Rules.OPEN ? FLIP : DROP); }
+    private void sound(Step s) { on.play(Rules.isHome(s.to) ? UP[g.piles.get(s.to).size() - 1] : s.from >= Rules.OPEN && s.to >= Rules.OPEN ? FLIP : Sound.DROP); }
     /** After any move: glide the cards, then look for a win, an open end or a dead one. */
     private void after(Step s) {
         List<Card> d = g.piles.get(s.to); int[] delay = new int[52]; if (s.to == Rules.OPEN) for (int i = 0; i < s.n; i++) delay[d.get(d.size() - s.n + i).id] = i * 90; sound(s); settle(230, id -> delay[id]);

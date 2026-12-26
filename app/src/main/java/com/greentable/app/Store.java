@@ -13,7 +13,7 @@ import org.json.JSONObject;
 public abstract class Store {
     public String look = "green", lastDaily = ""; public boolean sound = true, dim = true, seen; public int streak;
     private final SharedPreferences prefs; private static SharedPreferences common;
-    /** In the app with all the games, the table's colour and the sound are the same everywhere and kept here. */
+    /** In the app with all the games, the table's color and the sound are the same everywhere and kept here. */
     static void common(SharedPreferences p) { common = p; }
 
     protected Store(SharedPreferences p) { prefs = p; }

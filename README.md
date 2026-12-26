@@ -11,11 +11,11 @@ I got mad seeing my grandmother get 12 "YOUR CREDIT CARD IS BEING STOLEN AND YOU
 - Solitaire: the classic one, drawing one card or three
 - Spider: solitaire with two packs
 - Mahjong: Classic, with stacked tiles, or Slide, where tiles slide on a flat board to meet their match
-- Sixes: line up tiles by colour or shape, against the computer or each other on one device
+- Sixes: line up tiles by color or shape, against the computer or each other on one device
 - Dominoes, for two to four players
 - Checkers
 - Reversi
-- Catdoku: find every cat its place, one to a row, a column and a colour
+- Catdoku: find every cat its place, one to a row, a column and a color
 - Green Table Games: all of these in one app, with a menu
 
 ## Where things are

@@ -8,12 +8,11 @@ import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.RectF;
-import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
 import com.greentable.app.Art;
-import com.greentable.app.Pen;
 import com.greentable.app.Sound;
+import com.greentable.app.Surface;
 import com.greentable.cards.CardArt;
 import com.greentable.spider.Rules.Card;
 import com.greentable.spider.Rules.Step;
@@ -23,10 +22,10 @@ import java.util.List;
 import java.util.function.IntUnaryOperator;
 
 /** The table: works out where every card belongs, glides them there, and turns taps and drags into moves. It lies under the whole screen, so cards can fly between the columns and the pack. */
-final class TableView extends View {
+final class TableView extends Surface {
     /** How slowly cards move: 1 is brisk, 2 takes twice as long. */
     static final double PACE = 1.8;
-    static final double[][] DROP = {{330, 0, .08, .14, 1}, {494, .04, .1, .1, 1}}, SUIT = new double[4][], DEAL = new double[10][];
+    static final double[][] SUIT = new double[4][], DEAL = new double[10][];
     static { double[] f = {659, 784, 988, 1319}; for (int i = 0; i < 4; i++) SUIT[i] = new double[]{f[i], (.16 + i * .09) * PACE, .5, .18, 0}; for (int i = 0; i < 10; i++) DEAL[i] = new double[]{300 + i * 18, i * .045 * PACE, .07, .09, 1}; }
 
     /** Where a card is, or is going. Smaller cards lie in the pack and the finished runs. */
@@ -41,27 +40,25 @@ final class TableView extends View {
     private enum Rack { ROW(8, 11.05f, 1.42f), BESIDE(4, 6.65f, 2.94f), BELOW(4, 4.3f, 4.6f); final int per; final float across, down; Rack(int per, float across, float down) { this.per = per; this.across = across; this.down = down; } }
     private Rack layout = Rack.ROW;
 
-    private final Save save; private final Rules.Game g; private final MainActivity on; private final View stage, rack; private final float dp;
+    private final Save save; private final Rules.Game g; private final MainActivity on; private final View stage, rack; 
     private RectF T = new RectF(), K = new RectF(); private final float[] colX = new float[10]; private float W, H, mini;
     private final Spot[] spots = new Spot[104]; private final Glide[] glides = new Glide[104]; private final boolean[] up = new boolean[104], blocked = new boolean[104];
     private static Set kept; private Set set; private boolean dealing; private Drag drag; private long hintAt, shakeAt; private boolean[] shaking; private Rules.Idea hint; private boolean hintDeal;
-    private final Paint pic = new Paint(Paint.FILTER_BITMAP_FLAG), pen = new Paint(Paint.ANTI_ALIAS_FLAG); private final RectF box = new RectF();
     private final PorterDuffColorFilter shade = new PorterDuffColorFilter(0x4D0A1E22, PorterDuff.Mode.SRC_ATOP);
 
     TableView(MainActivity on, Save save, Rules.Game g, View stage, View rack) {
-        super(on); this.on = on; this.save = save; this.g = g; this.stage = stage; this.rack = rack; dp = getResources().getDisplayMetrics().density; setContentDescription("Card table");
-        OnLayoutChangeListener l = (v, a, b, c, d, e, f, h, i) -> measure(); stage.addOnLayoutChangeListener(l); rack.addOnLayoutChangeListener(l);
+        super(on, "Card table"); this.on = on; this.save = save; this.g = g; this.stage = stage; this.rack = rack;
+        watch(this::measure, stage, rack);
     }
-    private static long now() { return SystemClock.uptimeMillis(); }
     private boolean ready() { return set != null && !dealing; }
 
     // ---------- where things go ----------
-    private RectF area(View v) { int[] a = new int[2], b = new int[2]; v.getLocationInWindow(a); getLocationInWindow(b); float x = a[0] - b[0], y = a[1] - b[1]; return new RectF(x, y, x + v.getWidth(), y + v.getHeight()); }
-    private float margin() { return (T.width() < 600 * dp ? 5 : 12) * dp; }
+    /** Room above the cards. */
+    private float margin() { return (T.height() < 480 * dp ? 6 : 10) * dp; }
     private void measure() {
         if (getWidth() == 0 || stage.getWidth() == 0 || rack.getWidth() == 0) return;
         RectF t = area(stage), k = area(rack); if (t.equals(T) && k.equals(K)) return; T = t; K = k;
-        float m = (T.width() < 600 * dp ? 4 : 12) * dp, room = T.width() - 2 * m;
+        float m = (T.width() < 600 * dp ? 5 : 14) * dp, room = T.width() - 2 * m;
         W = Math.max(8, (float) Math.floor(Math.min(Math.min(room / 10.63f, T.height() / 4.6f), 130 * dp))); H = W * CardArt.RATIO;
         float step = Math.min(W * 1.3f, (room - W) / 9), x0 = T.left + (T.width() - step * 9 - W) / 2; for (int i = 0; i < 10; i++) colX[i] = x0 + i * step;
         float most = 0; for (Rack r : Rack.values()) { float size = Math.min(K.width() / r.across, (K.height() - 6 * dp) / r.down); if (size > most) { most = size; layout = r; } }
@@ -126,12 +123,9 @@ final class TableView extends View {
     // ---------- drawing ----------
     private void slot(Canvas c, float x, float y, float w, float alpha) {
         float r = w * .1f; box.set(x, y, x + w, y + w * CardArt.RATIO); pen.setStyle(Paint.Style.FILL); pen.setColor(0xFF041E14); pen.setAlpha(Math.round(alpha * 140)); c.drawRoundRect(box, r, r, pen);
-        pen.setStyle(Paint.Style.STROKE); pen.setColor(0xFFFDF8EC); pen.setAlpha(Math.round(alpha * 255)); pen.setStrokeWidth(Math.max(1, 1.5f * dp)); c.drawRoundRect(box, r, r, pen);
+        pen.setStyle(Paint.Style.STROKE); pen.setColor(CREAM); pen.setAlpha(Math.round(alpha * 255)); pen.setStrokeWidth(Math.max(1, 1.5f * dp)); c.drawRoundRect(box, r, r, pen);
     }
-    private void ring(Canvas c, float x, float y, float w, float h, int col, float alpha) {
-        float r = W * .1f, line = W * .07f; box.set(x, y, x + w, y + h); pen.setStyle(Paint.Style.STROKE); pen.setColor(Pen.INK); pen.setAlpha((int) (alpha * 255)); pen.setStrokeWidth(line * 1.6f); c.drawRoundRect(box, r, r, pen);
-        pen.setColor(col); pen.setAlpha((int) (alpha * 255)); pen.setStrokeWidth(line); c.drawRoundRect(box, r, r, pen);
-    }
+    private void ring(Canvas c, float x, float y, float w, float h, int col, float alpha) { ring(c, x, y, x + w, y + h, W * .1f, W * .07f, W * .112f, col, alpha); }
     private void paint(Canvas c, Card k, Spot p, long t, boolean plain) {
         Glide v = glides[k.id]; float turn = 1; boolean face = k.up; if (v != null && v.flip) { double q = t <= v.t0 ? 0 : Math.min(1, (t - v.t0) / v.ms); turn = (float) Math.max(.04, Math.abs(1 - 2 * q)); if (q < .5) face = !face; }
         Bitmap b = set.face[face ? face(k) : 0]; pic.setColorFilter(!plain && save.dim && blocked[k.id] && face ? shade : null); float s = p.scale, pad = CardArt.pad(W) * s, w = b.getWidth() * s, x = p.x - pad, y = p.y - pad;
@@ -148,11 +142,11 @@ final class TableView extends View {
         for (int i = 0; i < 8; i++) { float[] a = doneSpot(i); slot(c, a[0], a[1], W * mini, .4f); }
         if (!ready()) return;
         List<Card> fly = new ArrayList<>(); for (List<Card> p : g.stock) pile(c, p, true, t, fly); for (List<Card> p : g.done) pile(c, p, true, t, fly); for (List<Card> p : g.cols) pile(c, p, false, t, fly);
-        float a = t - hintAt < 2600 ? .55f + .45f * (float) Math.cos((t - hintAt) / 150.0) : 1;
-        if (hintDeal) { Spot s = spots[last(g.stock).get(0).id]; ring(c, s.x, s.y, W * mini, H * mini, 0xFFFF7A1A, a); }
+        float a = flash(hintAt);
+        if (hintDeal) { Spot s = spots[last(g.stock).get(0).id]; ring(c, s.x, s.y, W * mini, H * mini, ORANGE, a); }
         else if (hint != null) {
-            List<Card> f = g.cols.get(hint.f), d = g.cols.get(hint.t); Spot s = spots[f.get(f.size() - hint.n).id]; ring(c, s.x, s.y, W, spots[last(f).id].y - s.y + H, 0xFFFF7A1A, a);
-            ring(c, colX[hint.t], d.isEmpty() ? T.top + margin() : spots[last(d).id].y, W, H, 0xFFFFD23F, a);
+            List<Card> f = g.cols.get(hint.f), d = g.cols.get(hint.t); Spot s = spots[f.get(f.size() - hint.n).id]; ring(c, s.x, s.y, W, spots[last(f).id].y - s.y + H, ORANGE, a);
+            ring(c, colX[hint.t], d.isEmpty() ? T.top + margin() : spots[last(d).id].y, W, H, YELLOW, a);
         }
         // a finished run stacks up in the order the cards land
         fly.sort((p, q) -> { Glide u = glides[p.id], v = glides[q.id]; return u.t0 != v.t0 ? Long.compare(v.t0, u.t0) : spots[p.id].order - spots[q.id].order; });
@@ -171,7 +165,7 @@ final class TableView extends View {
         if (n > 0) { for (int i = 0; i < n; i++) { List<Card> p = g.done.get(g.done.size() - n + i); for (int j = 0; j < 13; j++) delay[p.get(j).id] = 160 + i * 200 + (12 - j) * 38; } settle(300, id -> delay[id]); on.play(SUIT); } else settle(230, id -> delay[id]);
         if (Rules.won(g)) { on.busy = true; on.won(); } else { on.moved(); if (g.stock.isEmpty() && !Rules.anyMove(g)) { on.busy = true; on.stuckSoon(); } }
     }
-    private void move(int f, int t, int n) { noHint(); Step s = Rules.move(g, f, t, n); if (s.swept.isEmpty()) on.play(DROP); after(s, new int[104]); }
+    private void move(int f, int t, int n) { noHint(); Step s = Rules.move(g, f, t, n); if (s.swept.isEmpty()) on.play(Sound.DROP); after(s, new int[104]); }
     void dealRow() {
         if (on.busy || !ready() || drag != null || g.stock.isEmpty()) return; noHint(); if (!Rules.canDeal(g)) { on.play(Sound.NO); on.toast("Put a card in every empty column first"); return; }
         int[] delay = new int[104]; List<Card> p = last(g.stock); for (int i = 0; i < 10; i++) delay[p.get(i).id] = i * 45; on.play(DEAL); after(Rules.dealRow(g), delay);

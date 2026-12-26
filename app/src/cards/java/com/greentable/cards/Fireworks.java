@@ -23,7 +23,7 @@ public final class Fireworks extends View {
     private static final int NIGHT = 0xDC03080E, STARS = 120, STEPS = 8; private static final float RISE = .95f, AIR = 2.3f; // seconds to climb; how much the air slows things
     private static final int BALL = 0, TWO = 1, WILLOW = 2, CRACKLE = 3;
     private static final int RED = 0xFFFF2A1A, GREEN = 0xFF22FF55, BLUE = 0xFF2E6BFF, PURPLE = 0xFFB030FF, GOLD = 0xFFFFA028, SILVER = 0xFFDCE6FF, CYAN = 0xFF20D8FF, PINK = 0xFFFF3C96;
-    /** Each rocket: when it sets off, where it bursts as a share of the width and height, how big, and its kind and two colours. */
+    /** Each rocket: when it sets off, where it bursts as a share of the width and height, how big, and its kind and two colors. */
     private static final float[][] PLAN = {{0, .32f, .3f, 1}, {.7f, .7f, .24f, .95f}, {1.35f, .45f, .42f, .85f}, {2.05f, .22f, .22f, 1}, {2.4f, .78f, .36f, 1}, {3.3f, .26f, .34f, 1}, {3.45f, .74f, .3f, 1}, {3.75f, .5f, .22f, 1.4f}, {6.7f, .22f, .15f, .9f}, {7.4f, .78f, .13f, .9f}, {8.1f, .5f, .11f, 1.1f}};
     private static final int[][] LOOK = {{BALL, RED, RED}, {TWO, BLUE, SILVER}, {CRACKLE, GOLD, SILVER}, {TWO, GREEN, PURPLE}, {BALL, PINK, GOLD}, {TWO, CYAN, RED}, {TWO, PURPLE, GREEN}, {WILLOW, GOLD, GOLD}, {BALL, BLUE, CYAN}, {TWO, RED, GOLD}, {WILLOW, GOLD, GOLD}};
     private static final double[][][] BANG = {bang(62, 520, false), bang(54, 430, false), bang(70, 620, false), bang(50, 480, true)};
@@ -40,7 +40,7 @@ public final class Fireworks extends View {
         for (int i = 0; i < PLAN.length; i++) {
             Shell q = shells[i] = new Shell(); q.x = PLAN[i][1] + rnd(.04f); q.y = PLAN[i][2] + rnd(.03f); q.r = PLAN[i][3]; q.lean = rnd(.09f); q.kind = LOOK[i][0]; q.a = LOOK[i][1]; q.b = LOOK[i][2];
             boolean w = q.kind == WILLOW; q.life = w ? 3.4f : q.kind == CRACKLE ? 2.3f : 2; q.fall = w ? .85f : .5f; q.trail = w ? 1.1f : q.kind == CRACKLE ? .55f : .3f;
-            for (int k = 0; k < STARS; k++) { // even over a ball, seen from the side; the last third of a two-coloured one is a smaller ball inside
+            for (int k = 0; k < STARS; k++) { // even over a ball, seen from the side; the last third of a two-colored one is a smaller ball inside
                 double z = 1 - 2 * (k + Math.random()) / STARS, turn = k * 2.39996 + Math.random() * .5, flat = Math.sqrt(1 - z * z), far = (inner(q, k) ? .48 : 1) * (.93 + Math.random() * .12); if (w) far *= .75 + Math.random() * .25;
                 q.dx[k] = (float) (Math.cos(turn) * flat * far); q.dy[k] = (float) (z * far); q.last[k] = .72f + .28f * (float) Math.random();
             }
@@ -107,14 +107,14 @@ public final class Fireworks extends View {
     // ---------- soft dots and streaks ----------
     private static float noise(int i) { i = i * 0x27D4EB2D ^ i >>> 15; i *= 0x85EBCA6B; i ^= i >>> 13; return (i & 0xFFFF) / 65535f; }
     private static int mix(int a, int b, float q) { int o = 0xFF; for (int k = 16; k >= 0; k -= 8) o = o << 8 | Math.round((a >> k & 255) + ((b >> k & 255) - (a >> k & 255)) * q); return o; }
-    /** A colour at this brightness, whiter the hotter it is. */
+    /** A color at this brightness, whiter the hotter it is. */
     private static int tint(int color, float bright, float hot) { return Math.round(255 * Math.max(0, Math.min(1, bright))) << 24 | mix(color, Color.WHITE, Math.min(1, hot)) & 0xFFFFFF; }
     private void corner(float x, float y, float u, float v, int color) { at[n] = x; at[n + 1] = y; tex[n] = u; tex[n + 1] = v; tint[n / 2] = color; n += 2; }
     private void room() { if (n + 12 <= at.length) return; int m = at.length * 2; at = java.util.Arrays.copyOf(at, m); tex = java.util.Arrays.copyOf(tex, m); tint = java.util.Arrays.copyOf(tint, m); }
     private void dot(float x, float y, float r, int color) {
         if (color >>> 24 == 0) return; room(); corner(x - r, y - r, 0, 0, color); corner(x + r, y - r, 64, 0, color); corner(x - r, y + r, 0, 64, color); corner(x + r, y - r, 64, 0, color); corner(x + r, y + r, 64, 64, color); corner(x - r, y + r, 0, 64, color);
     }
-    /** A soft line from one place and colour to another. r: half its width, faint edges included. */
+    /** A soft line from one place and color to another. r: half its width, faint edges included. */
     private void streak(float x0, float y0, float x1, float y1, float r, int from, int to) {
         float ex = x1 - x0, ey = y1 - y0, l = (float) Math.hypot(ex, ey); if (l < .01f || (from | to) >>> 24 == 0) return; room(); float px = -ey / l * r, py = ex / l * r;
         corner(x0 + px, y0 + py, 29, 0, from); corner(x0 - px, y0 - py, 29, 64, from); corner(x1 + px, y1 + py, 34, 0, to); corner(x0 - px, y0 - py, 29, 64, from); corner(x1 - px, y1 - py, 34, 64, to); corner(x1 + px, y1 + py, 34, 0, to); // the picture is as good as even between 29 and 34, and a stretch of no width would not be drawn

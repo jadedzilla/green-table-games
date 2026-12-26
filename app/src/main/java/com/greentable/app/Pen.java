@@ -23,13 +23,13 @@ import java.util.regex.Pattern;
 public final class Pen {
     public static final int INK = 0xFF10231D;
     public static Typeface regular, bold;
-    private static final Map<String, Path> outlines = new ConcurrentHashMap<>(); private static final Set<String> loaded = new HashSet<>();
+    private static final Map<String, String> drawn = new ConcurrentHashMap<>(); private static final Map<String, Path> outlines = new ConcurrentHashMap<>(); private static final Set<String> loaded = new HashSet<>();
 
-    /** Reads the fonts and this game's outlines, which are named after it, once each. */
+    /** Reads the fonts and the text of this game's outlines, which are named after it, once each. */
     static synchronized void load(AssetManager a, String game) {
         if (regular == null) { bold = Typeface.createFromAsset(a, "bold.ttf"); regular = Typeface.createFromAsset(a, "regular.ttf"); } if (!loaded.add(game)) return;
         try (BufferedReader r = new BufferedReader(new InputStreamReader(a.open(game + ".txt"), "UTF-8"))) {
-            for (String s; (s = r.readLine()) != null; ) { int t = s.indexOf('\t'); outlines.put(s.substring(0, t), path(s.substring(t + 1))); }
+            for (String s; (s = r.readLine()) != null; ) { int t = s.indexOf('\t'); drawn.put(s.substring(0, t), s.substring(t + 1)); }
         } catch (IOException e) { throw new IllegalStateException(e); }
     }
     /** A soft shadow of a rounded box: thin layers, from a little smaller than the box to a little larger, that fade out over twice the blur. dark: how dark its middle is, from 0 to 1. */
@@ -37,7 +37,8 @@ public final class Pen {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); int n = (int) Math.max(8, Math.min(40, blur * 2)); p.setColor(0x081812); p.setAlpha(Math.round(255 * (1 - (float) Math.pow(1 - dark, 1.0 / n))));
         for (int i = 0; i < n; i++) { float g = blur * (float) (Math.asin(2 * (i + .5) / n - 1) * 2 / Math.PI), k = Math.max(0, round + g); c.drawRoundRect(l - g, t - g, r + g, b + g, k, k, p); }
     }
-    public static Path outline(String name) { return outlines.get(name); }
+    /** Worked out when it is first asked for: a game has hundreds, and needs only a few to begin with. */
+    public static Path outline(String name) { return outlines.computeIfAbsent(name, n -> { String d = drawn.get(n); return d == null ? null : path(d); }); }
 
     public final Canvas c; private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     public Pen(Canvas c) { this.c = c; p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeJoin(Paint.Join.ROUND); }

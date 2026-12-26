@@ -2,7 +2,6 @@ package com.greentable.mahjong;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.Paint;
 import android.graphics.Path;
 import com.greentable.app.Block;
 import com.greentable.app.Pen;
@@ -11,10 +10,10 @@ import com.greentable.app.Pen;
 final class TileArt {
     static final float DEPTH = .15f;
     private static final int NAVY = 0xFF122C8C, RED = 0xFFBE1313, GRN = 0xFF086B2E, GOLD = 0xFFD08310, WHITE = 0xFFFFFFFF, BONE = 0xFFF6EACB, BARK = 0xFF54301A, BLUE = 0xFF1450C4, VIOLET = 0xFF6A2BA3, ORANGE = 0xFFCC5A08, TEAL = 0xFF00808A, ROSE = 0xFFC41C78, BROWN = 0xFF74401A, BLACK = 0xFF20242C;
-    /** Every number and every wind has a colour of its own, so that they can be told apart without reading them. */
+    /** Every number and every wind has a color of its own, so that they can be told apart without reading them. */
     private static final int[] NUMBER = {RED, GRN, BLUE, VIOLET, ORANGE, TEAL, ROSE, BROWN, BLACK}, WIND = {BLUE, RED, 0xFFC87C06, BLACK};
 
-    // Traditional arrangements on a 60x80 face, coloured so that no two are alike: x, y, colour, then for some rods a tilt
+    // Traditional arrangements on a 60x80 face, colored so that no two are alike: x, y, color, then for some rods a tilt
     private static final float[][][] DOTS = {null, null,
         {{30, 30, 2}, {30, 60, 0}},
         {{15, 28, 0}, {30, 46, 1}, {45, 64, 2}},

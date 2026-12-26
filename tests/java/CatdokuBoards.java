@@ -3,7 +3,7 @@ package com.greentable.catdoku;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Makes many boards: one answer each, found without guessing, colours in one piece, and quick to make. */
+/** Makes many boards: one answer each, found without guessing, colors in one piece, and quick to make. */
 public final class CatdokuBoards {
     private static int answers(Rules.Board b, int row, int[] at) {
         if (row == b.n) return 1; int k = 0; for (int c = 0; c < b.n; c++) { int q = row * b.n + c; boolean ok = true; for (int r = 0; r < row && ok; r++) ok = !Rules.clash(b, at[r], q); if (ok) { at[row] = q; k += answers(b, row + 1, at); } } return k;

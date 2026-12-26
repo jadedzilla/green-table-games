@@ -1,6 +1,6 @@
 """Makes the tables' felt and wood, app/src/main/assets/felt.webp and wood.webp, from photos.
 Both are from Poly Haven (CC0), the 2K diffuse JPGs: "Caban" (https://polyhaven.com/a/caban), a wool cloth, and "Walnut Veneer 02" (https://polyhaven.com/a/walnut_veneer_02).
-Only the nap and the grain are kept, as grey: the colour comes from the app, and large light and dark patches would show where the picture repeats.
+Only the nap and the grain are kept, as gray: the color comes from the app, and large light and dark patches would show where the picture repeats.
 Usage: make-tables.py felt <caban_diff_2k.jpg>  or  make-tables.py wood <walnut_veneer_02_diff_2k.jpg>   Needs Pillow and numpy."""
 import pathlib, sys
 import numpy as np

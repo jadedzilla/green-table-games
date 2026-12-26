@@ -43,7 +43,7 @@ public final class Art {
             });
         }
         @Override protected void onDraw(Canvas c) { c.drawPaint(p); Shader s = wood ? grain : cloth; if (s != null) { over.setShader(s); c.drawPaint(over); } }
-        /** The pictures are grey: lighter than the middle becomes a trace of light over the table's colour, darker a trace of black. sharp: scaled once, now, rather than whenever it is drawn, which takes more memory. */
+        /** The pictures are gray: lighter than the middle becomes a trace of light over the table's color, darker a trace of black. sharp: scaled once, now, rather than whenever it is drawn, which takes more memory. */
         private static Shader read(Context x, String file, float size, boolean sharp, float up, int light, float down) throws IOException {
             Bitmap b; try (InputStream in = x.getAssets().open(file)) { b = BitmapFactory.decodeStream(in); } if (b == null) throw new IOException(file);
             int n = sharp ? Math.round(size) : b.getWidth(); if (n != b.getWidth()) b = Bitmap.createScaledBitmap(b, n, n, true); int[] a = new int[n * n]; b.getPixels(a, 0, n, 0, 0, n, n);
@@ -73,8 +73,8 @@ public final class Art {
         }
     }
 
-    /** The nap of the felt, to lay over anything else made of it. Null until it has been read. */
-    public static Shader nap() { return Table.cloth; }
+    /** The nap of the felt, to lay over anything else made of it. Null until it has been read; then this view is drawn again. */
+    public static Shader nap(View v) { if (Table.cloth == null) Table.need(v, false); return Table.cloth; }
     /** The grain of the wooden table, or null until it has been read. */
     static Shader grain() { return Table.grain; }
 
@@ -104,13 +104,14 @@ public final class Art {
 
     /** The home screen's heap is higher at the edges. How many pieces high column i is; cuts are where it steps down, as shares of the half width. */
     public static int heapHigh(int i, float piece, int w, int h, float dp, float[] cuts) {
-        double u = Math.abs((i + .5) * piece / w - .5) * 2; if (w <= h) return u > cuts[3] ? 3 : 2;
-        return u > cuts[0] ? 4 : u > cuts[1] ? 3 : u > cuts[2] ? 2 : h <= 480 * dp ? 0 : 1; // short screens keep the middle clear for the buttons
+        float far = Math.abs((i + .5f) * piece - w / 2f), u = far / w * 2; if (w <= h) return u > cuts[3] ? 3 : 2;
+        if (far - piece * .8f < Math.min(GameActivity.MENU * dp, w * .86f) / 2) return h <= 480 * dp ? 0 : 1; // it stays clear of the buttons, and on short screens of what is under them
+        return u > cuts[0] ? 4 : u > cuts[1] ? 3 : 2;
     }
 
     /** The game's name in thick letters under a ribbon. The outlines come from art/<game>.svg. */
     public static final class Logo extends View {
-        private final String game; private final float width; private final int[] fade; private final Consumer<Pen> emblem; private Bitmap pic;
+        private final String game; final float width; private final int[] fade; private final Consumer<Pen> emblem; private Bitmap pic;
         /** The game's name as in its outlines, width of the drawing, the fade on the letters' sides from the middle out, and the small picture drawn over one of the letters. */
         public Logo(Context c, String game, float width, int[] fade, Consumer<Pen> emblem) { super(c); this.game = game; this.width = width; this.fade = fade; this.emblem = emblem; setContentDescription("Green Table " + game.substring(0, 1).toUpperCase(Locale.US) + game.substring(1)); }
         private Path part(String name) { return Pen.outline(game + "-" + name); }
@@ -159,12 +160,13 @@ public final class Art {
         for (float[] k : e) { p.setShader(new LinearGradient(k[4], k[5], k[6], k[7], new int[]{dark, dark & 0xFFFFFF | 0x16000000, none}, new float[]{0, .45f, 1}, Shader.TileMode.CLAMP)); c.drawRect(k[0], k[1], k[2], k[3], p); }
     }
     public static final int[] WOOD = {0xFF5A3218, 0xFF41220F, 0xFF7B4826, 0xFF94603A};
-    /** The solid slab a board's squares lie in, lit like the pieces: from the upper left. wide: how far it reaches past the squares; s: the side of a square; col: its side, lower side, face and lit edge. */
+    /** The solid slab a board's squares lie in, lit like the pieces: from the upper left. It is left open where they will cover it, which saves most of the work. wide: how far it reaches past the squares; s: the side of a square; col: its side, lower side, face and lit edge. */
     public static void frame(Canvas c, RectF b, float wide, float s, float dp, int[] col) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); float o = 2.2f * dp, d = s * .1f, r = s * .2f, step = Math.max(1, d / 12), g = d + o + 3 * dp; RectF f = new RectF(b.left - wide, b.top - wide, b.right + wide, b.bottom + wide);
+        c.save(); c.clipOutRect(b.left + 2, b.top + 2, b.right - 2, b.bottom - 2);
         Pen.shadow(c, f.left + d, f.top + d, f.right + g, f.bottom + g, r, s * .13f, .5f); Pen.shadow(c, f.left + d, f.top + d, f.right + d, f.bottom + d, r, s * .26f, .32f); Pen.shadow(c, f.left + d, f.top + d, f.right + d + o, f.bottom + d + o, r, s * .06f, .5f);
         p.setColor(Pen.INK); for (float k = 0; k <= d; k += step) c.drawRoundRect(f.left - o + k, f.top - o + k, f.right + o + k, f.bottom + o + k, r + o, r + o, p);
         for (float k = d; k > 0; k -= step) { p.setColor(col[k > d / 2 ? 1 : 0]); c.drawRoundRect(f.left + k, f.top + k, f.right + k, f.bottom + k, r, r, p); }
-        p.setColor(col[2]); c.drawRoundRect(f, r, r, p); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.5f * dp); p.setColor(col[3]); f.inset(1.5f * dp, 1.5f * dp); c.drawRoundRect(f, r, r, p);
+        p.setColor(col[2]); c.drawRoundRect(f, r, r, p); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.5f * dp); p.setColor(col[3]); f.inset(1.5f * dp, 1.5f * dp); c.drawRoundRect(f, r, r, p); c.restore();
     }
 }

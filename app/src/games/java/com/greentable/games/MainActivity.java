@@ -14,11 +14,11 @@ import com.greentable.app.Sound;
 import com.greentable.app.Store;
 import org.json.JSONObject;
 
-/** The menu of Green Table Games: a stack of game boxes, each with its own colour and pieces. */
+/** The menu of Green Table Games: a stack of game boxes, each with its own color and pieces. */
 public final class MainActivity extends Screen {
     /** The menu has no progress of its own, only the settings all the games share. */
     private static final class Shared extends Store { Shared(android.content.SharedPreferences p) { super(p); load(); } @Override protected void read(JSONObject o) { } @Override protected void write(JSONObject o) { } }
-    /** Its screen, its name in the resources, its colours in the light and away from it, and how many people can play, from the top of the stack down. */
+    /** Its screen, its name in the resources, its colors in the light and away from it, and how many people can play, from the top of the stack down. */
     private static final Object[][] GAMES = {
         {com.greentable.mahjong.MainActivity.class, "mahjong", 0xFF55D0CB, 0xFF167C7E, "1 player"}, {com.greentable.solitaire.MainActivity.class, "solitaire", 0xFFB9DE4E, 0xFF5C8A12, "1 player"}, {com.greentable.spider.MainActivity.class, "spider", 0xFFE8604A, 0xFFA32717, "1 player"}, {com.greentable.sixes.MainActivity.class, "sixes", 0xFF55A9FF, 0xFF1A58A8, "1-4 players"}, {com.greentable.dominoes.MainActivity.class, "dominoes", 0xFFB98CFF, 0xFF5B32A6, "1-4 players"},
         {com.greentable.checkers.MainActivity.class, "checkers", 0xFFFFBC5C, 0xFFC0690C, "1-2 players"}, {com.greentable.reversi.MainActivity.class, "reversi", 0xFF93A2AA, 0xFF434F56, "1-2 players"}, {com.greentable.catdoku.MainActivity.class, "catdoku", 0xFFFF9AC9, 0xFFC23F82, "1 player"}};
@@ -29,7 +29,7 @@ public final class MainActivity extends Screen {
     @Override protected Store settle() { return new Shared(getSharedPreferences("games", MODE_PRIVATE)); }
     @Override protected void leave() { }
     @Override protected boolean inside() { return false; }
-    /** The table's colour may have been changed inside a game. */
+    /** The table's color may have been changed inside a game. */
     @Override protected void onRestart() { super.onRestart(); reload(); }
     private int id(String name, String kind) { return getResources().getIdentifier(name, kind, getPackageName()); }
 

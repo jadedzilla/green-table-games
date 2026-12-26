@@ -6,7 +6,7 @@ import java.util.function.DoubleSupplier;
 
 /**
  * The rules and computer players. Plain Java.
- * Each colour's discs are the bits of one number, bit 0 being the top left square. Dark is player 0 and starts. A move is a square.
+ * Each color's discs are the bits of one number, bit 0 being the top left square. Dark is player 0 and starts. A move is a square.
  */
 final class Rules {
     private static final long NOT_A = 0xfefefefefefefefeL, NOT_H = 0x7f7f7f7f7f7f7f7fL, CORNERS = 0x8100000000000081L;

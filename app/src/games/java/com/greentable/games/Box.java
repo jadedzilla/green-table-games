@@ -46,7 +46,7 @@ final class Box extends View {
     private void fill(Canvas c, Path s, float w, int from, int to) { p.setStyle(Paint.Style.FILL); p.setColor(0xFF000000); p.setShader(new LinearGradient(0, 0, w, 0, from, to, Shader.TileMode.CLAMP)); c.drawPath(s, p); p.setShader(null); }
     private void line(Canvas c, Path s, float wide, int color) { p.setStyle(Paint.Style.STROKE); p.setStrokeJoin(Paint.Join.MITER); p.setStrokeWidth(wide); p.setColor(color); c.drawPath(s, p); }
 
-    /** Drawn as one printed sheet folded over the front edge: the lid and the front share their colour, and only the outside has an ink outline. */
+    /** Drawn as one printed sheet folded over the front edge: the lid and the front share their color, and only the outside has an ink outline. */
     @Override protected void onDraw(Canvas c) {
         float e = EDGE * dp, w = getWidth() - 2 * e, h = front, in = lid * LEAN, t = h * .022f + 1.1f * dp, m = h * .085f; int face = mix(light, deep, .3f), over = mix(light, deep, .04f), edge = mix(light, deep, .72f);
         c.translate(e, e + lid); // the front's upper left corner when the box is in its place

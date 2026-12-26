@@ -14,7 +14,7 @@ public final class Block {
     private final float tall, deep, round, split; private final int back, backLow, body, bodyLow, rim, face;
     private final LinkedHashMap<Float, Bitmap> made = new LinkedHashMap<Float, Bitmap>() { @Override protected boolean removeEldestEntry(Map.Entry<Float, Bitmap> e) { return size() > 3; } };
 
-    /** Height, thickness and corners as shares of the width; where the back layer starts; then a side and a lower side colour for back and body, and the face's shade and colour. */
+    /** Height, thickness and corners as shares of the width; where the back layer starts; then a side and a lower side color for back and body, and the face's shade and color. */
     public Block(float tall, float deep, float round, float split, int back, int backLow, int body, int bodyLow, int rim, int face) {
         this.tall = tall; this.deep = deep; this.round = round; this.split = split; this.back = back; this.backLow = backLow; this.body = body; this.bodyLow = bodyLow; this.rim = rim; this.face = face;
     }

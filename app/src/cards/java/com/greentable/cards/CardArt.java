@@ -21,7 +21,7 @@ public final class CardArt {
 
     /** Room round the card for its shadow. */
     public static int pad(float w) { return (int) Math.ceil(w * .12f); }
-    public static int colour(int suit, boolean four) { return four ? new int[]{BLACK, RED, GREEN, ORANGE}[suit] : suit % 2 == 1 ? RED : BLACK; }
+    public static int color(int suit, boolean four) { return four ? new int[]{BLACK, RED, GREEN, ORANGE}[suit] : suit % 2 == 1 ? RED : BLACK; }
 
     /** Rank 0 is the back: Spider's red one with a web for suit 0, and Solitaire's blue one for suit 1. */
     public static Bitmap card(int rank, int suit, float cw, boolean four) {
@@ -32,15 +32,15 @@ public final class CardArt {
         Path body = new Path(), light = new Path(); body.addRoundRect(0, 0, w, h, r, r, Path.Direction.CW); light.addRoundRect(-2 * edge, -2 * edge, w - edge, h - edge, r, r, Path.Direction.CW); light.op(body, Path.Op.INTERSECT);
         p.setColor(up ? 0xFFFFFFFF : blue ? 0xFF2A66B8 : 0xFFC8321F); c.drawPath(light, p); Pen g = new Pen(c);
         if (up) {
-            p.setColor(colour(suit, four)); p.setTypeface(Pen.bold); p.setTextSize(w * .52f); String t = RANK[rank]; float k = Math.min(1, w * .5f / p.measureText(t));
+            p.setColor(color(suit, four)); p.setTypeface(Pen.bold); p.setTextSize(w * .52f); String t = RANK[rank]; float k = Math.min(1, w * .5f / p.measureText(t));
             c.save(); c.translate(w * .075f, w * .45f); c.scale(k, 1); c.drawText(t, 0, 0, p); c.restore();
             pip(g, suit, four, w * .755f, w * .265f, w * .35f);
-            if (rank > 10) court(g, rank, colour(suit, four), w * .485f, h - w * .45f, w * .8f); else pip(g, suit, four, w * .49f, h - w * .45f, w * (rank == 1 ? .78f : .66f));
+            if (rank > 10) court(g, rank, color(suit, four), w * .485f, h - w * .45f, w * .8f); else pip(g, suit, four, w * .49f, h - w * .45f, w * (rank == 1 ? .78f : .66f));
         } else { float m = w * .09f; g.box(m, m, w - 2 * m - edge / 2, h - 2 * m - edge / 2, r * .6f, blue ? PALE : 0xFFF7D9B8, Math.max(1, w * .025f)); if (blue) diamonds(g, w / 2 - edge / 4, h / 2 - edge / 4, w * .125f); else web(g, w / 2 - edge / 4, h / 2 - edge / 4, w * .36f); }
         g.box(0, 0, w, h, r, INK, o); return b;
     }
     private static void pip(Pen g, int suit, boolean four, float x, float y, float size) {
-        g.c.save(); g.c.translate(x, y); g.c.scale(size / 100, size / 100); g.fill(PIP[suit], colour(suit, four)); g.c.restore();
+        g.c.save(); g.c.translate(x, y); g.c.scale(size / 100, size / 100); g.fill(PIP[suit], color(suit, four)); g.c.restore();
     }
     private static void both(Pen g, String d, int color) { Path p = Pen.path(d); g.fill(p, color); g.line(p, INK, 3); }
     /** Jack, Queen and King: head and shoulders, drawn from -50 to 50. */

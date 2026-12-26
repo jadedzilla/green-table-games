@@ -3,7 +3,6 @@ package com.greentable.mahjong;
 import android.graphics.Canvas;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
-import android.os.SystemClock;
 import android.view.MotionEvent;
 import com.greentable.app.Sound;
 import java.util.ArrayList;
@@ -42,7 +41,7 @@ final class BoardView extends Table {
     // ---------- drawing ----------
     @Override protected void onDraw(Canvas c) {
         if (set == null || dealing) return;
-        long now = SystemClock.uptimeMillis(); int pad = TileArt.pad(W); Anim deal = null, shake = null; anims.removeIf(a -> now >= a.t0 + a.ms);
+        long now = now(); int pad = TileArt.pad(W); Anim deal = null, shake = null; anims.removeIf(a -> now >= a.t0 + a.ms);
         for (Anim a : anims) if (a.kind == 'd') deal = a; else if (a.kind == 's') shake = a;
         for (int i : order) {
             lifts[i] = 0; if (!alive(i)) continue;
@@ -51,16 +50,19 @@ final class BoardView extends Table {
             if (deal != null) { float q = clamp((float) ((now - deal.t0 - t.z * 110 - (t.x + t.y + 16) * 6) / 220)); if (q <= 0) continue; y -= (1 - q) * (1 - q) * H * .7f; alpha = (int) (q * 255); }
             boolean s = i == sel, h = hint != null && (hint[0] == i || hint[1] == i); float l = lifts[i] = lift(i, s, now); boolean still = l == 0 || l == 1; x -= D * LEFT * l; y -= D * UP * l;
             tile.setAlpha((int) (alpha * under(l))); tile.setColorFilter(save.dim && !s && !open(i) ? shade : null); c.drawBitmap(set.face[t.face], still ? Math.round(x - pad) : x - pad, still ? Math.round(y - pad) : y - pad, tile);
-            if (h) { long e = now - hintAt; ring(c, x, y, 0xFFFF7A1A, e < 2600 ? .55f + .45f * (float) Math.cos(e / 150.0) : 1); }
+            if (h) ring(c, x, y, ORANGE, flash(hintAt));
         }
         for (int i : order) if (lifts[i] > 0 && i != sel) over(c, i); if (sel >= 0 && lifts[sel] > 0) over(c, sel);
         meeting(c, now);
         if (!anims.isEmpty() || hint != null && now - hintAt < 2700) postInvalidateOnAnimation();
     }
 
-    private void over(Canvas c, int i) { float[] p = at(i); boolean h = hint != null && (hint[0] == i || hint[1] == i); int z = g.tiles.get(i).z; List<float[]> front = new ArrayList<>(), higher = new ArrayList<>();
+    /** Draws a chosen tile where it has risen to, over the tiles it covers. */
+    private void over(Canvas c, int i) {
+        float[] p = at(i); boolean h = hint != null && (hint[0] == i || hint[1] == i); int z = g.tiles.get(i).z; List<float[]> front = new ArrayList<>(), higher = new ArrayList<>();
         for (int j : order) if (j != i && alive(j) && g.tiles.get(j).z >= z) { float[] q = at(j); float lean = (g.tiles.get(j).z - z) * D; if (Math.abs(q[0] - p[0]) < 1.6f * W && Math.abs(q[1] - p[1]) < 1.6f * H) { boolean f = before(q[0] + lean - p[0], q[1] + lean - p[1]); q[0] -= D * LEFT * lifts[j]; q[1] -= D * UP * lifts[j]; if (f) front.add(q); if (lean > 0) higher.add(q); } }
-        raised(c, g.tiles.get(i).face, p[0], p[1], lifts[i], 1, h ? 0 : 0xFFF3B340, front, higher); }
+        raised(c, g.tiles.get(i).face, p[0], p[1], lifts[i], 1, h ? 0 : GOLD, front, higher);
+    }
 
     // ---------- playing ----------
     @Override public boolean onTouchEvent(MotionEvent e) { if (e.getActionMasked() == MotionEvent.ACTION_DOWN) tap(e.getX(), e.getY()); return true; }
@@ -76,7 +78,7 @@ final class BoardView extends Table {
         else { sel = hit; on.play(Sound.PICK); }
     }
     private void match(int a, int b) {
-        float[] p = at(a); float l = lift(a, true, SystemClock.uptimeMillis()); p[0] -= D * LEFT * l; p[1] -= D * UP * l; meet(p, at(b), g.tiles.get(a).face);
+        float[] p = at(a); float l = lift(a, true, now()); p[0] -= D * LEFT * l; p[1] -= D * UP * l; meet(p, at(b), g.tiles.get(a).face);
         g.tiles.get(a).alive = g.tiles.get(b).alive = false; g.undo.add(new int[]{a, b}); sel = -1; save.pairs++; on.play(MATCH);
         if (g.left() == 0) { on.busy = true; on.won(); } else { on.moved(); check(); }
     }
@@ -94,7 +96,7 @@ final class BoardView extends Table {
     }
     @Override void hint() {
         if (on.busy) return; List<int[]> o = pairs(); if (o.isEmpty()) { check(); return; }
-        o.sort((p, q) -> height(q) - height(p)); sel = -1; hint = o.get(0); hintAt = SystemClock.uptimeMillis(); on.play(Sound.PICK); invalidate();
+        o.sort((p, q) -> height(q) - height(p)); sel = -1; hint = o.get(0); hintAt = now(); on.play(Sound.PICK); invalidate();
     }
     private int height(int[] p) { return g.tiles.get(p[0]).z + g.tiles.get(p[1]).z; }
     @Override boolean shuffle() {
