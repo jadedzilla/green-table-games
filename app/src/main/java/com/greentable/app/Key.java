@@ -74,7 +74,7 @@ public final class Key extends LinearLayout {
     @Override public void draw(Canvas c) {
         float d = DEPTH * dp, y = d * .7f * spring.at(this), line = 2.5f * dp, w = getWidth(), h = getHeight() - d, r = Math.min(20 * dp, h * .36f);
         if (shine == null || shone != style || shoneW != getWidth() || shoneH != getHeight()) { shine = new RadialGradient(w / 2, h * .38f, Math.max(w, h) * .72f, hue != null ? hue[0] : style.light, hue != null ? hue[1] : style.deep, Shader.TileMode.CLAMP); shone = style; shoneW = getWidth(); shoneH = getHeight(); }
-        p.setStyle(Paint.Style.FILL); if (wooden && isEnabled()) { float s = 5 * dp * (1 - .6f * y / d); Pen.shadow(c, s * .4f, y + s * .5f, w + s * .4f, h + d + s * .5f, r, s, .5f); } // its shadow on the table
+        p.setStyle(Paint.Style.FILL); if (wooden && isEnabled()) { float s = 5 * dp * (1 - .6f * y / d); Pen.shadow(c, s * .4f, y + s * .5f, w + s * .4f, h + d + s * .5f, r, s, .45f); Pen.shadow(c, 0, y, w, h + d, r, 7 * dp, .28f); } // its shadow on the table
         p.setColor(Pen.INK); c.drawRoundRect(0, y, w, h + d, r, r, p); p.setColor(hue != null ? hue[2] : style.side); c.drawRoundRect(line, y + line, w - line, h + d - line, r - line, r - line, p);
         c.save(); c.translate(0, y); p.setColor(isFocused() ? 0xFFF0B93A : Pen.INK); c.drawRoundRect(0, 0, w, h, r, r, p); p.setColor(0xFF000000); p.setShader(shine); c.drawRoundRect(line, line, w - line, h - line, r - line, r - line, p); if (grained && Art.grain() != null) { p.setShader(Art.grain()); p.setFilterBitmap(true); c.drawRoundRect(line, line, w - line, h - line, r - line, r - line, p); } p.setShader(null);
         if (wooden) wood(c, line, w, h, r, y);

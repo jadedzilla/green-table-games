@@ -54,7 +54,7 @@ final class BoardView extends View {
         for (int q = 0; q < n * n; q++) { p.setColor(CatArt.COLORS[b.color[q]][0]); float x = B.left + q % n * s, y = B.top + q / n * s; c.drawRect(x, y, x + s, y + s, p); }
         for (int q = 0; q < n * n; q++) { float x = B.left + q % n * s, y = B.top + q / n * s; int soft = 0x4010231D; if (q % n > 0) line(c, x, y, x, y + s, soft, Math.max(1, dp)); if (q >= n) line(c, x, y, x + s, y, soft, Math.max(1, dp)); }
         float w = Math.max(3 * dp, s * .06f); for (int q = 0; q < n * n; q++) { float x = B.left + q % n * s, y = B.top + q / n * s; if (q % n > 0 && b.color[q] != b.color[q - 1]) line(c, x, y, x, y + s, Pen.INK, w); if (q >= n && b.color[q] != b.color[q - n]) line(c, x, y, x + s, y, Pen.INK, w); }
-        p.setStyle(Paint.Style.STROKE); p.setColor(Pen.INK); p.setStrokeWidth(w); c.drawRoundRect(B, s * .06f, s * .06f, p);
+        Art.nook(c, B, s * .2f); p.setStyle(Paint.Style.STROKE); p.setColor(Pen.INK); p.setStrokeWidth(w); c.drawRoundRect(B, s * .06f, s * .06f, p);
         if (hint != null) for (int q = 0; q < n * n; q++) if (!hint.why.isEmpty() && !hint.why.contains(q) && !hint.squares.contains(q)) { p.setStyle(Paint.Style.FILL); p.setColor(0x7310231D); float x = B.left + q % n * s, y = B.top + q / n * s; c.drawRect(x, y, x + s, y + s, p); }
         for (int q = 0; q < n * n; q++) {
             float x = B.left + (q % n + .5f) * s, y = B.top + (q / n + .5f) * s; if (g.marks[q] == Rules.CROSS) cross(c, x, y, 0xA610231D, s * .075f); if (g.marks[q] != Rules.CAT) continue;

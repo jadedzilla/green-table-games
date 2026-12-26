@@ -5,6 +5,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.view.View;
+import com.greentable.app.Art;
 import com.greentable.app.Block;
 import com.greentable.app.Pen;
 import com.greentable.app.Sound;
@@ -37,6 +38,7 @@ final class Board extends BoardView {
 
     @Override protected void squares(Canvas c) {
         float o = 1.5f * dp; fill(c, B.left - o, B.top - o, B.right + o, B.bottom + o, 0, Pen.INK); for (int i = 0; i < 64; i++) { float l = B.left + i % 8 * s, t = B.top + i / 8 * s; fill(c, l, t, l + s, t + s, 0, (i / 8 + i) % 2 == 1 ? 0xFF3E6B57 : 0xFFEFE0BC); }
+        Art.nook(c, B, s * .3f);
     }
     @Override protected boolean pieces(Canvas c, long t, float glow) {
         boolean mine = on.mine(), moving = was != null && t < at + (path.length - 1) * HOP; if (!moving) was = null; int hops = moving ? (int) ((t - at) / HOP) : 99; int[] b = moving ? was : g.board; int hf = hint >= 0 ? Rules.from(hint) : -1; int[] hp = hint >= 0 ? Rules.path(g.board, hint) : new int[0];

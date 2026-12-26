@@ -27,7 +27,7 @@ public final class CardArt {
     public static Bitmap card(int rank, int suit, float cw, boolean four) {
         float ch = cw * RATIO; int pad = pad(cw); Bitmap b = Bitmap.createBitmap((int) Math.ceil(cw + 2 * pad), (int) Math.ceil(ch + 2 * pad), Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b); Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG); float o = Math.max(1.2f, cw * .022f), w = cw - o, h = ch - o, r = w * .1f, edge = w * .045f; boolean up = rank > 0, blue = suit == 1; c.translate(pad + o / 2, pad + o / 2);
-        Pen.shadow(c, w * .03f, w * .035f, w * 1.03f, h + w * .035f, r, w * .065f, .5f);
+        Pen.shadow(c, w * .03f, w * .035f, w * 1.03f, h + w * .035f, r, w * .065f, .45f); Pen.shadow(c, 0, 0, w, h, r, w * .1f, .28f);
         p.setColor(up ? 0xFFD3DEDB : blue ? 0xFF153E78 : 0xFF8F1F12); c.drawRoundRect(0, 0, w, h, r, r, p);
         Path body = new Path(), light = new Path(); body.addRoundRect(0, 0, w, h, r, r, Path.Direction.CW); light.addRoundRect(-2 * edge, -2 * edge, w - edge, h - edge, r, r, Path.Direction.CW); light.op(body, Path.Op.INTERSECT);
         p.setColor(up ? 0xFFFFFFFF : blue ? 0xFF2A66B8 : 0xFFC8321F); c.drawPath(light, p); Pen g = new Pen(c);
