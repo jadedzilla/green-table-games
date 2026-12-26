@@ -98,7 +98,7 @@ public final class MainActivity extends GameActivity<Save.Game> {
 
     // ---------- help and settings ----------
     @Override protected void howTo() {
-String[] text = save.slide ? new String[]{"Slide a tile along its row or column, pushing the others into the gaps. It clears when it faces a tile with the same picture and nothing is between them. If nothing matches, the tiles slide back.", "When two tiles with the same picture already face each other, just tap one."}
+String[] text = save.slide ? new String[]{"Slide a tile along its row or column, pushing the others into the gaps. It clears when it faces a tile with the same picture and nothing is between them. The tiles it pushes don't match. If your tile has no match, they all slide back.", "When two tiles with the same picture already face each other, just tap one."}
             : new String[]{"Tap two tiles with the same picture to clear them. A tile can be played when nothing sits on top of it and its left or right side is open.", "Clear every tile to finish the board."};
         show(false, fan(Arrays.asList(34, 34)), "How to play", new String[]{text[0], text[1], "Hints, undos and shuffles are free and never run out."}, null, true, new Object[]{"Got it", null});
     }

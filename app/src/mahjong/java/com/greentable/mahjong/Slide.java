@@ -44,9 +44,9 @@ final class Slide {
         }
         void back(int[] from, int start) { for (int k = start; k < from.length; k += 2) at[cell(from[k])] = -1; for (int k = start; k < from.length; k += 2) { Tile t = T.get(from[k]); t.x = from[k + 1] % cols; t.y = from[k + 1] / cols; at[from[k + 1]] = from[k]; } }
         void clear(int i, int j) { at[cell(i)] = at[cell(j)] = -1; T.get(i).alive = T.get(j).alive = false; }
-        /** The pair that would clear if i went n places: i itself if it can, or else a tile it pushed. Null if none. */
+        /** The pair that would clear if i went n places: i itself and the equal tile it then faces. Null if there is none; the tiles it pushes never clear. */
         int[] tryOut(int i, int d, int n) {
-            int[] from = slide(i, d, n), out = null; for (int k = 0; k < Math.max(1, from.length) && out == null; k += 2) { int a = k < from.length ? from[k] : i, j = match(a); if (j >= 0) out = new int[]{a, j}; } back(from, 0); return out;
+            int[] from = slide(i, d, n); int j = match(i); back(from, 0); return j < 0 ? null : new int[]{i, j};
         }
         /** Plays a move, and gives back what undoes it: the two tiles, then those that moved and where from. Null, with nothing changed, if it doesn't clear a pair. */
         int[] play(int i, int d, int n) {
@@ -96,7 +96,9 @@ final class Slide {
     // ---------- hints ----------
     /** The move to suggest: the simplest one after which a quick try still clears the whole board, or just the simplest. Null if nothing can clear. */
     static Move hint(List<Tile> T, int cols, int rows, DoubleSupplier r) {
-        List<Move> all = new Grid(T, cols, rows).moves(false); if (all.isEmpty()) return null; all.sort((a, b) -> a.n - b.n); int left = 60;
+        Grid now = new Grid(T, cols, rows); List<Move> all = now.moves(false); if (all.isEmpty()) return null;
+        all.replaceAll(m -> new Move(m.i, now.tryOut(m.i, m.d, m.n)[1], m.d, m.n)); // of two equal tiles, the one that will clear
+        all.sort((a, b) -> a.n - b.n); int left = 60;
         for (Move m : all) for (int k = 0; k < 6 && left > 0; k++, left--) { Grid g = new Grid(copy(T), cols, rows); g.play(m.i, m.d, m.n); if (runs(g, r)) return m; }
         return all.get(0);
     }
