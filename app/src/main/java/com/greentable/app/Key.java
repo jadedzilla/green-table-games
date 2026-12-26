@@ -68,6 +68,8 @@ public final class Key extends LinearLayout {
     private static TextView set(TextView t, String s, float dp, boolean bold, int color) {
         t.setText(s); t.setTextSize(TypedValue.COMPLEX_UNIT_DIP, dp); t.setTypeface(bold ? Pen.bold : Pen.regular); t.setTextColor(color); t.setGravity(Gravity.CENTER); t.setIncludeFontPadding(false); t.setLineSpacing(0, 1.12f); return t;
     }
+    /** It clicks as it goes down, before whatever it does makes a sound of its own. */
+    @Override public void setPressed(boolean on) { if (on && !isPressed() && getContext() instanceof Screen) ((Screen) getContext()).play(Sound.CLICK); super.setPressed(on); }
     @Override protected void drawableStateChanged() { super.drawableStateChanged(); invalidate(); }
     @Override public void draw(Canvas c) {
         float d = DEPTH * dp, y = d * .7f * spring.at(this), line = 2.5f * dp, w = getWidth(), h = getHeight() - d, r = Math.min(20 * dp, h * .36f);

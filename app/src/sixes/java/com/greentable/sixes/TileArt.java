@@ -6,7 +6,7 @@ import android.graphics.Path;
 import com.greentable.app.Block;
 import com.greentable.app.Pen;
 
-/** The 36 tiles: six plain shapes in six colours, on flat dark tiles. Face down they are bone. */
+/** The 36 tiles: six plain shapes in six colours, carved into flat dark tiles. Face down they are bone. */
 final class TileArt {
     static final float DEPTH = .05f;
     /** A rainbow: red, yellow, green, turquoise, blue and violet. No orange, which is hard to tell from red and yellow on a small tile. */
@@ -29,8 +29,9 @@ final class TileArt {
     /** A finished tile, or the back of one below 0. Slow enough that it belongs off the main thread. */
     static Bitmap tile(int tile, float w, boolean letters) {
         if (tile < 0) return BACK.copy(w);
-        float o = Math.max(1.2f, w * .02f), s = (w - o) / 100; Bitmap out = DARK.copy(w); Canvas c = new Canvas(out); Pen g = new Pen(c);
+        float o = Math.max(1.2f, w * .02f), s = (w - o) / 100; Bitmap out = DARK.copy(w), sym = Bitmap.createBitmap(out.getWidth(), out.getHeight(), Bitmap.Config.ARGB_8888); Canvas c = new Canvas(sym); Pen g = new Pen(c);
         c.translate(Block.pad(w) + o / 2, Block.pad(w) + o / 2); c.scale(s, s); c.translate(-1.5f, -1.5f); c.save(); float k = letters ? .76f : .87f, at = letters ? 60 : 50; c.translate(at, at); c.scale(k, k); c.translate(-50, -50); shape(g, tile % 6, COLORS[tile / 6]); c.restore();
-        if (letters) g.text("RYGTBV".substring(tile / 6, tile / 6 + 1), 14, 25, 26, COLORS[tile / 6]); return out;
+        if (letters) g.text("RYGTBV".substring(tile / 6, tile / 6 + 1), 14, 25, 26, COLORS[tile / 6]);
+        Block.carve(new Canvas(out), sym, w * .022f); sym.recycle(); return out;
     }
 }

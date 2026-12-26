@@ -63,7 +63,7 @@ public abstract class Screen extends Activity {
         Pen.load(getAssets(), part()); if (suite()) Store.common(getSharedPreferences("games", MODE_PRIVATE)); save = settle(); dp = getResources().getDisplayMetrics().density;
         root = new Frame(this); screen = new FrameLayout(this); veil = new FrameLayout(this); root.addView(screen); root.addView(veil); veil.setVisibility(View.GONE); veil.setBackgroundColor(0x9E061C12); veil.setOnClickListener(v -> { if (!locked) close(); });
         root.setOnApplyWindowInsetsListener((v, in) -> { keepClear(in); return in.consumeSystemWindowInsets(); });
-        setContentView(root); bars();
+        setContentView(root); bars(); ready(Sound.CLICK);
     }
     /** The background fills the screen; controls stay clear of the camera, system bars and corners. */
     private void keepClear(WindowInsets in) {
@@ -113,6 +113,8 @@ public abstract class Screen extends Activity {
         draw(); if (dialog != null) dialog.run();
     }
     protected final boolean tall() { return root.getHeight() > root.getWidth() * 1.75; }
+    /** Has a sound worked out before it is first played. */
+    protected final void ready(double[][] notes) { sound.ready(notes); }
     public final void play(double[][] notes) { if (save.sound) sound.play(notes); }
 
     // ---------- small movements ----------

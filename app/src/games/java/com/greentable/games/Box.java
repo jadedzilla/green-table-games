@@ -15,6 +15,8 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import com.greentable.app.Pen;
+import com.greentable.app.Screen;
+import com.greentable.app.Sound;
 
 /** A game's box in the stack: its front, with the game's pieces and name, and as much of its lid as can be seen from slightly above. It slides out towards the player when pressed. */
 final class Box extends View {
@@ -28,6 +30,7 @@ final class Box extends View {
         super(c); this.pic = pic; this.name = name; this.game = game; this.players = players; this.light = light; this.deep = deep; this.front = front; this.lid = lid; dp = getResources().getDisplayMetrics().density; setContentDescription(name); setClickable(true); setFocusable(true); setDefaultFocusHighlightEnabled(false);
     }
     Box tap(Runnable r) { setOnClickListener(v -> { held = SystemClock.uptimeMillis() + 1000; postInvalidateDelayed(1010); invalidate(); r.run(); }); return this; } // it stays out while its game opens
+    @Override public void setPressed(boolean on) { if (on && !isPressed()) ((Screen) getContext()).play(Sound.SLIDE); super.setPressed(on); }
     /** Only the box itself takes touches: the room around it lies over the other boxes. */
     @Override public boolean onTouchEvent(MotionEvent m) {
         float e = EDGE * dp; return (m.getActionMasked() != MotionEvent.ACTION_DOWN || m.getX() >= e && m.getX() <= getWidth() - e && m.getY() >= e && m.getY() < e + lid + front) && super.onTouchEvent(m);

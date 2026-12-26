@@ -10,6 +10,7 @@ import com.greentable.app.Art;
 import com.greentable.app.Key;
 import com.greentable.app.R;
 import com.greentable.app.Screen;
+import com.greentable.app.Sound;
 import com.greentable.app.Store;
 import org.json.JSONObject;
 
@@ -33,7 +34,7 @@ public final class MainActivity extends Screen {
     private int id(String name, String kind) { return getResources().getIdentifier(name, kind, getPackageName()); }
 
     @Override protected void draw() {
-        clear(.3f); FrameLayout p = new FrameLayout(this); p.setPadding(leftEdge, top, right, bottom); p.setClipToPadding(false); p.setClipChildren(false); screen.addView(p);
+        ready(Sound.SLIDE); clear(.3f); FrameLayout p = new FrameLayout(this); p.setPadding(leftEdge, top, right, bottom); p.setClipToPadding(false); p.setClipChildren(false); screen.addView(p);
         double w = vw(100) - (leftEdge + right) / dp, h = vh(100) - (top + bottom) / dp, n = GAMES.length + LID; boolean fresh = arriving("menu");
         // the logo and the settings are above the stack, or beside it on a wide screen
         double gear = narrow() ? 48 : 56, foot = low() ? 14 : wide() ? 40 : narrow() ? 26 : 44, logo, logoX, logoY, gearX, gearY, room, wide, x;
