@@ -14,7 +14,7 @@ def outlines(game, names, more=()):
 han = json.loads((root / "fonts/tile-characters.json").read_text(encoding="utf-8"))
 outlines("mahjong", ("word", "ink", "wall", "lit", "tails", "folds", "band", "text"), han.items())
 outlines("spider", ("word", "ink", "wall", "lit", "legs", "body", "head", "mark", "tails", "folds", "band", "text"))
-outlines("solitaire", ("word", "ink", "wall", "lit", "spade", "heart", "tails", "folds", "band", "text"))
+outlines("solitaire", ("word", "ink", "wall", "lit", "ace", "tails", "folds", "band", "text"))
 outlines("sixes", ("word", "ink", "wall", "lit", "star", "tails", "folds", "band", "text"))
 outlines("reversi", ("word", "ink", "wall", "lit", "tails", "folds", "band", "text"))
 outlines("checkers", ("word", "ink", "wall", "lit", "tails", "folds", "band", "text"))

@@ -54,7 +54,7 @@ def data(p):
 def logo(game, word, fade):
     H, GAP, BEND, TURN = 118, 7, 16, 4.5
     round_ = {"mahjong": "O"}.get(game)
-    ws = [H * 1.06 if ch == round_ else 122 if game == "catdoku" and ch == "O" else 72 if (game, ch) == ("dominoes", "I") else 54 if ch == "I" and game != "reversi" else width(ch, H) for ch in word]
+    ws = [H * 1.06 if ch == round_ else 122 if game == "catdoku" and ch == "O" else 72 if (game, ch) == ("dominoes", "I") else 84 if (game, ch) == ("solitaire", "A") else 54 if ch == "I" and game not in ("reversi", "solitaire") else width(ch, H) for ch in word]
     total = sum(ws) + GAP * (len(ws) - 1); x = -total / 2; paths = []; art = ""
     for ch, w in zip(word, ws):
         cx = x + w / 2; u = cx / (total / 2); y = BEND * u * u; deg = TURN * u; x += w + GAP
@@ -68,10 +68,11 @@ def logo(game, word, fade):
             paths.append(glyph("I", H * .5, cx, y, deg)); px, py = up(H * .81); r = 32; paths.append(circle(px, py, r))
             art += f'<g transform="translate({n(px)} {n(py)}) scale(1.15)"><path d="{sm.LEGS}" fill="none" stroke="{sm.BLACK}" stroke-width="{sm.LEG}" stroke-linecap="round" stroke-linejoin="round"/>'
             art += "".join(f'<path d="{d}" fill="{c}"/>' for d, c in ((sm.BODY, sm.BLACK), (sm.HEAD, sm.BLACK), (sm.MARK, sm.RED))) + "</g>"
-        elif (game, ch) == ("solitaire", "I"):  # a spade and a heart
-            paths.append(glyph("I", H * .5, cx, y, deg)); px, py = up(H * .81); paths.append(circle(px, py, 32)); first = "spade" not in art; k = .42; at = lambda d: re.sub(r"-?[\d.]+", lambda m, i=iter(range(99)): n(float(m[0]) * k + (py if next(i) % 2 else px)) + " ", d)
-            suit, color = ("M0 -48C10 -28 44 -12 44 14C44 34 18 40 6 24Q8 40 20 48L-20 48Q-8 40 -6 24C-18 40 -44 34 -44 14C-44 -12 -10 -28 0 -48Z", "#16202b") if first else ("M0 46C-12 26 -46 6 -46 -18C-46 -46 -10 -50 0 -24C10 -50 46 -46 46 -18C46 6 12 26 0 46Z", "#d3221f")
-            art += f'<path data-suit="{"spade" if first else "heart"}" d="{at(suit)}" fill="{color}"/>'
+        elif (game, ch) == ("solitaire", "A"):  # the ace of spades
+            px, py = up(H / 2); a = math.radians(deg); at = lambda u, v: (px + u * math.cos(a) - v * math.sin(a), py + u * math.sin(a) + v * math.cos(a)); pt = lambda u, v: " ".join(map(n, at(u, v)))
+            W, V, q = 42, H / 2 + 3, 10; paths.append(f"M{pt(q-W,-V)}L{pt(W-q,-V)}Q{pt(W,-V)} {pt(W,q-V)}L{pt(W,V-q)}Q{pt(W,V)} {pt(W-q,V)}L{pt(q-W,V)}Q{pt(-W,V)} {pt(-W,V-q)}L{pt(-W,q-V)}Q{pt(-W,-V)} {pt(q-W,-V)}Z")
+            spade = re.sub(r"(-?\d+) (-?\d+)", lambda m: pt(int(m[1]) * .36, int(m[2]) * .36 + 34), "M0 -48C10 -28,44 -12,44 14C44 34,18 40,6 24Q8 40,20 48L-20 48Q-8 40,-6 24C-18 40,-44 34,-44 14C-44 -12,-10 -28,0 -48Z")
+            art += f'<path d="{glyph("A", 62, *at(0, 9), deg)}{spade}" fill="#16202b"/>'
         elif (game, ch) == ("sixes", "I"):   # and here a star
             paths.append(glyph("I", H * .5, cx, y, deg)); px, py = up(H * .81); paths.append(circle(px, py, 32)); star = [(px + math.sin(a) * r, py + 1.5 - math.cos(a) * r) for i in range(10) for a, r in ((math.pi * i / 5, 24 if i % 2 == 0 else 11.5),)]
             art += f'<path d="M{"L".join(f"{n(a)} {n(b)}" for a, b in star)}Z" fill="#ffc928" stroke="{INK}" stroke-width="3.6" stroke-linejoin="round"/>'
@@ -91,12 +92,12 @@ def logo(game, word, fade):
     wall = sweep(face, (0, 0), (D, D)); lit = sweep(face, (2.5, 0), (D, D - 2.5)).intersection(wall)  # the lit part never reaches past the wall
     ink = closed(wall.buffer(O, quad_segs=12), 700)
     # ribbon: follows the same bend, with folded tails behind
-    R = {"mahjong": 215, "solitaire": 298}.get(game, 178); y0 = -H - 75; h = 46; bend = lambda x: BEND * 1.6 * (x / R) ** 2
+    R = 215 if game == "mahjong" else 178; y0 = -H - 75; h = 46; bend = lambda x: BEND * 1.6 * (x / R) ** 2
     arc = lambda y, a, b: f"M{a} {n(y+bend(a))}Q{(a+b)/2} {n(y-bend(R))} {b} {n(y+bend(b))}"
     band = f"{arc(y0,-R,R)}L{R} {n(y0+h+bend(R))}Q0 {n(y0+h-bend(R))} {-R} {n(y0+h+bend(R))}Z"
     tail = lambda s: f"M{s*(R-26)} {n(y0+16+bend(R))}L{s*(R+38)} {n(y0+24+bend(R))}L{s*(R+22)} {n(y0+24+h/2+bend(R))}L{s*(R+38)} {n(y0+24+h+bend(R))}L{s*(R-26)} {n(y0+14+h+bend(R))}Z"
     fold = lambda s: f"M{s*R} {n(y0+h+bend(R))}L{s*(R-26)} {n(y0+h+bend(R)-3)}L{s*(R-26)} {n(y0+14+h+bend(R))}Z"
-    text = "GREEN TABLE"; T = {"mahjong": 30, "solitaire": 32}.get(game, 27); tw = [14 if c == " " else width(c, T) for c in text]; tt = sum(tw) + 4.5 * (len(text) - 1); x = -tt / 2; small = ""
+    text = "GREEN TABLE"; T = 30 if game == "mahjong" else 27; tw = [14 if c == " " else width(c, T) for c in text]; tt = sum(tw) + 4.5 * (len(text) - 1); x = -tt / 2; small = ""
     for ch, w in zip(text, tw):
         c = x + w / 2; x += w + 4.5
         if ch != " ": small += glyph(ch, T, c, y0 + h / 2 + T / 2 + bend(c), math.degrees(math.atan(2 * BEND * 1.6 * c / R ** 2)))
