@@ -14,8 +14,8 @@ android {
         minSdk 28
         targetSdk 34
         // One version for all the games. Raise both lines for every update
-        versionCode 13
-        versionName '1.0.12'
+        versionCode 14
+        versionName '1.0.13'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     signingConfigs {
