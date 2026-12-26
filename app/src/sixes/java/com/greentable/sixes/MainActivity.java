@@ -2,133 +2,464 @@ package com.greentable.sixes;
 
 import android.view.View;
 import android.widget.LinearLayout;
+
 import com.greentable.app.Art;
 import com.greentable.app.Key;
 import com.greentable.app.Pen;
 import com.greentable.app.Sound;
 import com.greentable.app.Store;
 import com.greentable.versus.PlayersActivity;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** Green Table Sixes. Keep this name and the save file's name: updates rely on them to find shortcuts and saved games. */
+/**
+ * Green Table Sixes. Keep this name and the save file's name: updates rely on them to find
+ * shortcuts and saved games.
+ */
 public final class MainActivity extends PlayersActivity<Rules.Game> {
-    private Save save; private TableView table; private Key third;
+    private Save save;
+    private TableView table;
+    private Key third;
     private int seen = -1; // whose tiles are on show
 
-    @Override protected String name() { return "Sixes"; }
-    @Override protected Store store() { return save = new Save(getSharedPreferences("sixes", MODE_PRIVATE)); }
+    @Override
+    protected String name() {
+        return "Sixes";
+    }
+
+    @Override
+    protected Store store() {
+        return save = new Save(getSharedPreferences("sixes", MODE_PRIVATE));
+    }
 
     // ---------- home ----------
-    @Override protected Art.Logo logo() {
-        return new Art.Logo(this, "sixes", 490f, new int[]{0xFF55A9FF, 0xFF1D66C4, 0xFF08264F}, g -> { g.fill(Pen.outline("sixes-star"), 0xFFFFC928); g.line(Pen.outline("sixes-star"), Pen.INK, 3.6f); }); // a star for the dot
+    @Override
+    protected Art.Logo logo() {
+        return new Art.Logo(
+                this,
+                "sixes",
+                490f,
+                new int[] {0xFF55A9FF, 0xFF1D66C4, 0xFF08264F},
+                g -> {
+                    g.fill(Pen.outline("sixes-star"), 0xFFFFC928);
+                    g.line(Pen.outline("sixes-star"), Pen.INK, 3.6f);
+                }); // a star for the dot
     }
-    private View fan(int... tiles) { boolean letters = save.letters; return fan("" + letters, 1, (t, w) -> TileArt.tile(t, w, letters), tiles); }
-    @Override protected View samples() { return fan(0, 14, 8, 22, 29); }
-    @Override protected View heap() { boolean letters = save.letters; return heap("" + letters, 1, false, 12, 6.4f, 1, Rules.KINDS, .12f, 6, (t, w) -> TileArt.tile(t, w, letters)); }
+
+    private View fan(int... tiles) {
+        boolean letters = save.letters;
+        return fan("" + letters, 1, (t, w) -> TileArt.tile(t, w, letters), tiles);
+    }
+
+    @Override
+    protected View samples() {
+        return fan(0, 14, 8, 22, 29);
+    }
+
+    @Override
+    protected View heap() {
+        boolean letters = save.letters;
+        return heap(
+                "" + letters,
+                1,
+                false,
+                12,
+                6.4f,
+                1,
+                Rules.KINDS,
+                .12f,
+                6,
+                (t, w) -> TileArt.tile(t, w, letters));
+    }
 
     // ---------- who plays ----------
-    private final Choices choices = new Choices() {
-        @Override public int[] seats() { return save.seats; }
-        @Override public int level() { return save.level; }
-        @Override public void level(int level) { save.level = level; }
-        @Override public int won() { return save.won; }
-        @Override public void save() { save.save(); }
-    };
-    @Override protected Choices choices() { return choices; }
-    @Override protected Rules.Game saved(boolean daily) { return daily ? save.dailyGame : save.game; }
-    @Override protected boolean begun(Rules.Game g) { return !g.table.isEmpty(); }
-    @Override protected boolean today(Rules.Game g) { return g.key.equals(Store.day(0)); }
-    @Override protected boolean[] persons(Rules.Game g) { boolean[] p = new boolean[g.players.size()]; for (int i = 0; i < p.length; i++) p[i] = g.players.get(i).person; return p; }
-    @Override protected int level(Rules.Game g) { return g.level; }
-    @Override protected void again() { save.fresh(); begin(save.game, true); }
+    private final Choices choices =
+            new Choices() {
+                @Override
+                public int[] seats() {
+                    return save.seats;
+                }
+
+                @Override
+                public int level() {
+                    return save.level;
+                }
+
+                @Override
+                public void level(int level) {
+                    save.level = level;
+                }
+
+                @Override
+                public int won() {
+                    return save.won;
+                }
+
+                @Override
+                public void save() {
+                    save.save();
+                }
+            };
+
+    @Override
+    protected Choices choices() {
+        return choices;
+    }
+
+    @Override
+    protected Rules.Game saved(boolean daily) {
+        return daily ? save.dailyGame : save.game;
+    }
+
+    @Override
+    protected boolean begun(Rules.Game g) {
+        return !g.table.isEmpty();
+    }
+
+    @Override
+    protected boolean today(Rules.Game g) {
+        return g.key.equals(Store.day(0));
+    }
+
+    @Override
+    protected boolean[] persons(Rules.Game g) {
+        boolean[] p = new boolean[g.players.size()];
+        for (int i = 0; i < p.length; i++) p[i] = g.players.get(i).person;
+        return p;
+    }
+
+    @Override
+    protected int level(Rules.Game g) {
+        return g.level;
+    }
+
+    @Override
+    protected void again() {
+        save.fresh();
+        begin(save.game, true);
+    }
 
     // ---------- playing ----------
-    @Override protected void start(boolean daily, boolean again) { Rules.Game old = daily ? save.dailyGame : save.game, g = save.open(daily, again); begin(g, g != old); }
-    private void begin(Rules.Game g, boolean fresh) {
-        run++; seen = -1; if (g.people() == 1) for (int i = 0; i < g.players.size(); i++) if (g.players.get(i).person) seen = i;
-        save.save(); open(g); if (fresh) table.dealt(); next();
+    @Override
+    protected void start(boolean daily, boolean again) {
+        Rules.Game old = daily ? save.dailyGame : save.game, g = save.open(daily, again);
+        begin(g, g != old);
     }
+
+    private void begin(Rules.Game g, boolean fresh) {
+        run++;
+        seen = -1;
+        if (g.people() == 1)
+            for (int i = 0; i < g.players.size(); i++) if (g.players.get(i).person) seen = i;
+        save.save();
+        open(g);
+        if (fresh) table.dealt();
+        next();
+    }
+
     /** Whose tiles lie in the rack, or null while the device changes hands. */
-    Rules.Player shown() { return seen < 0 ? null : game().players.get(seen); }
-    boolean mine() { return !busy && !game().over && seen == game().turn; }
+    Rules.Player shown() {
+        return seen < 0 ? null : game().players.get(seen);
+    }
+
+    boolean mine() {
+        return !busy && !game().over && seen == game().turn;
+    }
 
     /** Carries on with whoever's turn it is. */
     private void next() {
-        Rules.Game g = game(); if (g.over) { over(); return; }
-        if (g.now().person) { busy = false; if (seen != g.turn) { seen = -1; handOver(); } status(); table.turn(); return; }
-        busy = true; status(); table.turn(); int n = run;
-        then(700, () -> Art.WORK.execute(() -> { Rules.Move m = Rules.choose(g, Math::random); runOnUiThread(() -> { if (n == run && game() == g) computer(g, m); }); }));
+        Rules.Game g = game();
+        if (g.over) {
+            over();
+            return;
+        }
+        if (g.now().person) {
+            busy = false;
+            if (seen != g.turn) {
+                seen = -1;
+                handOver();
+            }
+            status();
+            table.turn();
+            return;
+        }
+        busy = true;
+        status();
+        table.turn();
+        int n = run;
+        then(
+                700,
+                () ->
+                        Art.WORK.execute(
+                                () -> {
+                                    Rules.Move m = Rules.choose(g, Math::random);
+                                    runOnUiThread(
+                                            () -> {
+                                                if (n == run && game() == g) computer(g, m);
+                                            });
+                                }));
     }
+
     private void computer(Rules.Game g, Rules.Move m) {
-        String who = name(g.turn); int wait = 1500;
-        if (m != null) { table.lay(m); int landed = m.at.length * 220 + 250; List<List<Integer>> six = Rules.sixes(g.table, g.placed); String said = scored(who); wait = Math.max(1300 + m.at.length * 220, celebrate(six, landed)); moved(); then(landed, () -> toast(said)); }
-        else if (g.bag.isEmpty()) { Rules.pass(g); toast(who + " can't play"); moved(); }
-        else { List<Integer> t = Rules.unwanted(g); Rules.swap(g, t); toast(who + " swapped " + t.size() + (t.size() == 1 ? " tile" : " tiles")); moved(); }
-        table.invalidate(); then(wait, this::next);
+        String who = name(g.turn);
+        int wait = 1500;
+        if (m != null) {
+            table.lay(m);
+            int landed = m.at.length * 220 + 250;
+            List<List<Integer>> six = Rules.sixes(g.table, g.placed);
+            String said = scored(who);
+            wait = Math.max(1300 + m.at.length * 220, celebrate(six, landed));
+            moved();
+            then(landed, () -> toast(said));
+        } else if (g.bag.isEmpty()) {
+            Rules.pass(g);
+            toast(who + " can't play");
+            moved();
+        } else {
+            List<Integer> t = Rules.unwanted(g);
+            Rules.swap(g, t);
+            toast(who + " swapped " + t.size() + (t.size() == 1 ? " tile" : " tiles"));
+            moved();
+        }
+        table.invalidate();
+        then(wait, this::next);
     }
+
     /** Ends the turn and says what it was worth. */
     private String scored(String who) {
-        Rules.Game g = game(); boolean six = !Rules.sixes(g.table, g.placed).isEmpty(); int n = Rules.done(g); if (!six) play(Sound.SCORE); return (six ? "A line of six! " : "") + says(who, "score ", "scores ") + n;
+        Rules.Game g = game();
+        boolean six = !Rules.sixes(g.table, g.placed).isEmpty();
+        int n = Rules.done(g);
+        if (!six) play(Sound.SCORE);
+        return (six ? "A line of six! " : "") + says(who, "score ", "scores ") + n;
     }
-    /** Each line of six gets its moment, one after another, starting after this wait. Returns how long to hold the next turn. */
+
+    /**
+     * Each line of six gets its moment, one after another, starting after this wait. Returns how
+     * long to hold the next turn.
+     */
     private int celebrate(List<List<Integer>> six, int wait) {
-        for (List<Integer> l : six) { then(wait, () -> { play(TableView.SIX); table.six(l); }); wait += TableView.PARTY; } return six.isEmpty() ? 0 : wait + 600;
+        for (List<Integer> l : six) {
+            then(
+                    wait,
+                    () -> {
+                        play(TableView.SIX);
+                        table.six(l);
+                    });
+            wait += TableView.PARTY;
+        }
+        return six.isEmpty() ? 0 : wait + 600;
     }
+
     private void handOver() {
-        int t = game().turn; String who = name(t);
-        pass(who, () -> { if (game() != null && game().turn == t) { seen = t; status(); table.turn(); } });
+        int t = game().turn;
+        String who = name(t);
+        pass(
+                who,
+                () -> {
+                    if (game() != null && game().turn == t) {
+                        seen = t;
+                        status();
+                        table.turn();
+                    }
+                });
     }
+
     /** A tap on hidden tiles asks again. */
-    void hidden() { if (!busy && !game().over && game().now().person) handOver(); }
+    void hidden() {
+        if (!busy && !game().over && game().now().person) handOver();
+    }
+
     private void over() {
-        Rules.Game g = game(); busy = true; status(); table.turn(); List<Integer> w = Rules.winners(g); boolean alone = g.people() == 1, won = alone && w.contains(seen); if (won) save.won++; if (g.daily()) { save.dailyWon(g.key); save.dailyGame = null; } else save.game = null; save.save();
-        String title = w.size() > 1 ? "A tie!" : won ? "You win!" : name(w.get(0)) + (alone ? " wins this time" : " wins!"); List<Integer> order = new ArrayList<>(); for (int i = 0; i < g.players.size(); i++) order.add(i); order.sort((a, b) -> g.players.get(b).score - g.players.get(a).score);
-        List<String> text = new ArrayList<>(); text.add(order.stream().map(i -> name(i) + ": " + g.players.get(i).score).collect(Collectors.joining("\n"))); if (g.daily()) text.add(save.comeBack("game"));
-        then(900, () -> { if (!alone || won) play(Sound.WIN); ending(fan(8, 14, 20), title, text, g.daily()); });
+        Rules.Game g = game();
+        busy = true;
+        status();
+        table.turn();
+        List<Integer> w = Rules.winners(g);
+        boolean alone = g.people() == 1, won = alone && w.contains(seen);
+        if (won) save.won++;
+        if (g.daily()) {
+            save.dailyWon(g.key);
+            save.dailyGame = null;
+        } else save.game = null;
+        save.save();
+        String title =
+                w.size() > 1
+                        ? "A tie!"
+                        : won
+                                ? "You win!"
+                                : name(w.get(0)) + (alone ? " wins this time" : " wins!");
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < g.players.size(); i++) order.add(i);
+        order.sort((a, b) -> g.players.get(b).score - g.players.get(a).score);
+        List<String> text = new ArrayList<>();
+        text.add(
+                order.stream()
+                        .map(i -> name(i) + ": " + g.players.get(i).score)
+                        .collect(Collectors.joining("\n")));
+        if (g.daily()) text.add(save.comeBack("game"));
+        then(
+                900,
+                () -> {
+                    if (!alone || won) play(Sound.WIN);
+                    ending(fan(8, 14, 20), title, text, g.daily());
+                });
     }
 
     // ---------- the frame around the table ----------
-    @Override protected boolean isDaily(Rules.Game g) { return g.daily(); }
-    @Override protected String left(Rules.Game g) {
-        if (g.over) return "Game over"; String bag = g.bag.isEmpty() ? "no tiles left" : g.bag.size() + " tiles left";
-        if (!g.now().person) return name(g.turn) + " is thinking"; if (seen != g.turn) return name(g.turn) + "'s turn";
-        if (table != null && table.swapping()) return "Tap the tiles to swap"; if (!g.placed.isEmpty()) return "This move: " + Rules.score(g.table, g.placed) + (Rules.score(g.table, g.placed) == 1 ? " point" : " points");
-        return stuck() ? g.bag.isEmpty() ? "Nothing fits. Press Pass" : "Nothing fits. Swap some tiles" : (g.people() == 1 ? "Your turn, " : name(g.turn) + "'s turn, ") + bag;
+    @Override
+    protected boolean isDaily(Rules.Game g) {
+        return g.daily();
     }
+
+    @Override
+    protected String left(Rules.Game g) {
+        if (g.over) return "Game over";
+        String bag = g.bag.isEmpty() ? "no tiles left" : g.bag.size() + " tiles left";
+        if (!g.now().person) return name(g.turn) + " is thinking";
+        if (seen != g.turn) return name(g.turn) + "'s turn";
+        if (table != null && table.swapping()) return "Tap the tiles to swap";
+        if (!g.placed.isEmpty())
+            return "This move: "
+                    + Rules.score(g.table, g.placed)
+                    + (Rules.score(g.table, g.placed) == 1 ? " point" : " points");
+        return stuck()
+                ? g.bag.isEmpty() ? "Nothing fits. Press Pass" : "Nothing fits. Swap some tiles"
+                : (g.people() == 1 ? "Your turn, " : name(g.turn) + "'s turn, ") + bag;
+    }
+
     /** True when none of the tiles can go anywhere. */
-    private boolean stuck() { Rules.Game g = game(); if (!g.placed.isEmpty()) return false; for (int t : g.now().hand) if (!Rules.spots(g, t).isEmpty()) return false; return true; }
-    @Override protected boolean canUndo(Rules.Game g) { return mine() && (!g.placed.isEmpty() || table.swapping()); }
-    @Override protected boolean hasRack() { return true; }
-    @Override protected View table(Rules.Game g, View stage, View rack) { return table = new TableView(this, save, g, stage, rack); }
-    @Override protected void undo() { if (mine()) table.undo(); }
-    @Override protected void hint() {
-        if (!mine()) { hidden(); return; } table.clear(); List<Rules.Move> m = Rules.moves(game().table, game().now().hand); if (m.isEmpty()) toast(game().bag.isEmpty() ? "Nothing fits. Press Pass" : "Nothing fits. Swap some tiles"); else { table.hint(m.get(0)); toast("Worth " + m.get(0).score + (m.get(0).score == 1 ? " point" : " points")); }
+    private boolean stuck() {
+        Rules.Game g = game();
+        if (!g.placed.isEmpty()) return false;
+        for (int t : g.now().hand) if (!Rules.spots(g, t).isEmpty()) return false;
+        return true;
     }
-    @Override protected Key tool() { return third = tool(Art.Icon.SWAP, "Swap", this::act); }
+
+    @Override
+    protected boolean canUndo(Rules.Game g) {
+        return mine() && (!g.placed.isEmpty() || table.swapping());
+    }
+
+    @Override
+    protected boolean hasRack() {
+        return true;
+    }
+
+    @Override
+    protected View table(Rules.Game g, View stage, View rack) {
+        return table = new TableView(this, save, g, stage, rack);
+    }
+
+    @Override
+    protected void undo() {
+        if (mine()) table.undo();
+    }
+
+    @Override
+    protected void hint() {
+        if (!mine()) {
+            hidden();
+            return;
+        }
+        table.clear();
+        List<Rules.Move> m = Rules.moves(game().table, game().now().hand);
+        if (m.isEmpty())
+            toast(
+                    game().bag.isEmpty()
+                            ? "Nothing fits. Press Pass"
+                            : "Nothing fits. Swap some tiles");
+        else {
+            table.hint(m.get(0));
+            toast("Worth " + m.get(0).score + (m.get(0).score == 1 ? " point" : " points"));
+        }
+    }
+
+    @Override
+    protected Key tool() {
+        return third = tool(Art.Icon.SWAP, "Swap", this::act);
+    }
+
     /** The third button is Swap, Done, Cancel or Pass, whichever is of use now. */
     private void act() {
-        Rules.Game g = game(); if (!mine()) return;
-        if (!g.placed.isEmpty()) { List<List<Integer>> six = Rules.sixes(g.table, g.placed); table.keep(() -> toast(scored(name(g.turn)))); ended(Math.max(900, celebrate(six, 150))); }
-        else if (table.swapping()) { List<Integer> t = table.picked(); if (t.isEmpty()) table.swapping(false); else { table.keep(() -> Rules.swap(g, t)); table.swapping(false); play(Sound.PICK); ended(900); } }
-        else if (g.bag.isEmpty()) { if (stuck()) { Rules.pass(g); ended(900); } }
-        else table.swapping(true);
+        Rules.Game g = game();
+        if (!mine()) return;
+        if (!g.placed.isEmpty()) {
+            List<List<Integer>> six = Rules.sixes(g.table, g.placed);
+            table.keep(() -> toast(scored(name(g.turn))));
+            ended(Math.max(900, celebrate(six, 150)));
+        } else if (table.swapping()) {
+            List<Integer> t = table.picked();
+            if (t.isEmpty()) table.swapping(false);
+            else {
+                table.keep(() -> Rules.swap(g, t));
+                table.swapping(false);
+                play(Sound.PICK);
+                ended(900);
+            }
+        } else if (g.bag.isEmpty()) {
+            if (stuck()) {
+                Rules.pass(g);
+                ended(900);
+            }
+        } else table.swapping(true);
         status();
     }
-    private void ended(int wait) { busy = true; moved(); then(wait, this::next); }
-    @Override protected void status() {
-        super.status(); Rules.Game g = game(); boolean mine = mine(); int n = table.picked().size();
-        if (mine && !g.placed.isEmpty()) third.turn(Key.Style.GREEN, Art.Icon.DONE, "Done"); else if (mine && table.swapping()) { if (n > 0) third.turn(Key.Style.GREEN, Art.Icon.SWAP, "Swap " + n); else third.turn(Key.Style.PAPER, Art.Icon.CANCEL, "Cancel"); }
-        else if (g.bag.isEmpty()) third.turn(Key.Style.PAPER, Art.Icon.DONE, "Pass"); else third.turn(Key.Style.PAPER, Art.Icon.SWAP, "Swap");
+
+    private void ended(int wait) {
+        busy = true;
+        moved();
+        then(wait, this::next);
+    }
+
+    @Override
+    protected void status() {
+        super.status();
+        Rules.Game g = game();
+        boolean mine = mine();
+        int n = table.picked().size();
+        if (mine && !g.placed.isEmpty()) third.turn(Key.Style.GREEN, Art.Icon.DONE, "Done");
+        else if (mine && table.swapping()) {
+            if (n > 0) third.turn(Key.Style.GREEN, Art.Icon.SWAP, "Swap " + n);
+            else third.turn(Key.Style.PAPER, Art.Icon.CANCEL, "Cancel");
+        } else if (g.bag.isEmpty()) third.turn(Key.Style.PAPER, Art.Icon.DONE, "Pass");
+        else third.turn(Key.Style.PAPER, Art.Icon.SWAP, "Swap");
         third.able(mine && (!g.placed.isEmpty() || !g.bag.isEmpty() || stuck()));
     }
 
     // ---------- help and settings ----------
-    @Override protected void howTo() {
-        show(false, fan(6, 8, 11), "How to play", new String[]{"Take turns adding tiles to the table. Each line must be one color with different shapes, or one shape with different colors. No tile appears twice in a line.",
-            "Tap a tile, then tap a light square, or drag it there. You can put down several tiles in one line. Press Done when you're ready.",
-            "You get a point for every tile in each line you make or add to. A line of six is complete and earns six more.", "If nothing fits, swap some tiles instead. The game ends when the tiles run out and someone plays their last one, for six more points. The highest score wins."}, null, true, new Object[]{"Got it", null});
+    @Override
+    protected void howTo() {
+        show(
+                false,
+                fan(6, 8, 11),
+                "How to play",
+                new String[] {
+                    "Take turns adding tiles to the table. Each line must be one color with"
+                        + " different shapes, or one shape with different colors. No tile appears"
+                        + " twice in a line.",
+                    "Tap a tile, then tap a light square, or drag it there. You can put down"
+                        + " several tiles in one line. Press Done when you're ready.",
+                    "You get a point for every tile in each line you make or add to. A line of six"
+                        + " is complete and earns six more.",
+                    "If nothing fits, swap some tiles instead. The game ends when the tiles run out"
+                        + " and someone plays their last one, for six more points. The highest"
+                        + " score wins."
+                },
+                null,
+                true,
+                new Object[] {"Got it", null});
     }
-    @Override protected void addSwitches(LinearLayout to) { addSwitch(to, "Letters on tiles", "Adds a letter for the color, like R for red", save.letters, v -> save.letters = v); }
+
+    @Override
+    protected void addSwitches(LinearLayout to) {
+        addSwitch(
+                to,
+                "Letters on tiles",
+                "Adds a letter for the color, like R for red",
+                save.letters,
+                v -> save.letters = v);
+    }
 }

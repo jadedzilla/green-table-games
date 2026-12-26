@@ -3,9 +3,13 @@ import java.io.PrintWriter;
 import java.util.*;
 import java.util.stream.*;
 /**
- * Finds Solitaire deals that can be won, by winning them: it plays each one many times over with the game's own hints and some chance.
- * Usage: Find <folder> <first seed> <last seed> <games per deal> <how many to keep>. Writes deals-1.txt and deals-3.txt: each line a deal and a full solution, as from,to,n or D for the pack.
- * The deals won most often are kept, so there is more than one way through them. The first twenty are the easiest.
+ * Finds Solitaire deals that can be won, by winning them: it plays each one many times over with
+ * the game's own hints and some chance.
+ * Usage: Find <folder> <first seed> <last seed> <games per deal> <how many to keep>. Writes
+ * deals-1.txt and deals-3.txt: each line a deal and a full solution, as from,to,n or D for the
+ * pack.
+ * The deals won most often are kept, so there is more than one way through them. The first twenty
+ * are the easiest.
  */
 public class Find {
     /** One game; its moves if it was won, or null. */

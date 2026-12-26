@@ -8,21 +8,36 @@ import android.graphics.RectF;
 /** The players' names and points in boxes; gold marks whose turn it is. */
 public final class Chips {
     private final float dp;
-    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG), pic = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG),
+            pic = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
     private final RectF box = new RectF();
 
-    public Chips(float dp) { this.dp = dp; }
+    public Chips(float dp) {
+        this.dp = dp;
+    }
 
-    /** How far a row of boxes stays from the top of the table. Beside a column of buttons it lines up with those. */
-    public float inset(RectF table, boolean wide) { return (wide && !low(table) ? 16 : 8) * dp; }
+    /**
+     * How far a row of boxes stays from the top of the table. Beside a column of buttons it lines
+     * up with those.
+     */
+    public float inset(RectF table, boolean wide) {
+        return (wide && !low(table) ? 16 : 8) * dp;
+    }
+
     /** How tall the boxes in a row are. */
-    public float height(RectF table) { return (low(table) ? 40 : 56) * dp; }
-    private boolean low(RectF table) { return table.height() < 420 * dp; }
+    public float height(RectF table) {
+        return (low(table) ? 40 : 56) * dp;
+    }
+
+    private boolean low(RectF table) {
+        return table.height() < 420 * dp;
+    }
 
     /** The box of player i of n, in a row along the top of the table. */
     public RectF along(RectF table, boolean wide, int i, int n) {
         float gap = 8 * dp, w = Math.min(210 * dp, (table.width() - 24 * dp - gap * (n - 1)) / n);
-        float x = table.centerX() - (n * w + (n - 1) * gap) / 2 + i * (w + gap), y = table.top + inset(table, wide);
+        float x = table.centerX() - (n * w + (n - 1) * gap) / 2 + i * (w + gap),
+                y = table.top + inset(table, wide);
         return new RectF(x, y, x + w, y + height(table));
     }
 
@@ -33,22 +48,47 @@ public final class Chips {
         if (w > room) p.setTextSize(size * Math.max(0, room) / w);
     }
 
-    /** piece is the player's own piece as Block draws it, with a face this wide, or null. note is a second, smaller line, or null. */
-    public void draw(Canvas c, RectF r, boolean on, Bitmap piece, float face, String name, String note, String points) {
+    /**
+     * piece is the player's own piece as Block draws it, with a face this wide, or null. note is a
+     * second, smaller line, or null.
+     */
+    public void draw(
+            Canvas c,
+            RectF r,
+            boolean on,
+            Bitmap piece,
+            float face,
+            String name,
+            String note,
+            String points) {
         float round = 13 * dp, line = 2.5f * dp, h = r.height(), mid = r.centerY();
         p.setStyle(Paint.Style.FILL);
         p.setColor(Pen.INK);
         c.drawRoundRect(r, round, round, p);
         p.setColor(on ? Surface.GOLD : Surface.CREAM);
-        c.drawRoundRect(r.left + line, r.top + line, r.right - line, r.bottom - line, round - line, round - line, p);
+        c.drawRoundRect(
+                r.left + line,
+                r.top + line,
+                r.right - line,
+                r.bottom - line,
+                round - line,
+                round - line,
+                p);
         p.setColor(Key.DARK);
         p.setTypeface(Pen.bold);
-        if (piece == null && r.width() < 150 * dp && h >= 50 * dp) { narrow(c, r, name, note, points); return; }
+        if (piece == null && r.width() < 150 * dp && h >= 50 * dp) {
+            narrow(c, r, name, note, points);
+            return;
+        }
         float x = r.left + 12 * dp;
         if (piece != null) {
             float s = h * .56f, k = s / face, pad = Block.pad(face) * k;
             x = r.left + 9 * dp;
-            box.set(x - pad, mid - s * .55f - pad, x - pad + piece.getWidth() * k, mid - s * .55f - pad + piece.getHeight() * k);
+            box.set(
+                    x - pad,
+                    mid - s * .55f - pad,
+                    x - pad + piece.getWidth() * k,
+                    mid - s * .55f - pad + piece.getHeight() * k);
             c.drawBitmap(piece, null, box, pic);
             x += s * 1.1f + 7 * dp;
         }
