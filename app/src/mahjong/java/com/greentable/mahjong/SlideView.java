@@ -47,7 +47,7 @@ final class SlideView extends Table {
         for (int i : order) {
             float x = p[i][0], y = p[i][1]; int alpha = 255; if (shake != null && shake.i == i) { float q = (now - shake.t0) / (float) shake.ms; x += Math.sin(q * 20) * W * .05 * (1 - q); }
             if (deal != null) { float q = clamp((now - deal.t0 - (x - ox + y - oy) / W * 30) / 220f); if (q <= 0) continue; y -= (1 - q) * (1 - q) * H * .7f; alpha = (int) (q * 255); }
-            float l = lifts[i] = lift(i, i == held, now), z = D * HIGH * l; x -= z; y -= z; tile.setAlpha(alpha); c.drawBitmap(set.face[g.tiles.get(i).face], Math.round(x - pad), Math.round(y - pad), tile);
+            float l = lifts[i] = lift(i, i == held, now), z = D * HIGH * l; x -= z * LEFT; y -= z * UP; tile.setAlpha((int) (alpha * under(l))); c.drawBitmap(set.face[g.tiles.get(i).face], Math.round(x - pad), Math.round(y - pad), tile);
         }
         for (int i : order) if (lifts[i] > 0 && i != held) over(c, i, p[i]); if (held >= 0 && lifts[held] > 0) over(c, held, p[held]);
         if (held >= 0) { // the held tile is ringed, and so is the pair that would clear if it were let go here
@@ -58,9 +58,9 @@ final class SlideView extends Table {
         }
         meeting(c, now); if (!anims.isEmpty() || hint != null && now - hintAt < 2700 || now - slideAt < 220) postInvalidateOnAnimation();
     }
-    private static final float HIGH = .7f; // how high a held tile is, for its own thickness
+    private static final float HIGH = .5f; // a held tile rises half as far as in the other game, so that it is plain where it lines up
     /** Draws a tile that is held over the others, and leaves its place where it is seen. */
-    private void over(Canvas c, int i, float[] p) { raised(c, g.tiles.get(i).face, p[0], p[1], lifts[i], HIGH, 0); p[0] -= D * HIGH * lifts[i]; p[1] -= D * HIGH * lifts[i]; }
+    private void over(Canvas c, int i, float[] p) { raised(c, g.tiles.get(i).face, p[0], p[1], lifts[i], HIGH, 0); p[0] -= D * HIGH * LEFT * lifts[i]; p[1] -= D * HIGH * UP * lifts[i]; }
     /** Colours a square of the board. */
     private void cell(Canvas c, int x, int y, int col) { float[] p = spot(x, y); pen.setStyle(Paint.Style.FILL); pen.setColor(col); c.drawRect(p[0] + D, p[1] + D, p[0] + D + W, p[1] + D + H, pen); }
     /** Lights up a tile's row and column, as far as it can slide each way. */

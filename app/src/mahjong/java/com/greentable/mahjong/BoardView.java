@@ -14,7 +14,7 @@ import java.util.List;
 final class BoardView extends Table {
     private Rules.Links links; private final List<Integer> order = new ArrayList<>();
     private int sel = -1; private int[] hint; private long hintAt;
-    private float ox, oy; private static final float HIGH = 1.4f; // how many layers a chosen tile rises: over a neighbour that lies one layer higher
+    private float ox, oy;
     private final float[] lifts;
     private final PorterDuffColorFilter shade = new PorterDuffColorFilter(0x850A1E22, PorterDuff.Mode.SRC_ATOP);
 
@@ -49,8 +49,8 @@ final class BoardView extends Table {
             Rules.Tile t = g.tiles.get(i); float[] p = at(i); float x = p[0], y = p[1]; int alpha = 255;
             if (shake != null && shake.i == i) { float q = (now - shake.t0) / (float) shake.ms; x += Math.sin(q * 20) * W * .05 * (1 - q); }
             if (deal != null) { float q = clamp((float) ((now - deal.t0 - t.z * 110 - (t.x + t.y + 16) * 6) / 220)); if (q <= 0) continue; y -= (1 - q) * (1 - q) * H * .7f; alpha = (int) (q * 255); }
-            boolean s = i == sel, h = hint != null && (hint[0] == i || hint[1] == i); float l = lifts[i] = lift(i, s, now); boolean still = l == 0 || l == 1; x -= D * HIGH * l; y -= D * HIGH * l;
-            tile.setAlpha(alpha); tile.setColorFilter(save.dim && !s && !open(i) ? shade : null); c.drawBitmap(set.face[t.face], still ? Math.round(x - pad) : x - pad, still ? Math.round(y - pad) : y - pad, tile);
+            boolean s = i == sel, h = hint != null && (hint[0] == i || hint[1] == i); float l = lifts[i] = lift(i, s, now); boolean still = l == 0 || l == 1; x -= D * LEFT * l; y -= D * UP * l;
+            tile.setAlpha((int) (alpha * under(l))); tile.setColorFilter(save.dim && !s && !open(i) ? shade : null); c.drawBitmap(set.face[t.face], still ? Math.round(x - pad) : x - pad, still ? Math.round(y - pad) : y - pad, tile);
             if (h) { long e = now - hintAt; ring(c, x, y, 0xFFFF7A1A, e < 2600 ? .55f + .45f * (float) Math.cos(e / 150.0) : 1); }
         }
         for (int i : order) if (lifts[i] > 0 && i != sel) over(c, i); if (sel >= 0 && lifts[sel] > 0) over(c, sel);
@@ -58,14 +58,14 @@ final class BoardView extends Table {
         if (!anims.isEmpty() || hint != null && now - hintAt < 2700) postInvalidateOnAnimation();
     }
 
-    private void over(Canvas c, int i) { float[] p = at(i); boolean h = hint != null && (hint[0] == i || hint[1] == i); raised(c, g.tiles.get(i).face, p[0], p[1], lifts[i], HIGH, h ? 0 : 0xFFF3B340); }
+    private void over(Canvas c, int i) { float[] p = at(i); boolean h = hint != null && (hint[0] == i || hint[1] == i); raised(c, g.tiles.get(i).face, p[0], p[1], lifts[i], 1, h ? 0 : 0xFFF3B340); }
 
     // ---------- playing ----------
     @Override public boolean onTouchEvent(MotionEvent e) { if (e.getActionMasked() == MotionEvent.ACTION_DOWN) tap(e.getX(), e.getY()); return true; }
     private void tap(float x, float y) {
         if (on.busy || set == null) return; int hit = -1;
         for (int i : order) if (alive(i)) { float[] p = at(i); if (x >= p[0] && x <= p[0] + W + D * .6f && y >= p[1] && y <= p[1] + H + D * .6f) hit = i; }
-        if (sel >= 0) { float[] p = at(sel); float u = D * HIGH; if (x >= p[0] - u && x <= p[0] - u + W && y >= p[1] - u && y <= p[1] - u + H) hit = sel; } // the chosen tile lies over the others
+        if (sel >= 0) { float[] p = at(sel); float u = D * LEFT, v = D * UP; if (x >= p[0] - u && x <= p[0] - u + W && y >= p[1] - v && y <= p[1] - v + H) hit = sel; } // the chosen tile lies over the others
         hint = null; invalidate();
         if (hit < 0) sel = -1;
         else if (!open(hit)) { on.play(Sound.NO); anims.removeIf(a -> a.kind == 's'); anim('s', 320).i = hit; }
@@ -74,7 +74,7 @@ final class BoardView extends Table {
         else { sel = hit; on.play(Sound.PICK); }
     }
     private void match(int a, int b) {
-        float[] p = at(a); float l = lift(a, true, SystemClock.uptimeMillis()); p[0] -= D * HIGH * l; p[1] -= D * HIGH * l; meet(p, at(b), g.tiles.get(a).face);
+        float[] p = at(a); float l = lift(a, true, SystemClock.uptimeMillis()); p[0] -= D * LEFT * l; p[1] -= D * UP * l; meet(p, at(b), g.tiles.get(a).face);
         g.tiles.get(a).alive = g.tiles.get(b).alive = false; g.undo.add(new int[]{a, b}); sel = -1; save.pairs++; on.play(MATCH);
         if (g.left() == 0) { on.busy = true; on.won(); } else { on.moved(); check(); }
     }

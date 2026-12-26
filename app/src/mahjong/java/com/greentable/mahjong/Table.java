@@ -15,6 +15,8 @@ import java.util.stream.Collectors;
 /** What the two ways of playing share: the tile pictures, the rings round tiles and the short animations. */
 abstract class Table extends View {
     static final double[][] MATCH = {{659, 0, .3, .18, 0}, {988, .09, .42, .18, 0}}, MIX = {{300, 0, .09, .1, 1}, {360, .05, .09, .1, 1}, {430, .1, .09, .1, 1}, {510, .15, .09, .1, 1}};
+    /** How far a chosen tile rises, for the thickness of a tile. */
+    static final float LEFT = .5f, UP = .8f;
     private static final int LIFT = 200; // milliseconds to pick a tile up
     static final class Anim { char kind; long t0; int ms, i, face; float[] a, b; }
     /** Tile pictures of one size. Kept between games, so coming back to a board is instant. */
@@ -55,11 +57,14 @@ abstract class Table extends View {
     private float lifted(int i, long now) { float q = ValueAnimator.areAnimatorsEnabled() ? clamp((now - since[i]) / (float) LIFT) : 1; q = 1 - (1 - q) * (1 - q); return was[i] + ((up[i] ? 1 : 0) - was[i]) * q; }
     /** How far a tile is picked up, from 0 to 1. It rises quickly and settles gently, and goes back down the same way. */
     final float lift(int i, boolean chosen, long now) { if (chosen != up[i]) { was[i] = lifted(i, now); up[i] = chosen; since[i] = now; } if (now - since[i] < LIFT) postInvalidateOnAnimation(); return lifted(i, now); }
-    /** Draws a picked up tile over all the others: it rises from x, y towards the player, the way the layers lean, and its shadow falls on what it leaves behind. l is how far up it is, high how many layers that is at most.
-     *  It is also drawn in its place among the others, so that it can fade in on top instead of jumping there. */
+    private Bitmap cast; private float castW; private final Paint soft = new Paint(Paint.FILTER_BITMAP_FLAG); // a raised tile's shadow, laid down in one go: many faint layers would tint what is under them
+    static float under(float l) { return 1 - clamp(l * 3 - 1); }
+    /** Draws a picked up tile over all the others: it rises from x, y by LEFT and UP, and its shadow falls on what it leaves behind. l is how far up it is, high how much of the whole way it goes.
+     *  It is also drawn in its place among the others, so that it can fade in on top instead of jumping there; under() is how much of it is left there, or its own shadow would be drawn twice. */
     final void raised(Canvas c, int face, float x, float y, float l, float high, int ring) {
-        float up = D * high * l, s = D * (1 + .5f * high * l); int pad = TileArt.pad(W); Pen.shadow(c, x + s, y + s, x + s + W, y + s + H, W * .12f, W * (.08f + .1f * l), .5f * l * l);
-        tile.setColorFilter(null); tile.setAlpha((int) (255 * clamp(l * 3))); c.drawBitmap(set.face[face], x - up - pad, y - up - pad, tile); if (ring != 0) ring(c, x - up, y - up, ring, l);
+        float left = D * LEFT * high * l, up = D * UP * high * l, s = D * (1 + .35f * high * l); int pad = TileArt.pad(W); float e = W * .24f; if (cast == null || castW != W) { cast = Bitmap.createBitmap((int) Math.ceil(W + 2 * e), (int) Math.ceil(H + 2 * e), Bitmap.Config.ALPHA_8); castW = W; Pen.shadow(new Canvas(cast), e, e, e + W, e + H, W * .12f, e, .9f); }
+        soft.setColor(0xFF081812); soft.setAlpha((int) (80 * l * l)); c.drawBitmap(cast, x + s - e, y + s - e, soft);
+        tile.setColorFilter(null); tile.setAlpha((int) (255 * clamp(l * 3))); c.drawBitmap(set.face[face], x - left - pad, y - up - pad, tile); if (ring != 0) ring(c, x - left, y - up, ring, l);
     }
     final Anim anim(char kind, int ms) { Anim a = new Anim(); a.kind = kind; a.ms = ms; a.t0 = SystemClock.uptimeMillis(); anims.add(a); invalidate(); return a; }
     /** Two equal tiles at these places come together and fade. */
