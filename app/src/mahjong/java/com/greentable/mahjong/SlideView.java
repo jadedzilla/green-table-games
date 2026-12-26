@@ -16,7 +16,7 @@ final class SlideView extends Table {
     private Slide.Grid grid; private float ox, oy; private boolean turned;
     private int held = -1, way = -1, pointer; private float downX, downY; private double far; // the tile under the finger, the direction it goes in and how many places
     private Slide.Move hint; private long hintAt, slideAt; private final float[] slideX, slideY; // where tiles are still sliding from, as an offset
-    private final Path arrow = new Path();
+    private final Path arrow = new Path(); private List<Slide.Move> chances = new ArrayList<>(); // every way for the held tile to clear
 
     SlideView(MainActivity on, Save save, Save.Game g) { super(on, save, g); grid = new Slide.Grid(g.tiles, g.cols, g.rows); slideX = new float[g.tiles.size()]; slideY = new float[g.tiles.size()]; }
 
@@ -40,7 +40,8 @@ final class SlideView extends Table {
     @Override protected void onDraw(Canvas c) {
         if (W == 0) return; float e = Math.min(ox, oy) > 0 ? Math.min(W * .13f, Math.min(ox, oy) - 2 * dp) : 0, r = W * .16f, x1 = ox + across() * W + D * .6f, y1 = oy + down() * H + D * .6f;
         pen.setStyle(Paint.Style.FILL); pen.setColor(0x52041E14); c.drawRoundRect(ox - e, oy - e, x1 + e, y1 + e, r, r, pen); pen.setStyle(Paint.Style.STROKE); pen.setColor(0x80FDF8EC); pen.setStrokeWidth(1.5f * dp); c.drawRoundRect(ox - e, oy - e, x1 + e, y1 + e, r, r, pen);
-        if (set == null || dealing) return; long now = SystemClock.uptimeMillis(); int pad = TileArt.pad(W); Anim deal = null, shake = null; anims.removeIf(a -> now >= a.t0 + a.ms); for (Anim a : anims) if (a.kind == 'd') deal = a; else if (a.kind == 's') shake = a;
+        pen.setColor(0x70FDF8EC); pen.setStrokeWidth(1.25f * dp); for (int i = 0; i <= across(); i++) c.drawLine(ox + i * W, oy, ox + i * W, oy + down() * H, pen); for (int i = 0; i <= down(); i++) c.drawLine(ox, oy + i * H, ox + across() * W, oy + i * H, pen);
+        if (set == null || dealing) return; if (held >= 0) { sight(c); for (Slide.Move m : chances) lane(c, m); } else if (hint != null) lane(c, hint); pen.setStyle(Paint.Style.STROKE); long now = SystemClock.uptimeMillis(); int pad = TileArt.pad(W); Anim deal = null, shake = null; anims.removeIf(a -> now >= a.t0 + a.ms); for (Anim a : anims) if (a.kind == 'd') deal = a; else if (a.kind == 's') shake = a;
         List<Integer> order = new ArrayList<>(); float[][] p = new float[g.tiles.size()][]; for (int i = 0; i < p.length; i++) if (alive(i)) { p[i] = at(i, now); order.add(i); }
         order.sort((a, b) -> Float.compare(p[a][0] + p[a][1], p[b][0] + p[b][1])); tile.setColorFilter(null);
         for (int i : order) {
@@ -49,12 +50,23 @@ final class SlideView extends Table {
             tile.setAlpha(alpha); c.drawBitmap(set.face[g.tiles.get(i).face], Math.round(x - pad), Math.round(y - pad), tile);
         }
         if (held >= 0) { // the held tile is ringed, and so is the pair that would clear if it were let go here
-            int n = place(); int[] pair = n >= 0 ? grid.tryOut(held, Math.max(0, way), n) : null; ring(c, p[held][0], p[held][1], 0xFFF3B340, W * .075f, 1); if (pair != null) for (int i : pair) ring(c, p[i][0], p[i][1], GOLD, W * .1f, 1);
+            int n = place(); int[] pair = n >= 0 ? grid.tryOut(held, Math.max(0, way), n) : null; for (Slide.Move m : chances) ring(c, p[m.j][0], p[m.j][1], GOLD, W * .055f, .8f); ring(c, p[held][0], p[held][1], 0xFFF3B340, W * .075f, 1); if (pair != null) for (int i : pair) ring(c, p[i][0], p[i][1], GOLD, W * .1f, 1);
         } else if (hint != null) {
             float a = now - hintAt < 2600 ? .55f + .45f * (float) Math.cos((now - hintAt) / 150.0) : 1; float[] f = p[hint.i], t = p[hint.j]; ring(c, f[0], f[1], ORANGE, W * .085f, a); ring(c, t[0], t[1], hint.n > 0 ? GOLD : ORANGE, W * .085f, a);
             if (hint.n > 0) { Rules.Tile q = g.tiles.get(hint.i); point(c, f, spot(q.x + Slide.DX[hint.d] * hint.n, q.y + Slide.DY[hint.d] * hint.n)); }
         }
         meeting(c, now); if (!anims.isEmpty() || hint != null && now - hintAt < 2700 || now - slideAt < 220) postInvalidateOnAnimation();
+    }
+    private void cell(Canvas c, int x, int y, int col) { float[] p = spot(x, y); pen.setStyle(Paint.Style.FILL); pen.setColor(col); c.drawRect(p[0], p[1], p[0] + W, p[1] + H, pen); }
+    /** Lights up the row and the column that the held tile faces from where it is, as far as the first tile each way. */
+    private void sight(Canvas c) {
+        int[] from = grid.slide(held, Math.max(0, way), way < 0 ? 0 : (int) Math.round(far)); int x = (int) g.tiles.get(held).x, y = (int) g.tiles.get(held).y; cell(c, x, y, 0x3DFDF8EC);
+        for (int d = 0; d < 4; d++) for (int a = x + Slide.DX[d], b = y + Slide.DY[d]; grid.in(a, b) && grid.at[b * g.cols + a] < 0; a += Slide.DX[d], b += Slide.DY[d]) cell(c, a, b, 0x3DFDF8EC); grid.back(from, 0);
+    }
+    /** Lights up the way to a match: along to the place where the tile stops, and from there to the equal tile. */
+    private void lane(Canvas c, Slide.Move m) {
+        Rules.Tile a = g.tiles.get(m.i), b = g.tiles.get(m.j); int x = (int) a.x, y = (int) a.y; for (int n = 0; n < m.n; n++) { cell(c, x, y, 0x5CFFD23F); x += Slide.DX[m.d]; y += Slide.DY[m.d]; } cell(c, x, y, m.n > 0 ? 0xA6FFD23F : 0x5CFFD23F);
+        int dx = (int) Math.signum(b.x - x), dy = (int) Math.signum(b.y - y); for (x += dx, y += dy; x != (int) b.x || y != (int) b.y; x += dx, y += dy) cell(c, x, y, 0x5CFFD23F);
     }
     /** An arrow from the middle of one tile's place to another's. */
     private void point(Canvas c, float[] a, float[] b) {
@@ -75,7 +87,7 @@ final class SlideView extends Table {
     }
     private void down(float x, float y) {
         if (on.busy || set == null || dealing) return; hint = null; invalidate(); if (x < ox || y < oy) return; int a = (int) ((x - ox) / W), b = (int) ((y - oy) / H), q = turned ? b : a, r = turned ? a : b; if (!grid.in(q, r)) return;
-        held = grid.at[r * g.cols + q]; way = -1; far = 0; downX = x; downY = y;
+        held = grid.at[r * g.cols + q]; way = -1; far = 0; downX = x; downY = y; if (held >= 0) chances = grid.from(held);
     }
     private void drag(float x, float y) {
         float mx = x - downX, my = y - downY; boolean side = way < 0 || far < .3 ? Math.abs(mx) > Math.abs(my) : (way < 2) != turned; // it may still turn off near its own place

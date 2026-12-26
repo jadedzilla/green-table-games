@@ -53,6 +53,12 @@ final class Slide {
             int[] pair = tryOut(i, d, n); if (pair == null) return null; int[] from = slide(i, d, n), out = new int[from.length + 2]; out[0] = pair[0]; out[1] = pair[1]; System.arraycopy(from, 0, out, 2, from.length); clear(pair[0], pair[1]); return out;
         }
         void undo(int[] u) { for (int k = 0; k < 2; k++) { T.get(u[k]).alive = true; at[cell(u[k])] = u[k]; } back(u, 2); }
+        /** Every way for this one tile to clear. */
+        List<Move> from(int i) {
+            List<Move> out = new ArrayList<>(); int x = (int) T.get(i).x, y = (int) T.get(i).y;
+            for (int d = 0; d < 4; d++) { int j = look(x, y, d); if (j >= 0 && T.get(j).face == T.get(i).face) out.add(new Move(i, j, d, 0)); for (int n = 1, r = room(i, d); n <= r; n++) for (int s = d < 2 ? 2 : 0, e = s + 2; s < e; s++) { j = look(x + DX[d] * n, y + DY[d] * n, s); if (j >= 0 && T.get(j).face == T.get(i).face) out.add(new Move(i, j, d, n)); } }
+            return out;
+        }
         /** Every way for a tile to clear, those without sliding first. With any set, tiles count as equal whatever is on them. */
         List<Move> moves(boolean any) {
             List<Move> out = new ArrayList<>();

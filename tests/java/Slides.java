@@ -17,6 +17,8 @@ public class Slides {
                 sound(g); if (g.left() == 0) { won++; break; } if (k % 9 == 4) { g = again(g); q = new Slide.Grid(g.tiles, g.cols, g.rows); }
                 // a slide that clears nothing must leave everything as it was
                 int i = r.nextInt(g.tiles.size()), d = r.nextInt(4); if (g.tiles.get(i).alive) { int far = q.room(i, d); if (far > 0) { int go = 1 + r.nextInt(far); if (q.tryOut(i, d, go) == null) { String was = show(g.tiles); must(q.play(i, d, go) == null && show(g.tiles).equals(was), "stray slide"); stray++; } } }
+                // the ways lit up for a held tile are the ones that work, and all of them
+                int ways = 0; for (int t = 0; t < g.tiles.size(); t++) if (g.tiles.get(t).alive) for (Slide.Move w : q.from(t)) { int[] pair = q.tryOut(t, w.d, w.n); must(pair != null && pair[0] == t, "a way that doesn't work"); ways += w.n == 0 ? 1 : 2; } int real = 0; for (Slide.Move w : q.moves(false)) real += 2; must(ways == real, "ways missing");
                 Slide.Move m = Slide.hint(g.tiles, g.cols, g.rows, r::nextDouble); if (m == null || n % 10 == 0 && k == 5) { g.undo.add(Slide.copy(g.tiles)); Slide.reshuffle(g.tiles, g.cols, g.rows, r::nextDouble); shuffled++; m = Slide.hint(g.tiles, g.cols, g.rows, r::nextDouble); must(m != null, "a shuffle without a match"); }
                 int[] u = q.play(m.i, m.d, m.n); must(u != null, "hint"); g.undo.add(u);
             }
