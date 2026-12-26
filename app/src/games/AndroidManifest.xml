@@ -11,41 +11,41 @@
             android:name="com.greentable.mahjong.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
             android:label="@string/mahjong"
-            android:screenOrientation="fullUser" />
+            android:screenOrientation="portrait" />
         <activity
             android:name="com.greentable.solitaire.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
             android:label="@string/solitaire"
-            android:screenOrientation="fullUser" />
+            android:screenOrientation="portrait" />
         <activity
             android:name="com.greentable.spider.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
             android:label="@string/spider"
-            android:screenOrientation="fullUser" />
+            android:screenOrientation="portrait" />
         <activity
             android:name="com.greentable.sixes.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
             android:label="@string/sixes"
-            android:screenOrientation="fullUser" />
+            android:screenOrientation="portrait" />
         <activity
             android:name="com.greentable.reversi.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
             android:label="@string/reversi"
-            android:screenOrientation="fullUser" />
+            android:screenOrientation="portrait" />
         <activity
             android:name="com.greentable.checkers.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
             android:label="@string/checkers"
-            android:screenOrientation="fullUser" />
+            android:screenOrientation="portrait" />
         <activity
             android:name="com.greentable.dominoes.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
             android:label="@string/dominoes"
-            android:screenOrientation="fullUser" />
+            android:screenOrientation="portrait" />
         <activity
             android:name="com.greentable.catdoku.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
             android:label="@string/catdoku"
-            android:screenOrientation="fullUser" />
+            android:screenOrientation="portrait" />
     </application>
 </manifest>

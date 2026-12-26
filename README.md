@@ -24,7 +24,7 @@ I got mad seeing my grandmother get 12 "YOUR CREDIT CARD IS BEING STOLEN AND YOU
 - `app/src/solitaire/`, `app/src/spider/`: `Rules` (deals, moves, hints), `TableView`, `Save`, `MainActivity`.
 - `app/src/cards/`: what those two share: the cards (`CardArt`) and the fireworks for a win (`Fireworks`).
 - `app/src/sixes/`: `Rules` (moves, scoring, computer players), `TileArt`, `TableView`, `Save`, `MainActivity`.
-- `app/src/versus/`: what Reversi, Checkers and Dominoes share: choosing players, turns, the computer's moves, how a game ends (`MatchActivity`, `Match`, `MatchSave`) and a board of squares (`BoardView`).
+- `app/src/versus/`: what Sixes, Reversi, Checkers and Dominoes share: choosing players (`PlayersActivity`), and for the last three also turns, the computer's moves, how a game ends (`MatchActivity`, `Match`, `MatchSave`) and a board of squares (`BoardView`).
 - `app/src/reversi/`, `app/src/checkers/`: `Rules` (moves, computer player), `Board`, `MainActivity`.
 - `app/src/dominoes/`: `Rules`, `Chain` (how the line folds), `TileArt`, `TableView`, `MainActivity`.
 - `app/src/catdoku/`: `Rules` (making boards, hints), `CatArt`, `BoardView`, `Save`, `MainActivity`.
