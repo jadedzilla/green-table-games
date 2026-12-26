@@ -18,7 +18,7 @@ public final class MainActivity extends MatchActivity<Rules.Game> {
     private TableView table; private Key third;
     @Override protected MatchSave<Rules.Game> load() { return new MatchSave<>(getSharedPreferences("dominoes", MODE_PRIVATE), 4, false, 1, 1, Rules.Game::new); }
     @Override protected String name() { return "Dominoes"; }
-    @Override protected View logo() { return new Art.Logo(this, "dominoes", 841.1f, new int[]{0xFFB98CFF, 0xFF6D3FC0, 0xFF26104C}, g -> g.fill(Pen.outline("dominoes-dot"), Pen.INK)); } // five spots for the dot
+    @Override protected View logo() { return new Art.Logo(this, "dominoes", 859.1f, new int[]{0xFFB98CFF, 0xFF6D3FC0, 0xFF26104C}, g -> g.fill(Pen.outline("dominoes-dot"), Pen.INK)); } // the I is a whole domino
     private View fan(int... t) { boolean color = save.extra; return fan(Arrays.toString(t) + color, 2, (k, w) -> TileArt.upright(k, w, color), t); }
     @Override protected View samples() { return fan(27, 18, 9, 16, 5); }
     @Override protected View prize() { return fan(14, 27, 20); }

@@ -54,7 +54,7 @@ def data(p):
 def logo(game, word, fade):
     H, GAP, BEND, TURN = 118, 7, 16, 4.5
     round_ = {"mahjong": "O"}.get(game)
-    ws = [H * 1.06 if ch == round_ else 122 if game == "catdoku" and ch == "O" else 54 if ch == "I" else width(ch, H) for ch in word]
+    ws = [H * 1.06 if ch == round_ else 122 if game == "catdoku" and ch == "O" else 72 if (game, ch) == ("dominoes", "I") else 54 if ch == "I" else width(ch, H) for ch in word]
     total = sum(ws) + GAP * (len(ws) - 1); x = -total / 2; paths = []; art = ""
     for ch, w in zip(word, ws):
         cx = x + w / 2; u = cx / (total / 2); y = BEND * u * u; deg = TURN * u; x += w + GAP
@@ -77,8 +77,12 @@ def logo(game, word, fade):
             art += f'<path d="{at(cm.EARS)}" fill="#f59ab8"/><path d="{eyes}" fill="{INK}"/><path d="{shine}" fill="#fff"/><path d="{at(cm.NOSE)}" fill="#e8557f"/><path d="{at(cm.MOUTH)}" fill="none" stroke="{INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>'
         elif (game, ch) == ("reversi", "I"):  # a dark disc on a light one
             paths.append(glyph("I", H * .5, cx, y, deg)); px, py = up(H * .81); paths += [circle(px, py, 32)]; art += f'<path d="{circle(px, py, 20)}" fill="#252d31"/>'
-        elif (game, ch) == ("dominoes", "I"):  # the five of a domino
-            paths.append(glyph("I", H * .5, cx, y, deg)); px, py = up(H * .81); paths.append(circle(px, py, 32)); art += f'<path d="{"".join(circle(px + a * 12, py + b * 12, 5.4) for a, b in ((0, 0), (-1, -1), (1, -1), (-1, 1), (1, 1)))}" fill="{INK}"/>'
+        elif (game, ch) == ("dominoes", "I"):  # a whole domino: a one over a five
+            px, py = up(H / 2); a = math.radians(deg); at = lambda u, v: (px + u * math.cos(a) - v * math.sin(a), py + u * math.sin(a) + v * math.cos(a)); pt = lambda u, v: " ".join(map(n, at(u, v)))
+            W, V, q = 30, H / 2 + 1, 11; paths.append(f"M{pt(q-W,-V)}L{pt(W-q,-V)}Q{pt(W,-V)} {pt(W,q-V)}L{pt(W,V-q)}Q{pt(W,V)} {pt(W-q,V)}L{pt(q-W,V)}Q{pt(-W,V)} {pt(-W,V-q)}L{pt(-W,q-V)}Q{pt(-W,-V)} {pt(q-W,-V)}Z")
+            pips = [(0, -28.5)] + [(u, v + 28.5) for u, v in ((0, 0), (-1, -1), (1, -1), (-1, 1), (1, 1))]
+            pips = [(b * 14 - .8, (v - m) * 14 + m - .8) for b, v in pips for m in (math.copysign(28.5, v),)]
+            art += f'<path d="{"".join(circle(*at(*c), 5.9) for c in pips)}M{pt(1-W+6,-1.8)}L{pt(W-9,-1.8)}L{pt(W-9,1.8)}L{pt(1-W+6,1.8)}Z" fill="{INK}"/>'
         else: paths.append(glyph(ch, H, cx, y, deg))
     D, O = 13, 7                          # thickness, ink width
     d = "".join(paths); face = shape(d)
