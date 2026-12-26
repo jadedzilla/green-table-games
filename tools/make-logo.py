@@ -86,7 +86,7 @@ def logo(game, word, fade):
             pips = [(0, -28.5)] + [(u, v + 28.5) for u, v in ((0, 0), (-1, -1), (1, -1), (-1, 1), (1, 1))]
             pips = [(b * 14 - .8, (v - m) * 14 + m - .8) for b, v in pips for m in (math.copysign(28.5, v),)]
             art += f'<path d="{"".join(circle(*at(*c), 5.9) for c in pips)}M{pt(1-W+6,-1.8)}L{pt(W-9,-1.8)}L{pt(W-9,1.8)}L{pt(1-W+6,1.8)}Z" fill="{INK}"/>'
-        else: paths.append(glyph(ch, H, cx, y, deg, -1 if (game, at_) == ("reversi", 3) else 1))  # the second E is reversed
+        else: paths.append(glyph(ch, H, cx, y, deg, -1 if (game, at_) == ("reversi", 4) else 1))  # the second R is reversed
     D, O = 13, 7                          # thickness, ink width
     d = "".join(paths); face = shape(d)
     wall = sweep(face, (0, 0), (D, D)); lit = sweep(face, (2.5, 0), (D, D - 2.5)).intersection(wall)  # the lit part never reaches past the wall
