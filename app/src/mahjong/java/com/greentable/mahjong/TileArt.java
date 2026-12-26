@@ -112,8 +112,8 @@ final class TileArt {
         float h = w * 4 / 3, o = Math.max(1.2f, w * .02f), W = w - o, H = h - o; int p = pad(w);
         Bitmap out = BLANK.copy(w); Canvas c = new Canvas(out); int bw = out.getWidth(), bh = out.getHeight();
         // symbol, on a layer of its own
-        Bitmap sym = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888); Canvas l = new Canvas(sym); float s = W / 60 * .92f;
-        l.translate(p + o / 2 + W * .03f, p + o / 2 + (H - 80 * s) / 2); l.scale(s, s); new TileArt(l, corner).paint(face);
+        Bitmap sym = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888); Canvas l = new Canvas(sym); float s = W / 60 * .85f;
+        l.translate(p + o / 2 + W * .49f - 30 * s, p + o / 2 + (H - 80 * s) / 2); l.scale(s, s); new TileArt(l, corner).paint(face);
         Block.carve(c, sym, W * .016f); sym.recycle(); return out;
     }
 }
