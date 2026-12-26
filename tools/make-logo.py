@@ -120,7 +120,7 @@ def logo(game, word, fade):
     (root / ("logo.svg" if game == "games" else f"art/{game}.svg")).write_text(svg + "\n"); print(game, len(svg), "bytes", n(2*half), "x", n(bottom-top))
 logo("mahjong", "MAHJONG", ("#43cf72", "#23954a", "#0a3d1d"))
 logo("spider", "SPIDER", ("#f0604a", "#c5321f", "#4f0d06"))
-logo("solitaire", "SOLITAIRE", ("#c3e860", "#6fa823", "#25420a"))
+logo("solitaire", "SOLITAIRE", ("#3473cb", "#2a66b8", "#153e78"))
 logo("sixes", "SIXES", ("#55a9ff", "#1d66c4", "#08264f"))
 logo("reversi", "REVERSI", ("#8a979e", "#434f56", "#12181b"))
 logo("checkers", "CHECKERS", ("#ffb24a", "#d0730f", "#4f2703"))

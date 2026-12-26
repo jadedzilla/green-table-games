@@ -33,7 +33,7 @@ public final class MainActivity extends GameActivity<Rules.Game> {
     }
 
     // ---------- home ----------
-    @Override protected View logo() { return new Art.Logo(this, "solitaire", 820.7f, new int[]{0xFFC3E860, 0xFF6FA823, 0xFF25420A}, g -> g.fill(Pen.outline("solitaire-ace"), 0xFF16202B)); }
+    @Override protected View logo() { return new Art.Logo(this, "solitaire", 820.7f, new int[]{0xFF3473CB, 0xFF2A66B8, 0xFF153E78}, g -> g.fill(Pen.outline("solitaire-ace"), 0xFF16202B)); }
     private static Paint smooth() { return new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG); }
     /** Cards as {rank, suit}; {0, 1} is the back. */
     private static List<Bitmap> cards(List<int[]> list, float w, boolean four) { return list.parallelStream().map(k -> CardArt.card(k[0], k[1], w, four)).collect(Collectors.toList()); }
