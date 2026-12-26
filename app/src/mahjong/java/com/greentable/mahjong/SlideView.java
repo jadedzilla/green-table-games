@@ -12,9 +12,9 @@ import java.util.List;
 
 /** The table for the sliding game. On a screen that is wider than it is high the grid is laid on its side: rows become columns, and the rules stay the same. */
 final class SlideView extends Table {
-    private static final int GOLD = 0xFFFFD23F, ORANGE = 0xFFFF7A1A;
+    private static final int GOLD = 0xFFFFD23F, ORANGE = 0xFFFF7A1A, STAY = 120; // how long a tile must be lined up to match, in milliseconds
     private Slide.Grid grid; private float ox, oy; private boolean turned;
-    private int held = -1, way = -1, pointer; private float downX, downY; private double far; // the tile under the finger, the direction it goes in and how many places
+    private int held = -1, way = -1, pointer; private float downX, downY; private double far; private int lined = -1; private long linedAt; // the tile under the finger, the direction it goes in how many places, and the place it is lined up with and since when
     private Slide.Move hint; private long hintAt, slideAt; private final float[] slideX, slideY; // where tiles are still sliding from, as an offset
     private final Path arrow = new Path();
 
@@ -72,14 +72,15 @@ final class SlideView extends Table {
 
     // ---------- touch ----------
     /** Lets go of the tile without playing it. */
-    private void let() { held = way = -1; far = 0; }
+    private void let() { held = way = lined = -1; far = 0; }
     /** Remembers where the tiles are, so that they slide from there to wherever they belong next. */
     private float[][] before() { long now = SystemClock.uptimeMillis(); float[][] p = new float[g.tiles.size()][]; for (int i = 0; i < p.length; i++) p[i] = at(i, now); return p; }
     private void slideFrom(float[][] p) { for (int i = 0; i < p.length; i++) { Rules.Tile t = g.tiles.get(i); float[] q = spot(t.x, t.y); slideX[i] = p[i][0] - q[0]; slideY[i] = p[i][1] - q[1]; } slideAt = SystemClock.uptimeMillis(); invalidate(); }
-    /** How many places the held tile goes when it is let go: the nearest, or the next nearest if only that clears a pair. -1 when neither does. */
+    /** The place the held tile is lined up with, give or take a third of one, or -1 between two. */
+    private int near() { int n = (int) Math.round(far); return way >= 0 && n > 0 && Math.abs(n - far) <= .35 ? n : -1; }
+    /** How many places the held tile goes when it is let go, or -1 if it clears nothing. A tile that has been slid must have been lined up for a moment: one that is only flicked past doesn't count. */
     private int place() {
-        if (way < 0 || far <= 0) return grid.tryOut(held, 0, 0) != null ? 0 : -1; int n = (int) Math.round(far), o = far > n ? n + 1 : n - 1;
-        for (int k : new int[]{n, o}) if (k > 0 && k <= grid.room(held, way) && Math.abs(k - far) < .75 && grid.tryOut(held, way, k) != null) return k; return -1;
+        if (way < 0) return grid.tryOut(held, 0, 0) != null ? 0 : -1; int n = near(); return n > 0 && SystemClock.uptimeMillis() - linedAt >= STAY && grid.tryOut(held, way, n) != null ? n : -1;
     }
     private void down(float x, float y) {
         if (on.busy || set == null || dealing) return; hint = null; invalidate(); if (x < ox || y < oy) return; int a = (int) ((x - ox) / W), b = (int) ((y - oy) / H), q = turned ? b : a, r = turned ? a : b; if (!grid.in(q, r)) return;
@@ -88,11 +89,12 @@ final class SlideView extends Table {
     private void drag(float x, float y) {
         float mx = x - downX, my = y - downY; boolean side = way < 0 || far < .3 ? Math.abs(mx) > Math.abs(my) : (way < 2) != turned; // it may still turn off near its own place
         if (way < 0 && Math.hypot(mx, my) < 7 * dp) return; float m = side ? mx : my; way = (side != turned ? 0 : 2) + (m > 0 ? 1 : 0); far = Math.min(Math.abs(m) / (side ? W : H), grid.room(held, way)); invalidate();
+        int n = near(), k = n < 0 ? -1 : way * 100 + n; if (k != lined) { lined = k; linedAt = SystemClock.uptimeMillis(); if (k >= 0) postInvalidateDelayed(STAY + 5); }
     }
     private void drop() {
-        int i = held, d = Math.max(0, way), n = place(); boolean slid = way >= 0; float[][] p = before();
+        int i = held, d = Math.max(0, way), n = place(), k = near(); boolean slid = way >= 0, quick = n < 0 && k > 0 && grid.tryOut(i, d, k) != null; float[][] p = before();
         if (n >= 0) { play(i, d, n, p); return; }
-        let(); on.play(Sound.NO); if (slid) { slideFrom(p); if (g.undo.isEmpty()) on.toast("No match there, so the tiles slide back"); } else { anims.removeIf(a -> a.kind == 's'); anim('s', 320).i = i; }
+        let(); on.play(Sound.NO); if (slid) { slideFrom(p); if (quick) on.toast("Line the tile up, then let go"); else if (g.undo.isEmpty()) on.toast("No match there, so the tiles slide back"); } else { anims.removeIf(a -> a.kind == 's'); anim('s', 320).i = i; }
     }
     private void play(int i, int d, int n, float[][] p) {
         let(); int[] u = grid.play(i, d, n); g.undo.add(u); save.pairs++; Rules.Tile a = g.tiles.get(u[0]), b = g.tiles.get(u[1]); meet(spot(a.x, a.y), spot(b.x, b.y), a.face); slideFrom(p); on.play(MATCH);
