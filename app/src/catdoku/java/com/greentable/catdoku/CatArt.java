@@ -22,7 +22,7 @@ final class CatArt {
     static Bitmap cat(int color, float w) { Bitmap b = Bitmap.createBitmap((int) Math.ceil(w), (int) Math.ceil(w), Bitmap.Config.ARGB_8888); Canvas c = new Canvas(b); c.translate(w / 2, w / 2 + w * .03f); c.scale(w / 100, w / 100); draw(c, color); return b; }
     static Bitmap tile(int color, float w) { Bitmap b = TILES[color].copy(w); Canvas c = new Canvas(b); int pad = Block.pad(w); c.translate(pad + w * .48f, pad + w * .5f); c.scale(w / 108, w / 108); draw(c, color); return b; }
     private static void draw(Canvas c, int color) {
-        int[] f = fur(color); boolean dark = f == FUR[3]; Pen g = new Pen(c); Path head = Pen.outline("cat-head"); c.save(); c.translate(3.5f, 3.5f); g.line(head, 0x5010231D, 6); g.fill(head, 0x5010231D); c.restore();
+        int[] f = fur(color); boolean dark = f == FUR[3]; Pen g = new Pen(c); Path head = Pen.outline("cat-head"); c.save(); c.translate(3.5f, 3.5f); for (int i = 0; i < 8; i++) g.line(head, 0x0E10231D, 1 + i * 2); g.fill(head, 0x5010231D); c.restore();
         g.line(Pen.outline("cat-whiskers"), Pen.INK, 2.6f); g.line(head, Pen.INK, 6); g.fill(head, f[1]); c.save(); c.clipPath(head); c.translate(-3, -3); g.fill(head, f[0]); c.restore(); c.save(); c.clipPath(head); g.line(Pen.outline("cat-stripes"), f[2], 4); c.restore();
         g.fill(Pen.outline("cat-ears"), 0xFFF7A9B0); for (int s = -1; s < 2; s += 2) { if (dark) g.dot(s * 15, 0, 7.4, 0xFFFFD84D); g.oval(s * 15, 0, dark ? 3.2 : 5.6, dark ? 6 : 6.6, Pen.INK); g.dot(s * 15 - 1.8, -2.4, dark ? 1.4 : 2, 0xFFFFFFFE); }
         g.fill(Pen.outline("cat-nose"), dark ? 0xFFF08BA6 : 0xFFD03F68); g.line(Pen.outline("cat-mouth"), dark ? 0xFFC9D2D6 : Pen.INK, 2.8f);

@@ -157,7 +157,7 @@ public final class Art {
     /** The solid slab a board's squares lie in, lit like the pieces: from the upper left. wide: how far it reaches past the squares; s: the side of a square; col: its side, lower side, face and lit edge. */
     public static void frame(Canvas c, RectF b, float wide, float s, float dp, int[] col) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); float o = 2.2f * dp, d = s * .1f, r = s * .2f, step = Math.max(1, d / 12), g = d + o + 3 * dp; RectF f = new RectF(b.left - wide, b.top - wide, b.right + wide, b.bottom + wide);
-        p.setColor(0x6B10231D); c.drawRoundRect(f.left + d, f.top + d, f.right + g, f.bottom + g, r, r, p);
+        Pen.shadow(c, f.left + d, f.top + d, f.right + g, f.bottom + g, r, s * .13f, .55f);
         p.setColor(Pen.INK); for (float k = 0; k <= d; k += step) c.drawRoundRect(f.left - o + k, f.top - o + k, f.right + o + k, f.bottom + o + k, r + o, r + o, p);
         for (float k = d; k > 0; k -= step) { p.setColor(col[k > d / 2 ? 1 : 0]); c.drawRoundRect(f.left + k, f.top + k, f.right + k, f.bottom + k, r, r, p); }
         p.setColor(col[2]); c.drawRoundRect(f, r, r, p); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.5f * dp); p.setColor(col[3]); f.inset(1.5f * dp, 1.5f * dp); c.drawRoundRect(f, r, r, p);

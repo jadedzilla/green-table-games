@@ -9,7 +9,7 @@ import android.graphics.PorterDuffXfermode;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** A solid playing tile without its picture. Flat tones with hard edges and an ink line, no gradients or blur. Safe on any thread. */
+/** A solid playing tile without its picture. Flat tones with hard edges and an ink line, on a soft shadow. Safe on any thread. */
 public final class Block {
     private final float tall, deep, round, split; private final int back, backLow, body, bodyLow, rim, face;
     private final LinkedHashMap<Float, Bitmap> made = new LinkedHashMap<Float, Bitmap>() { @Override protected boolean removeEldestEntry(Map.Entry<Float, Bitmap> e) { return size() > 3; } };
@@ -32,8 +32,7 @@ public final class Block {
         int bw = (int) Math.ceil(w + d + 2 * p), bh = (int) Math.ceil(h + d + 2 * p);
         Bitmap out = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888); Canvas c = new Canvas(out); Paint q = new Paint(Paint.ANTI_ALIAS_FLAG);
         c.save(); c.translate(p + o / 2, p + o / 2);
-        // hard cast shadow. Drawn solid, then thinned, so overlapping slices don't build up
-        slab(c, q, d, 0, step, o, m * .05f, W, H, r, Pen.INK); c.drawColor(0x6B000000, PorterDuff.Mode.DST_IN);
+        float s = d + m * .05f; Pen.shadow(c, s, s, s + W, s + H, r, m * .11f, .55f); // on the table, where the tile stands
         slab(c, q, d, 0, step, o, 0, W, H, r, Pen.INK);                      // ink silhouette
         slab(c, q, d, d * split, step, 0, 0, W, H, r, back);
         slab(c, q, d * split - step, 0, step, 0, 0, W, H, r, body);

@@ -32,6 +32,11 @@ public final class Pen {
             for (String s; (s = r.readLine()) != null; ) { int t = s.indexOf('\t'); outlines.put(s.substring(0, t), path(s.substring(t + 1))); }
         } catch (IOException e) { throw new IllegalStateException(e); }
     }
+    /** A soft shadow of a rounded box: thin layers, from a little smaller than the box to a little larger, that fade out over twice the blur. dark: how dark its middle is, from 0 to 1. */
+    public static void shadow(Canvas c, float l, float t, float r, float b, float round, float blur, float dark) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); int n = (int) Math.max(8, Math.min(40, blur * 2)); p.setColor(0x081812); p.setAlpha(Math.round(255 * (1 - (float) Math.pow(1 - dark, 1.0 / n))));
+        for (int i = 0; i < n; i++) { float g = blur * (float) (Math.asin(2 * (i + .5) / n - 1) * 2 / Math.PI), k = Math.max(0, round + g); c.drawRoundRect(l - g, t - g, r + g, b + g, k, k, p); }
+    }
     public static Path outline(String name) { return outlines.get(name); }
 
     public final Canvas c; private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
