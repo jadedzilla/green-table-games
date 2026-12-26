@@ -39,7 +39,7 @@ public final class Art {
         static void need(View v, boolean wood) {
             if (cloth != null && (grain != null || !wood)) return; Context x = v.getContext();
             WORK.execute(() -> {
-                try { float dp = x.getResources().getDisplayMetrics().density; if (wood && grain == null) grain = read(x, "wood.webp", 800 * dp, false, .35f, 0xFFE3B8, .8f); if (cloth == null) cloth = read(x, "felt.webp", 400 * dp, true, .13f, 0xFFFFFF, .26f); v.post(v.getRootView()::invalidate); v.postInvalidate(); } catch (IOException e) { /* the table stays plain */ }
+                try { synchronized (Table.class) { float dp = x.getResources().getDisplayMetrics().density; if (wood && grain == null) grain = read(x, "wood.webp", 800 * dp, false, .35f, 0xFFE3B8, .8f); if (cloth == null) cloth = read(x, "felt.webp", 400 * dp, true, .13f, 0xFFFFFF, .26f); } v.post(v.getRootView()::invalidate); v.postInvalidate(); } catch (IOException e) { /* the table stays plain */ }
             });
         }
         @Override protected void onDraw(Canvas c) { c.drawPaint(p); Shader s = wood ? grain : cloth; if (s != null) { over.setShader(s); c.drawPaint(over); } }
@@ -149,6 +149,7 @@ public final class Art {
     static final class IconView extends View {
         private final Icon icon; private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         IconView(Context c, Icon i, int color) { super(c); icon = i; p.setColor(color); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.4f); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeJoin(Paint.Join.ROUND); }
+        void color(int color) { p.setColor(color); invalidate(); }
         @Override protected void onDraw(Canvas c) { float s = getWidth() / 24f; c.scale(s, s); c.drawPath(icon.path, p); }
     }
 

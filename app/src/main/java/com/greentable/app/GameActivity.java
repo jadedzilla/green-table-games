@@ -63,7 +63,7 @@ public abstract class GameActivity<G> extends Screen {
         LinearLayout p = stack(false); p.setPadding(leftEdge, top + px(vh(wide() ? 3 : 6)), right, 0); screen.addView(p);
         double tall = low() ? vh(26) : wide() ? Math.min(vh(27), 230) : narrow() ? Math.min(vh(21), vw(42)) : Math.min(Math.min(vh(20), vw(34)), 210);
         add(p, logo(), px(Math.min(vw(90), 640)), px(tall), 0);
-        if (!low()) { int k = save.streakNow(); TextView s = Key.text(this, k > 1 ? k + " days in a row" : wins(), 20, false, words()); s.setMinHeight(px(28)); add(p, s, WRAP, WRAP, wide() ? 8 : narrow() ? 10 : 12); }
+        if (!low()) { int k = save.streakNow(); TextView s = onTable(k > 1 ? k + " days in a row" : wins(), 20, false); s.setMinHeight(px(28)); add(p, s, WRAP, WRAP, wide() ? 8 : narrow() ? 10 : 12); }
         boolean fan = !wide() && !narrow() && !low(); if (fan) { double m = Math.min(vw(100), vh(100)); add(p, samples(), px(Math.min(m * .74, 520)), px(Math.min(m * .26, 190)), vh(2.5)); }
         int min = low() ? 46 : 56, pad = low() ? 5 : 12, note = low() ? 15 : 17; double gap = (low() ? 10 : wide() ? 14 : 18) - 4; boolean on = dailyStarted(); String[] main = mainButton(); LinearLayout menu = stack(false); String part = on ? dailyNote() : null;
         add(menu, new Key(this, Key.Style.RED, low() ? 54 : 82, 22, low() ? 6 : 12).label(main[0], low() ? 22 : 27).small(main[1], note).tap(() -> { start(false, false); if (!save.seen) { save.seen = true; save.save(); howTo(); } }), FILL, WRAP, 0);
@@ -72,7 +72,7 @@ public abstract class GameActivity<G> extends Screen {
         Key help = new Key(this, Key.Style.PAPER, min, 4, pad).label("How to play", 19).tap(this::howTo), set = new Key(this, Key.Style.PAPER, min, 4, pad).label("Settings", 19).tap(this::settings);
         if (!suite()) add(menu, across(14, help, set), FILL, WRAP, gap); else { Key all = new Key(this, Key.Style.PAPER, min, 4, pad).label("All games", 19).tap(this::finish); if (narrow()) { add(menu, across(14, help, set), FILL, WRAP, gap); add(menu, all, FILL, WRAP, gap); } else add(menu, across(14, all, help, set), FILL, WRAP, gap); }
         add(p, menu, px(Math.min(wide() ? 560 : 400, vw(86))), WRAP, low() ? 8 : vh(fan ? 3 : wide() ? 1.5 : 2.5));
-        if (arriving("home")) { int n = 0; for (int i = 0; i < p.getChildCount(); i++) if (p.getChildAt(i) != menu) enter(p.getChildAt(i), 40 * n++, 240, 1, 12); for (int i = 0; i < menu.getChildCount(); i++) enter(menu.getChildAt(i), 40 * n++, 240, 1, 12); enter(heap, 0, 360, 1, 36); }
+        carve(); if (arriving("home")) { int n = 0; for (int i = 0; i < p.getChildCount(); i++) if (p.getChildAt(i) != menu) enter(p.getChildAt(i), 40 * n++, 240, 1, 12); for (int i = 0; i < menu.getChildCount(); i++) enter(menu.getChildAt(i), 40 * n++, 240, 1, 12); enter(heap, 0, 360, 1, 36); }
     }
     protected interface Piece { Bitmap draw(int kind, float w); }
     private static Paint smooth() { return new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG); }
@@ -103,7 +103,7 @@ public abstract class GameActivity<G> extends Screen {
         View table = table(game, stage, rack); screen.addView(table, new FrameLayout.LayoutParams(FILL, FILL));
         toast = Key.text(this, "", 18, true, Key.DARK); toast.setBackground(card(Key.PAPER, 22, 2.5)); toast.setPadding(px(22), px(10), px(22), px(10)); toast.setAlpha(0); FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); tp.setMargins(px(12), 0, px(12), px(14)); stage.addView(toast, tp);
 
-        TextView name = Key.text(this, title(game), 22, true, words()); left = Key.text(this, "", low() ? 15 : 17, false, words()); LinearLayout title = stack(false); title.setGravity(Gravity.CENTER); title.addView(name, new LinearLayout.LayoutParams(FILL, WRAP)); title.addView(left, new LinearLayout.LayoutParams(FILL, WRAP));
+        TextView name = onTable(title(game), 22, true); left = onTable("", low() ? 15 : 17, false); LinearLayout title = stack(false); title.setGravity(Gravity.CENTER); title.addView(name, new LinearLayout.LayoutParams(FILL, WRAP)); title.addView(left, new LinearLayout.LayoutParams(FILL, WRAP));
         Key back = new Key(this, Key.Style.PAPER, 56, 0, 0).icon(Art.Icon.HOME).tap(this::home), menu = new Key(this, Key.Style.PAPER, 56, 0, 0).icon(Art.Icon.MENU).tap(this::paused); back.setContentDescription("Home"); menu.setContentDescription("Game menu");
         LinearLayout bar = stack(true); bar.setGravity(Gravity.CENTER_VERTICAL); int sq = px(56); bar.addView(back, new LinearLayout.LayoutParams(sq, WRAP));
         bar.addView(wide ? new View(this) : title, new LinearLayout.LayoutParams(0, wide ? 1 : WRAP, 1)); bar.addView(menu, new LinearLayout.LayoutParams(sq, WRAP));
@@ -119,7 +119,7 @@ public abstract class GameActivity<G> extends Screen {
             LinearLayout tools = across(narrow() ? 8 : 16, keys); double side = narrow() ? 8 : 14; add(all, tools, px(Math.min(662, (root.getWidth() - leftEdge - right) / dp - 2 * side)), WRAP, narrow() ? 8 : 10); ((LinearLayout.LayoutParams) tools.getLayoutParams()).bottomMargin = px(narrow() ? 4 : 16);
         }
         if (wooden()) { int m = px(narrow() || low() ? 8 : 14); ((LinearLayout.LayoutParams) stage.getLayoutParams()).setMargins(m, wide ? m : 0, m, wide ? m : 0); if (!wide && hasRack()) ((LinearLayout.LayoutParams) rack.getLayoutParams()).setMargins(px(14) + m, 0, px(14) + m, 0); } // room for the edge of the felt
-        screen.addView(all); status(); if (arriving(game)) { enter(table, 0, 200, 1, 0); enter(all, 0, 200, 1, 0); }
+        screen.addView(all); carve(); status(); if (arriving(game)) { enter(table, 0, 200, 1, 0); enter(all, 0, 200, 1, 0); }
     }
     protected final Key tool(Art.Icon i, String name, Runnable r) {
         boolean flat = low() || !wide() && !narrow(); Key k = new Key(this, Key.Style.PAPER, (float) (low() ? 50 : wide() ? Math.min(84, vh(17)) : 68), low() ? 2 : 6, low() ? 2 : 6).icon(i).label(name, !flat && !wide() ? 16 : 19).tap(r);

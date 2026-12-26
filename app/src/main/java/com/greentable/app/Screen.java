@@ -89,7 +89,12 @@ public abstract class Screen extends Activity {
     protected final boolean wooden() { return look() == WOOD; }
     final View inlay(View... under) { return new Art.Inlay(this, FELT[0], under); }
     /** The colour of words straight on the table: the wood is light, the felts are dark. */
-    protected final int words() { return look() == WOOD ? Key.DARK : Key.PAPER; }
+    private int words() { return look() == WOOD ? Key.BURNT : Key.PAPER; }
+    /** Words straight on the table. On wood they get a soft light behind them, so that the grain doesn't run into them. */
+    protected final TextView onTable(String s, float size, boolean bold) { TextView t = Key.text(this, s, size, bold, words()); if (wooden()) t.setShadowLayer(7 * dp, 0, 0, 0xE6FFE9C8); return t; }
+    /** On the wooden table, makes the buttons that are on it wooden too. Call it once they are all in place. */
+    protected final void carve() { if (wooden()) carve(screen); }
+    private static void carve(ViewGroup g) { for (int i = 0; i < g.getChildCount(); i++) { View v = g.getChildAt(i); if (v instanceof Key) ((Key) v).wooden(); else if (v instanceof ViewGroup) { ((ViewGroup) v).setClipChildren(false); ((ViewGroup) v).setClipToPadding(false); carve((ViewGroup) v); } } }
     private int look() { for (int i = 0; i < 4; i++) if (LOOKS[i][0].equals(save.look)) return i; return 0; }
     protected static final int FILL = ViewGroup.LayoutParams.MATCH_PARENT, WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
     protected final LinearLayout stack(boolean across) { LinearLayout l = new LinearLayout(this); l.setOrientation(across ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL); return l; }

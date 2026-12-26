@@ -48,7 +48,7 @@ public final class MainActivity extends Screen {
             Box box = new Box(this, getDrawable(id("pic_" + id, "drawable")), getString(id(id, "string")), id, wide >= 450 ? (String) g[4] : null, (int) g[2], (int) g[3], px(tall), px(lid)).tap(() -> startActivity(new Intent(this, (Class<?>) g[0])));
             put(p, box, x + (wide - b) / 2 + wide * LIES[i][1] - e, base - (GAMES.length - i) * tall - lid - e, b + 2 * e, tall + lid + 2 * e); if (fresh) enter(box, 40 + 45 * (GAMES.length - 1 - i), 260, 1, -36);
         }
-        Key set = new Key(this, Key.Style.PAPER, (float) gear, 0, 0).tap(this::settings); ImageView cog = new ImageView(this); cog.setImageDrawable(getDrawable(R.drawable.settings)); set.addView(cog, new LinearLayout.LayoutParams(px(gear * .62), px(gear * .62))); set.setContentDescription("Settings"); put(p, set, gearX, gearY, gear, gear + 6); if (fresh) enter(set, 60, 240, 1, 12);
+        Key set = new Key(this, Key.Style.PAPER, (float) gear, 0, 0).tap(this::settings); ImageView cog = new ImageView(this); cog.setImageDrawable(getDrawable(R.drawable.settings)); set.addView(cog, new LinearLayout.LayoutParams(px(gear * .62), px(gear * .62))); set.setContentDescription("Settings"); put(p, set, gearX, gearY, gear, gear + 6); if (fresh) enter(set, 60, 240, 1, 12); carve();
     }
     private static final double LOGO = 261.6 / 566.4;
     /** Puts a view at a place in the part of the screen that is clear of the camera and bars, in dp. */

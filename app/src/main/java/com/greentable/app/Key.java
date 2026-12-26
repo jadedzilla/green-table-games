@@ -3,6 +3,7 @@ package com.greentable.app;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
@@ -17,25 +18,30 @@ import android.widget.TextView;
 
 /** A chunky button like the ones for the games in the menu of Green Table Games: lit from the middle, on a thick side that it sinks into when pressed. */
 public final class Key extends LinearLayout {
-    public static final int PAPER = 0xFFFDF8EC, DARK = 0xFF173A29;
+    public static final int PAPER = 0xFFFDF8EC, DARK = 0xFF173A29, BURNT = 0xFF2A1406;
     public enum Style {
         PAPER(0xFFFFFDF6, 0xFFE6D9BD, 0xFFBDAF90, DARK), TAN(0xFFF8EED6, 0xFFDDCDA6, 0xFFB3A27C, DARK), RED(0xFFE8604A, 0xFFA32717, 0xFF6F2519, 0xFFFFFFFF), GREEN(0xFF35AE6B, 0xFF13603A, 0xFF124B30, 0xFFFFFFFF);
         final int light, deep, side, text; Style(int l, int d, int s, int t) { light = l; deep = d; side = s; text = t; }
     }
+    /** The same buttons cut from the wooden table: plain, and stained red or green. */
+    private static final int[] PLAIN = {0xFFF7DDB4, 0xFFE9C592, 0xFF9C6A38}, REDDISH = {0xFFCB4F38, 0xFF9E2C1B, 0xFF5C1C10}, GREENISH = {0xFF3C9660, 0xFF1C6640, 0xFF103F27};
     private static final int DEPTH = 6; // how thick the side is, in dp
-    private final float dp; private Style style; private Shader shine; private Style shone; private int[] hue; private boolean grained; private int shoneW, shoneH; private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); public TextView title, small; private Art.IconView icon;
+    private final float dp; private Style style; private Shader shine; private Style shone; private int[] hue; private boolean grained, wooden; private int[] at = new int[2]; private int shoneW, shoneH; private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); public TextView title, small; private Art.IconView icon;
 
     public Key(Context c, Style s, float minHeight, float padX, float padY) {
         super(c); dp = getResources().getDisplayMetrics().density; setOrientation(VERTICAL); setGravity(Gravity.CENTER); setClickable(true); setFocusable(true); setWillNotDraw(false);
         setMinimumHeight(px(minHeight + DEPTH)); setPadding(px(padX), px(padY), px(padX), px(padY + DEPTH)); setClipChildren(false); setClipToPadding(false); style = s; setDefaultFocusHighlightEnabled(false);
     }
     private int px(float v) { return Math.round(v * dp); }
-    public Key style(Style s) { style = s; for (int i = 0; i < getChildCount(); i++) if (getChildAt(i) instanceof TextView) ((TextView) getChildAt(i)).setTextColor(s.text); invalidate(); return this; }
+    public Key style(Style s) { style = s; for (int i = 0; i < getChildCount(); i++) if (getChildAt(i) instanceof TextView) ((TextView) getChildAt(i)).setTextColor(s.text); if (wooden) wooden(); invalidate(); return this; }
     /** A button of wood, like the table, with dark words on it. */
     Key grained() { grained = true; title.setTextColor(DARK); Art.Table.need(this, true); return this; }
+    private int ink() { return grained ? DARK : style.text != DARK ? style.text : wooden ? BURNT : DARK; }
+    /** Makes this a raised piece of the wooden table it is on, with the table's own grain running through it. */
+    void wooden() { wooden = true; hue = style == Style.RED ? REDDISH : style == Style.GREEN ? GREENISH : PLAIN; shine = null; for (int i = 0; i < getChildCount(); i++) { View v = getChildAt(i); if (v instanceof TextView) ((TextView) v).setTextColor(ink()); else if (v instanceof Art.IconView) ((Art.IconView) v).color(ink()); } if (!isEnabled()) able(false); Art.Table.need(this, true); invalidate(); }
     /** Colours of its own: in the light, away from it, and the side. */
     public Key hue(int... colors) { hue = colors; shine = null; invalidate(); return this; }
-    public Key icon(Art.Icon i) { addView(icon = new Art.IconView(getContext(), i, grained ? DARK : style.text), 0, new LayoutParams(px(28), px(28))); return this; }
+    public Key icon(Art.Icon i) { addView(icon = new Art.IconView(getContext(), i, ink()), 0, new LayoutParams(px(28), px(28))); return this; }
     public Key label(String s, float size) { title = set(new Name(getContext()), s, size, true, style.text); addView(title, new LayoutParams(-2, -2)); gap(title, 0, 0); return this; }
     public Key small(String s, float size) { small = set(new Name(getContext()), s, size, false, style.text); addView(small, new LayoutParams(-2, -2)); gap(small, 0, 2); return this; }
     private static int room(TextView t) { return (int) Math.ceil(t.getTextSize() * .1f) + 1; }
@@ -54,7 +60,7 @@ public final class Key extends LinearLayout {
     private final Spring spring = new Spring();
 
     /** Greys the button out while there is nothing for it to do. */
-    public void able(boolean on) { setEnabled(on); setAlpha(on ? 1 : .45f); }
+    public void able(boolean on) { setEnabled(on); setAlpha(on ? 1 : wooden ? .6f : .45f); }
 
     public static TextView text(Context c, String s, float dp, boolean bold, int color) {
         return set(new TextView(c), s, dp, bold, color);
@@ -66,9 +72,17 @@ public final class Key extends LinearLayout {
     @Override public void draw(Canvas c) {
         float d = DEPTH * dp, y = d * .7f * spring.at(this), line = 2.5f * dp, w = getWidth(), h = getHeight() - d, r = Math.min(20 * dp, h * .36f);
         if (shine == null || shone != style || shoneW != getWidth() || shoneH != getHeight()) { shine = new RadialGradient(w / 2, h * .38f, Math.max(w, h) * .72f, hue != null ? hue[0] : style.light, hue != null ? hue[1] : style.deep, Shader.TileMode.CLAMP); shone = style; shoneW = getWidth(); shoneH = getHeight(); }
-        p.setStyle(Paint.Style.FILL); p.setColor(Pen.INK); c.drawRoundRect(0, y, w, h + d, r, r, p); p.setColor(hue != null ? hue[2] : style.side); c.drawRoundRect(line, y + line, w - line, h + d - line, r - line, r - line, p);
+        p.setStyle(Paint.Style.FILL); if (wooden && isEnabled()) for (int i = 4; i > 0; i--) { p.setColor(0x1A2A1406); float s = i * 1.6f * dp * (1 - .6f * y / d); c.drawRoundRect(s * .3f, y + s * .5f, w + s, h + d + s, r + s * .4f, r + s * .4f, p); } // its shadow on the table
+        p.setColor(Pen.INK); c.drawRoundRect(0, y, w, h + d, r, r, p); p.setColor(hue != null ? hue[2] : style.side); c.drawRoundRect(line, y + line, w - line, h + d - line, r - line, r - line, p);
         c.save(); c.translate(0, y); p.setColor(isFocused() ? 0xFFF0B93A : Pen.INK); c.drawRoundRect(0, 0, w, h, r, r, p); p.setColor(0xFF000000); p.setShader(shine); c.drawRoundRect(line, line, w - line, h - line, r - line, r - line, p); if (grained && Art.grain() != null) { p.setShader(Art.grain()); p.setFilterBitmap(true); c.drawRoundRect(line, line, w - line, h - line, r - line, r - line, p); } p.setShader(null);
+        if (wooden) wood(c, line, w, h, r, y);
         super.draw(c); c.restore();
+    }
+    /** The grain on a button's face, light behind dark words, and the edges that catch the light or turn away from it. */
+    private void wood(Canvas c, float line, float w, float h, float r, float y) {
+        Shader g = Art.grain(); if (g != null) { getLocationInWindow(at); p.setShader(g); p.setFilterBitmap(true); p.setAlpha(style.text == DARK ? 105 : 170); c.save(); c.translate(-at[0], -at[1]); c.drawRoundRect(at[0] + line, at[1] + line, at[0] + w - line, at[1] + h - line, r - line, r - line, p); c.restore(); p.setShader(null); }
+        float e = 1.8f * dp, i = line + e / 2; p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(e); p.setColor(0xFF000000);
+        p.setShader(new LinearGradient(0, line, 0, h - line, new int[]{style.text == DARK ? 0xD9FFF8E8 : 0x80FFE9D0, 0x00FFF8E8, 0x002A1406, 0x592A1406}, new float[]{0, .45f, .55f, 1}, Shader.TileMode.CLAMP)); c.drawRoundRect(i, i, w - i, h - i, r - i, r - i, p); p.setShader(null); p.setStyle(Paint.Style.FILL);
     }
     /** Words on a button. White ones have an ink outline, as on the games' buttons. The outline has room inside the view, so it can't be cut off at the ends; margins below zero make up for that room. */
     private static final class Name extends TextView {
