@@ -20,9 +20,9 @@ def bounds(ch):
     p = BoundsPen(gs); gs[cmap[ord(ch)]].draw(p); return p.bounds
 CAP = bounds("H")[3]
 n = lambda v: f"{v:.1f}".rstrip("0").rstrip(".")
-def glyph(ch, size, x, y, deg):          # x, y = middle of the letter's foot
+def glyph(ch, size, x, y, deg, flip=1):  # x, y = middle of the letter's foot; flip = -1 turns it backwards
     k = size / CAP; b = bounds(ch); mid = (b[0] + b[2]) / 2; a = math.radians(deg); c, s = math.cos(a) * k, math.sin(a) * k
-    pen = SVGPathPen(gs, ntos=n); gs[cmap[ord(ch)]].draw(TransformPen(pen, (c, s, s, -c, x - mid * c, y - mid * s))); return pen.getCommands()
+    pen = SVGPathPen(gs, ntos=n); gs[cmap[ord(ch)]].draw(TransformPen(pen, (c * flip, s * flip, s, -c, x - mid * c * flip, y - mid * s * flip))); return pen.getCommands()
 width = lambda ch, size: (bounds(ch)[2] - bounds(ch)[0]) * size / CAP
 def circle(x, y, r): return f"M{n(x-r)} {n(y)}A{n(r)} {n(r)} 0 1 1 {n(x+r)} {n(y)}A{n(r)} {n(r)} 0 1 1 {n(x-r)} {n(y)}Z"
 
@@ -56,7 +56,7 @@ def logo(game, word, fade):
     round_ = {"mahjong": "O"}.get(game)
     ws = [H * 1.06 if ch == round_ else 122 if game == "catdoku" and ch == "O" else 72 if (game, ch) == ("dominoes", "I") else 84 if (game, ch) == ("solitaire", "A") else 54 if ch == "I" and game not in ("reversi", "solitaire") else width(ch, H) for ch in word]
     total = sum(ws) + GAP * (len(ws) - 1); x = -total / 2; paths = []; art = ""
-    for ch, w in zip(word, ws):
+    for at_, (ch, w) in enumerate(zip(word, ws)):
         cx = x + w / 2; u = cx / (total / 2); y = BEND * u * u; deg = TURN * u; x += w + GAP
         up = lambda h: (cx + h * math.sin(math.radians(deg)), y - h * math.cos(math.radians(deg)))
         if ch == round_:                  # the one-dot tile
@@ -86,7 +86,7 @@ def logo(game, word, fade):
             pips = [(0, -28.5)] + [(u, v + 28.5) for u, v in ((0, 0), (-1, -1), (1, -1), (-1, 1), (1, 1))]
             pips = [(b * 14 - .8, (v - m) * 14 + m - .8) for b, v in pips for m in (math.copysign(28.5, v),)]
             art += f'<path d="{"".join(circle(*at(*c), 5.9) for c in pips)}M{pt(1-W+6,-1.8)}L{pt(W-9,-1.8)}L{pt(W-9,1.8)}L{pt(1-W+6,1.8)}Z" fill="{INK}"/>'
-        else: paths.append(glyph(ch, H, cx, y, deg))
+        else: paths.append(glyph(ch, H, cx, y, deg, -1 if (game, at_) == ("reversi", 3) else 1))  # the second E is reversed
     D, O = 13, 7                          # thickness, ink width
     d = "".join(paths); face = shape(d)
     wall = sweep(face, (0, 0), (D, D)); lit = sweep(face, (2.5, 0), (D, D - 2.5)).intersection(wall)  # the lit part never reaches past the wall
