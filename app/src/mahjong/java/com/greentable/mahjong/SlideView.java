@@ -38,9 +38,9 @@ final class SlideView extends Table {
 
     // ---------- drawing ----------
     @Override protected void onDraw(Canvas c) {
-        if (W == 0) return; float e = Math.min(ox, oy) > 0 ? Math.min(W * .13f, Math.min(ox, oy) - 2 * dp) : 0, r = W * .16f, x1 = ox + across() * W + D * .6f, y1 = oy + down() * H + D * .6f;
-        pen.setStyle(Paint.Style.FILL); pen.setColor(0x52041E14); c.drawRoundRect(ox - e, oy - e, x1 + e, y1 + e, r, r, pen); pen.setStyle(Paint.Style.STROKE); pen.setColor(0x80FDF8EC); pen.setStrokeWidth(1.5f * dp); c.drawRoundRect(ox - e, oy - e, x1 + e, y1 + e, r, r, pen);
-        pen.setColor(0x70FDF8EC); pen.setStrokeWidth(1.25f * dp); for (int i = 0; i <= across(); i++) c.drawLine(ox + i * W, oy, ox + i * W, oy + down() * H, pen); for (int i = 0; i <= down(); i++) c.drawLine(ox, oy + i * H, ox + across() * W, oy + i * H, pen);
+        if (W == 0) return; float e = Math.min(ox, oy) > 0 ? Math.min(W * .13f, Math.min(ox, oy) - 2 * dp) : 0, r = W * .16f, x0 = ox + D, y0 = oy + D, x1 = x0 + across() * W, y1 = y0 + down() * H; // the board is where the tiles stand, below and to the right of their faces
+        pen.setStyle(Paint.Style.FILL); pen.setColor(0x52041E14); c.drawRoundRect(x0 - e, y0 - e, x1 + e, y1 + e, r, r, pen); pen.setStyle(Paint.Style.STROKE); pen.setColor(0x80FDF8EC); pen.setStrokeWidth(1.5f * dp); c.drawRoundRect(x0 - e, y0 - e, x1 + e, y1 + e, r, r, pen);
+        pen.setColor(0x70FDF8EC); pen.setStrokeWidth(1.25f * dp); for (int i = 0; i <= across(); i++) c.drawLine(x0 + i * W, y0, x0 + i * W, y1, pen); for (int i = 0; i <= down(); i++) c.drawLine(x0, y0 + i * H, x1, y0 + i * H, pen);
         if (set == null || dealing) return; if (held >= 0) { sight(c); for (Slide.Move m : chances) lane(c, m); } else if (hint != null) lane(c, hint); pen.setStyle(Paint.Style.STROKE); long now = SystemClock.uptimeMillis(); int pad = TileArt.pad(W); Anim deal = null, shake = null; anims.removeIf(a -> now >= a.t0 + a.ms); for (Anim a : anims) if (a.kind == 'd') deal = a; else if (a.kind == 's') shake = a;
         List<Integer> order = new ArrayList<>(); float[][] p = new float[g.tiles.size()][]; for (int i = 0; i < p.length; i++) if (alive(i)) { p[i] = at(i, now); order.add(i); }
         order.sort((a, b) -> Float.compare(p[a][0] + p[a][1], p[b][0] + p[b][1])); tile.setColorFilter(null);
@@ -57,7 +57,8 @@ final class SlideView extends Table {
         }
         meeting(c, now); if (!anims.isEmpty() || hint != null && now - hintAt < 2700 || now - slideAt < 220) postInvalidateOnAnimation();
     }
-    private void cell(Canvas c, int x, int y, int col) { float[] p = spot(x, y); pen.setStyle(Paint.Style.FILL); pen.setColor(col); c.drawRect(p[0], p[1], p[0] + W, p[1] + H, pen); }
+    /** Colours a square of the board. */
+    private void cell(Canvas c, int x, int y, int col) { float[] p = spot(x, y); pen.setStyle(Paint.Style.FILL); pen.setColor(col); c.drawRect(p[0] + D, p[1] + D, p[0] + D + W, p[1] + D + H, pen); }
     /** Lights up the row and the column that the held tile faces from where it is, as far as the first tile each way. */
     private void sight(Canvas c) {
         int[] from = grid.slide(held, Math.max(0, way), way < 0 ? 0 : (int) Math.round(far)); int x = (int) g.tiles.get(held).x, y = (int) g.tiles.get(held).y; cell(c, x, y, 0x3DFDF8EC);
