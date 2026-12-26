@@ -8,7 +8,7 @@ import json, pathlib, re, sys
 from urllib.parse import quote
 
 REPO = 'jadedzilla/green-table-games'
-APPS = {'Games': 'Green Table Games', 'Mahjong': 'Mahjong', 'Spider': 'Solitaire', 'Sixes': 'Sixes', 'Dominoes': 'Dominoes', 'Checkers': 'Checkers', 'Reversi': 'Reversi', 'Catdoku': 'Catdoku'}
+APPS = {'Games': 'Green Table Games', 'Mahjong': 'Mahjong', 'Solitaire': 'Solitaire', 'Spider': 'Spider', 'Sixes': 'Sixes', 'Dominoes': 'Dominoes', 'Checkers': 'Checkers', 'Reversi': 'Reversi', 'Catdoku': 'Catdoku'}
 
 def link(game, name):
     # No + or % in the filter: the page that opens Obtainium decodes the address twice

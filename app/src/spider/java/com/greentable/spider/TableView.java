@@ -14,6 +14,7 @@ import android.view.View;
 import com.greentable.app.Art;
 import com.greentable.app.Pen;
 import com.greentable.app.Sound;
+import com.greentable.cards.CardArt;
 import com.greentable.spider.Rules.Card;
 import com.greentable.spider.Rules.Step;
 import java.util.ArrayList;

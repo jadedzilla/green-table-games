@@ -72,7 +72,7 @@ final class Box extends View {
         for (int r = 0; r < 3; r++) for (int k = 0; k < 8; k++) {
             float a = .26f - (k + (r % 2) * .5f) * .036f, cx = right - k * s * 1.5f - (r % 2) * s * .75f, cy = y + r * s * 1.15f; if (a <= 0) continue; p.setAlpha(Math.round(a * 255));
             switch (game) {
-                case "spider": c.drawPath(poly(true, cx, cy - q * 1.3f, cx + q, cy, cx, cy + q * 1.3f, cx - q, cy), p); break;
+                case "solitaire": case "spider": c.drawPath(poly(true, cx, cy - q * 1.3f, cx + q, cy, cx, cy + q * 1.3f, cx - q, cy), p); break;
                 case "sixes": c.drawRect(cx - q, cy - q, cx + q, cy + q, p); break;
                 case "mahjong": c.drawRect(cx - q * .8f, cy - q * 1.1f, cx + q * .8f, cy + q * 1.1f, p); break;
                 case "dominoes": c.drawRect(cx - q * .6f, cy - q * 1.2f, cx + q * .6f, cy + q * 1.2f, p); break;

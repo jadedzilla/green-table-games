@@ -59,6 +59,7 @@ def mono(game, back, front, sign, keep=None):
 MIDDLE = {("games", "ic_fg"): (-0.88, -0.19, 1),
           ("mahjong", "ic_fg"): (0.3, -0.34, 1),
           ("spider", "ic_fg"): (-0.25, 0.77, 1),
+          ("solitaire", "ic_fg"): (-0.25, 0.77, 1),
           ("sixes", "ic_fg"): (-2.05, -0.52, 1),
           ("dominoes", "ic_fg"): (-4.3, 0.9, 0.99),
           ("checkers", "ic_fg"): (0.28, -0.07, 0.95),
@@ -67,6 +68,7 @@ MIDDLE = {("games", "ic_fg"): (-0.88, -0.19, 1),
           ("games", "ic_mono"): (0.01, -2.5, 1),
           ("mahjong", "ic_mono"): (0.28, -0.69, 1),
           ("spider", "ic_mono"): (0.18, -0.74, 1),
+          ("solitaire", "ic_mono"): (0.18, -0.74, 1),
           ("sixes", "ic_mono"): (0.09, -0.8, 1),
           ("dominoes", "ic_mono"): (0.45, -0.72, 1),
           ("checkers", "ic_mono"): (-0.07, -0.38, 1),
@@ -96,6 +98,13 @@ icon("spider", group(dict(translateX=9.41, translateY=8.28, scaleX=.84, scaleY=.
     tilt(10, card(36, 28, 40, 54, "#D3DEDB", "#FFFFFF", SPIDER))))
 legs = svg(sm.LEGS); legs.stroke(2.9, pathops.LineCap.ROUND_CAP, pathops.LineJoin.ROUND_JOIN, 4); legs.convertConicsToQuads(.02)
 body = op(svg(sm.BODY), svg(sm.HEAD), PathOp.UNION)
+diamond = lambda x, y, s: f"M{x:.2f},{y - s:.2f}L{x + s * .72:.2f},{y:.2f}L{x:.2f},{y + s:.2f}L{x - s * .72:.2f},{y:.2f}Z"
+SUITS = [diamond(51.6 + i * 6.4, 54.6 + j * 5.1, 7.5 if i == j == 0 else 3.6) for i in range(-2, 3) for j in range(-4, 5) if (i + j) % 2 == 0]
+heart = move(svg("M0 46C-12 26-46 6-46-18C-46-46-10-50 0-24C10-50 46-46 46-18C46 6 12 26 0 46Z"), 56, 56, .33)
+icon("solitaire", group(dict(translateX=9.41, translateY=8.28, scaleX=.84, scaleY=.84),
+    tilt(-14, card(32, 28, 40, 54, "#153E78", "#2A66B8", [line(data(rect(35.6, 31.6, 32, 46, 2.4)), "#D6E6FA", 1.1), path("".join(SUITS), "#D6E6FA")])) +
+    tilt(10, card(36, 28, 40, 54, "#D3DEDB", "#FFFFFF", [fill(heart, "#D3221F")]))))
+mono("solitaire", (32, 28, 40, 54, 4.5), (36, 28, 40, 54, 4.5), heart)
 mono("spider", (32, 28, 40, 54, 4.5), (36, 28, 40, 54, 4.5), move(op(legs, body, PathOp.UNION), 56, 55.5), move(svg(sm.MARK), 56, 55.5))
 
 star = svg("M" + "L".join(f"{54 + math.sin(a) * r:.2f} {55 - math.cos(a) * r:.2f}" for i in range(10) for a, r in ((math.pi * i / 5, 17 if i % 2 == 0 else 7.2),)) + "Z")
@@ -146,4 +155,4 @@ hole, slot = round_(54, 73, 19 + gap), spin(rect(23 - gap, 24 - gap, 30 + 2 * ga
 parts = [op(op(spin(op(rect(51, 23, 32, 44, 3.4), ace, PathOp.DIFFERENCE), 8, 67, 46), slot, PathOp.DIFFERENCE), hole, PathOp.DIFFERENCE), op(spin(op(rect(23, 24, 30, 40, 3.6), tileface, PathOp.DIFFERENCE), -10, 38, 46), hole, PathOp.DIFFERENCE), op(round_(54, 73, 19), king, PathOp.DIFFERENCE)]
 icon("games", [fill(move(q, 54 - .74 * 53, 54 - .74 * 57.5, .74), "#FFFFFF") for q in parts], "ic_mono")
 # the menu of that app shows every game by its own icon
-for game in ("mahjong", "spider", "sixes", "reversi", "checkers", "dominoes", "catdoku"): (root / f"app/src/games/res/drawable/pic_{game}.xml").write_text((root / f"app/src/{game}/res/drawable/ic_fg.xml").read_text())
+for game in ("mahjong", "solitaire", "spider", "sixes", "reversi", "checkers", "dominoes", "catdoku"): (root / f"app/src/games/res/drawable/pic_{game}.xml").write_text((root / f"app/src/{game}/res/drawable/ic_fg.xml").read_text())

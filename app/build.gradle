@@ -19,7 +19,7 @@ android {
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     signingConfigs {
-        ['mahjong', 'spider', 'sixes', 'reversi', 'checkers', 'dominoes', 'catdoku', 'games'].each { game ->
+        ['mahjong', 'solitaire', 'spider', 'sixes', 'reversi', 'checkers', 'dominoes', 'catdoku', 'games'].each { game ->
             def store = rootProject.file("keys/${game}.keystore")
             if (store.exists() && keys["${game}.storePassword"]) create(game) {
                 storeFile store
@@ -32,13 +32,18 @@ android {
     sourceSets {
         // What the games between players share
         ['reversi', 'checkers', 'dominoes', 'games'].each { game -> maybeCreate(game).java.srcDir 'src/versus/java' }
+        // What the card games share
+        ['solitaire', 'spider', 'games'].each { game -> maybeCreate(game).java.srcDir 'src/cards/java' }
         // Green Table Games is all of them in one app
-        ['mahjong', 'spider', 'sixes', 'reversi', 'checkers', 'dominoes', 'catdoku'].each { game -> games.java.srcDir "src/$game/java"; games.assets.srcDir "src/$game/assets" }
+        ['mahjong', 'solitaire', 'spider', 'sixes', 'reversi', 'checkers', 'dominoes', 'catdoku'].each { game -> games.java.srcDir "src/$game/java"; games.assets.srcDir "src/$game/assets" }
     }
     flavorDimensions = ['game']
     productFlavors {
         mahjong {
             applicationId 'com.greentable.mahjong'
+        }
+        solitaire {
+            applicationId 'com.greentable.solitaire'
         }
         spider {
             applicationId 'com.greentable.spider'

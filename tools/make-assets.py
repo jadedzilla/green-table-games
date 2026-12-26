@@ -1,5 +1,5 @@
-"""Makes the apps' data files from fonts/, art/ and tools/spider/.
-Only needed after changing a font, a logo, the Chinese characters or Spider's deals (needs: pip install fonttools brotli)."""
+"""Makes the apps' data files from fonts/, art/, tools/solitaire/ and tools/spider/.
+Only needed after changing a font, a logo, the Chinese characters or the card games' deals (needs: pip install fonttools brotli)."""
 import json, pathlib, re
 import catmark
 from fontTools.ttLib import TTFont
@@ -14,6 +14,7 @@ def outlines(game, names, more=()):
 han = json.loads((root / "fonts/tile-characters.json").read_text(encoding="utf-8"))
 outlines("mahjong", ("word", "ink", "wall", "lit", "tails", "folds", "band", "text"), han.items())
 outlines("spider", ("word", "ink", "wall", "lit", "legs", "body", "head", "mark", "tails", "folds", "band", "text"))
+outlines("solitaire", ("word", "ink", "wall", "lit", "spade", "heart", "tails", "folds", "band", "text"))
 outlines("sixes", ("word", "ink", "wall", "lit", "star", "tails", "folds", "band", "text"))
 outlines("reversi", ("word", "ink", "wall", "lit", "tails", "folds", "band", "text"))
 outlines("checkers", ("word", "ink", "wall", "lit", "tails", "folds", "band", "text"))
@@ -21,5 +22,6 @@ outlines("dominoes", ("word", "ink", "wall", "lit", "dot", "tails", "folds", "ba
 outlines("catdoku", ("word", "ink", "wall", "lit", "ears", "eyes", "shine", "nose", "mouth", "tails", "folds", "band", "text"), catmark.PARTS)
 outlines("games", ("word", "ink", "wall", "lit", "tails", "folds", "band", "text"))
 # only the numbers of the deals: the solutions stay out of the app
-deals = [" ".join([str(k)] + [l.split()[0] for l in (root / f"tools/spider/deals-{k}.txt").read_text().splitlines() if l]) for k in (1, 2, 4)]
-(root / "app/src/spider/assets/deals.txt").write_text("\n".join(deals) + "\n")
+for game, kinds, name in (("spider", (1, 2, 4), "deals"), ("solitaire", (1, 3), "solitaire-deals")):
+    deals = [" ".join([str(k)] + [l.split()[0] for l in (root / f"tools/{game}/deals-{k}.txt").read_text().splitlines() if l]) for k in kinds]
+    (root / f"app/src/{game}/assets/{name}.txt").write_text("\n".join(deals) + "\n")

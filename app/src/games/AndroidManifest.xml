@@ -13,6 +13,11 @@
             android:label="@string/mahjong"
             android:screenOrientation="fullUser" />
         <activity
+            android:name="com.greentable.solitaire.MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:label="@string/solitaire"
+            android:screenOrientation="fullUser" />
+        <activity
             android:name="com.greentable.spider.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
             android:label="@string/spider"

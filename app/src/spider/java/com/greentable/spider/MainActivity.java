@@ -12,6 +12,8 @@ import com.greentable.app.Key;
 import com.greentable.app.Pen;
 import com.greentable.app.Sound;
 import com.greentable.app.Store;
+import com.greentable.cards.CardArt;
+import com.greentable.cards.Fireworks;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -56,7 +58,7 @@ public final class MainActivity extends GameActivity<Rules.Game> {
             float tw = w / (w > h ? 11.5f : 6.4f), th = tw * CardArt.RATIO, floor = h - .284f * tw; int cols = (int) Math.ceil(w / tw) + 1; float[] cuts = {.86f, .7f, .58f, .66f};
             DoubleSupplier r = Chance.rng(11); List<int[]> use = new ArrayList<>(); List<double[]> spots = new ArrayList<>();
             for (int j = 3; j >= 0; j--) for (int i = 0; i < cols; i++) if (Art.heapHigh(i, tw, w, h, dp, cuts) > j) {
-                boolean up = r.getAsDouble() < .72; int rank = 1 + (int) (r.getAsDouble() * 13), suit = (int) (r.getAsDouble() * 4); use.add(new int[]{up ? rank : 0, suit});
+                boolean up = r.getAsDouble() < .72; int rank = 1 + (int) (r.getAsDouble() * 13), suit = (int) (r.getAsDouble() * 4); use.add(new int[]{up ? rank : 0, up ? suit : 0});
                 spots.add(new double[]{(i + .4 + r.getAsDouble() * .2) * tw - tw * .1 * (j % 2), floor - th * j * .56, (r.getAsDouble() - .5) * .55});
             }
             List<Bitmap> pics = cards(use, tw, four); Paint p = smooth(); for (int i = 0; i < pics.size(); i++) { double[] q = spots.get(i); put(c, pics.get(i), (float) q[0], (float) q[1], q[2], tw, p); }

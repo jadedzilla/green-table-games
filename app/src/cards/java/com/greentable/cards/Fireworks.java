@@ -1,4 +1,4 @@
-package com.greentable.spider;
+package com.greentable.cards;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapShader;
@@ -11,15 +11,15 @@ import android.graphics.Shader;
 import android.os.Build;
 import android.os.SystemClock;
 import android.view.View;
-import com.greentable.app.Sound;
+import com.greentable.app.Screen;
 
 /**
  * Fireworks over the table once a deal is won. Night falls for them; a tap skips to the end.
  * All of it is light added to what lies below: stars thrown out in a ball, slowed by the air and pulled down, each leaving a glowing trail.
  */
-final class Fireworks extends View {
+public final class Fireworks extends View {
     /** From the start until the message that the deal is won. A few last rockets go up behind it. */
-    static final int SHOW = 6400;
+    public static final int SHOW = 6400;
     private static final int NIGHT = 0xDC03080E, STARS = 120, STEPS = 8; private static final float RISE = .95f, AIR = 2.3f; // seconds to climb; how much the air slows things
     private static final int BALL = 0, TWO = 1, WILLOW = 2, CRACKLE = 3;
     private static final int RED = 0xFFFF2A1A, GREEN = 0xFF22FF55, BLUE = 0xFF2E6BFF, PURPLE = 0xFFB030FF, GOLD = 0xFFFFA028, SILVER = 0xFFDCE6FF, CYAN = 0xFF20D8FF, PINK = 0xFFFF3C96;
@@ -30,10 +30,10 @@ final class Fireworks extends View {
     private static final double[][] LAUNCH = {{260, 0, .22, .12, 2}, {90, 0, .16, .12, 0}};
 
     private static final class Shell { float x, y, r, lean, life, fall, trail; int kind, a, b; final float[] dx = new float[STARS], dy = new float[STARS], last = new float[STARS]; boolean up, open; }
-    private final MainActivity on; private final long t0 = SystemClock.uptimeMillis(); private long endAt; private final Shell[] shells = new Shell[PLAN.length]; private final float dp;
+    private final Screen on; private final long t0 = SystemClock.uptimeMillis(); private long endAt; private final Shell[] shells = new Shell[PLAN.length]; private final float dp;
     private final Paint light = new Paint(), smoke = new Paint(); private float[] at = new float[24000], tex = new float[24000]; private int[] tint = new int[24000]; private int n; // the soft dots and streaks waiting to be drawn, as triangles
 
-    Fireworks(MainActivity on, Runnable skip) {
+    public Fireworks(Screen on, Runnable skip) {
         super(on); this.on = on; dp = getResources().getDisplayMetrics().density; setContentDescription("Fireworks. Tap to go on"); setOnClickListener(v -> skip.run()); if (Build.VERSION.SDK_INT < 29) setLayerType(LAYER_TYPE_SOFTWARE, null);
         int[] p = new int[64 * 64]; for (int i = 0; i < p.length; i++) { double d = Math.hypot(i % 64 - 31.5, i / 64 - 31.5) / 31, v = d >= 1 ? 0 : Math.exp(-5 * d * d) * (1 - d * d); p[i] = (int) (255 * v) << 24 | 0xFFFFFF; }
         Shader s = new BitmapShader(Bitmap.createBitmap(p, 64, 64, Bitmap.Config.ARGB_8888), Shader.TileMode.CLAMP, Shader.TileMode.CLAMP); light.setShader(s); light.setFilterBitmap(true); light.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.ADD)); smoke.setShader(s); smoke.setFilterBitmap(true);
@@ -54,7 +54,7 @@ final class Fireworks extends View {
         for (int i = 4; i < b.length; i++) b[i] = new double[]{7000, .45 + Math.random() * 1.2, .025, .05 + Math.random() * .09, 2}; return b;
     }
     /** The message is up: it brings its own shade, and the last rockets are silent. */
-    void behind() { endAt = SystemClock.uptimeMillis(); setClickable(false); invalidate(); }
+    public void behind() { endAt = SystemClock.uptimeMillis(); setClickable(false); invalidate(); }
 
     @Override protected void onDraw(Canvas c) {
         long now = SystemClock.uptimeMillis(); float t = (now - t0) / 1000f, w = getWidth(), h = getHeight(), dark = Math.min(1, t / .7f) * (endAt == 0 ? 1 : Math.max(0, 1 - (now - endAt) / 700f)); boolean more = dark > 0 && endAt > 0, over = endAt > 0;

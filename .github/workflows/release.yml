@@ -68,6 +68,7 @@ jobs:
             "$tools/aapt2" dump badging "$apk" | grep "^package: name='com.greentable.$game' .*versionName='$VERSION'" || { echo "::error::$1 has the wrong name or version"; exit 1; }
           }
           check Mahjong dbc24b225e2e4fe60b61d8786d6a4f99ba927d92206bf47416ca44999ac8cae4
+          check Solitaire 27e4b55a69cc792a20330c66f126b05c7d7c9861f63a50c62679a6aca39bd364
           check Spider 99f027e67fdfb1137e317dcaf760dcc33ef124054cd717ce113147b486fcfb94
           check Sixes 4c005844b20d3bacb428e698c1d800347a72ef5e1f7f1cacaf39c62b21244045
           check Reversi 49e5a6c077a3b3a5418830d8851f195d5da50ac2cd0ab0f21fb5426c66e05798
