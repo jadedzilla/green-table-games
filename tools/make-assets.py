@@ -15,7 +15,7 @@ han = json.loads((root / "fonts/tile-characters.json").read_text(encoding="utf-8
 outlines("mahjong", ("word", "ink", "wall", "lit", "tails", "folds", "band", "text"), han.items())
 outlines("spider", ("word", "ink", "wall", "lit", "legs", "body", "head", "mark", "tails", "folds", "band", "text"))
 outlines("sixes", ("word", "ink", "wall", "lit", "star", "tails", "folds", "band", "text"))
-outlines("reversi", ("word", "ink", "wall", "lit", "side", "shine", "black", "top", "tails", "folds", "band", "text"))
+outlines("reversi", ("word", "ink", "wall", "lit", "tails", "folds", "band", "text"))
 outlines("checkers", ("word", "ink", "wall", "lit", "tails", "folds", "band", "text"))
 outlines("dominoes", ("word", "ink", "wall", "lit", "dot", "tails", "folds", "band", "text"))
 outlines("catdoku", ("word", "ink", "wall", "lit", "ears", "eyes", "shine", "nose", "mouth", "tails", "folds", "band", "text"), catmark.PARTS)
