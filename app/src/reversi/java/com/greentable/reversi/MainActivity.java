@@ -13,7 +13,11 @@ public final class MainActivity extends MatchActivity<Rules.Game> {
     private Board board;
     @Override protected MatchSave<Rules.Game> load() { return new MatchSave<>(getSharedPreferences("reversi", MODE_PRIVATE), 2, true, 0, 0, Rules.Game::new); }
     @Override protected String name() { return "Reversi"; }
-    @Override protected View logo() { return new Art.Logo(this, "reversi", 654.1f, new int[]{0xFF8A979E, 0xFF434F56, 0xFF12181B}, g -> g.fill(Pen.outline("reversi-dot"), 0xFF252D31)); } // a disc for the dot
+    @Override protected View logo() {
+        return new Art.Logo(this, "reversi", 702.4f, new int[]{0xFF6B787F, 0xFF3A464C, 0xFF12181B}, g -> { // every other letter is black with a white side
+            g.fill(Pen.outline("reversi-side"), 0xFFA3B0AD); g.fill(Pen.outline("reversi-shine"), 0xFFEEF1EC); g.fill(Pen.outline("reversi-black"), 0xFF0B1214); g.fill(Pen.outline("reversi-top"), 0xFF2B353A);
+        });
+    }
     @Override protected View samples() { return fan("", 1, Board::disc, 0, 1, 0, 1); }
     @Override protected View prize() { return samples(); }
     @Override protected View heap() { return heap("", 1, 13, 7, 1, 2, 0, Board::disc); }

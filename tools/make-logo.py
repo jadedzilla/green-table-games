@@ -52,9 +52,9 @@ def data(p):
     return "".join(ring(r) for g in parts(p.simplify(.03)) for r in (orient(g).exterior, *orient(g).interiors))
 
 def logo(game, word, fade):
-    H, GAP, BEND, TURN = 118, 7, 16, 4.5
+    H, GAP, BEND, TURN = 118, 13 if game == "reversi" else 7, 16, 4.5
     round_ = {"mahjong": "O"}.get(game)
-    ws = [H * 1.06 if ch == round_ else 122 if game == "catdoku" and ch == "O" else 72 if (game, ch) == ("dominoes", "I") else 54 if ch == "I" else width(ch, H) for ch in word]
+    ws = [H * 1.06 if ch == round_ else 122 if game == "catdoku" and ch == "O" else 72 if (game, ch) == ("dominoes", "I") else 54 if ch == "I" and game != "reversi" else width(ch, H) for ch in word]
     total = sum(ws) + GAP * (len(ws) - 1); x = -total / 2; paths = []; art = ""
     for ch, w in zip(word, ws):
         cx = x + w / 2; u = cx / (total / 2); y = BEND * u * u; deg = TURN * u; x += w + GAP
@@ -75,8 +75,6 @@ def logo(game, word, fade):
             px, py = up(H * .5); at = lambda d, k=1.55: re.sub(r"([MLQ])([^MLQZ]*)", lambda m: m[1] + " ".join(n(float(v) * k + (py + 5 if i % 2 else px)) for i, v in enumerate(m[2].split())), d)
             paths.append(at(cm.HEAD)); eyes = "".join(circle(px + s * 15 * 1.55, py + 5, 9.3) for s in (-1, 1)); shine = "".join(circle(px + s * 15 * 1.55 - 2.6, py + 1.5, 2.8) for s in (-1, 1))
             art += f'<path d="{at(cm.EARS)}" fill="#f59ab8"/><path d="{eyes}" fill="{INK}"/><path d="{shine}" fill="#fff"/><path d="{at(cm.NOSE)}" fill="#e8557f"/><path d="{at(cm.MOUTH)}" fill="none" stroke="{INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>'
-        elif (game, ch) == ("reversi", "I"):  # a dark disc on a light one
-            paths.append(glyph("I", H * .5, cx, y, deg)); px, py = up(H * .81); paths += [circle(px, py, 32)]; art += f'<path d="{circle(px, py, 20)}" fill="#252d31"/>'
         elif (game, ch) == ("dominoes", "I"):  # a whole domino: a one over a five
             px, py = up(H / 2); a = math.radians(deg); at = lambda u, v: (px + u * math.cos(a) - v * math.sin(a), py + u * math.sin(a) + v * math.cos(a)); pt = lambda u, v: " ".join(map(n, at(u, v)))
             W, V, q = 30, H / 2 + 1, 11; paths.append(f"M{pt(q-W,-V)}L{pt(W-q,-V)}Q{pt(W,-V)} {pt(W,q-V)}L{pt(W,V-q)}Q{pt(W,V)} {pt(W-q,V)}L{pt(q-W,V)}Q{pt(-W,V)} {pt(-W,V-q)}L{pt(-W,q-V)}Q{pt(-W,-V)} {pt(q-W,-V)}Z")
@@ -85,9 +83,18 @@ def logo(game, word, fade):
             art += f'<path d="{"".join(circle(*at(*c), 5.9) for c in pips)}M{pt(1-W+6,-1.8)}L{pt(W-9,-1.8)}L{pt(W-9,1.8)}L{pt(1-W+6,1.8)}Z" fill="{INK}"/>'
         else: paths.append(glyph(ch, H, cx, y, deg))
     D, O = 13, 7                          # thickness, ink width
-    d = "".join(paths); face = shape(d)
-    wall = sweep(face, (0, 0), (D, D)); lit = sweep(face, (2.5, 0), (D, D - 2.5)).intersection(wall)  # the lit part never reaches past the wall
+    d = "".join(paths); face = shape(d); side = lambda f: (sweep(f, (0, 0), (D, D)), sweep(f, (2.5, 0), (D, D - 2.5)))
+    wall, lit = side(face); lit = lit.intersection(wall)  # the lit part never reaches past the wall
     ink = closed(wall.buffer(O, quad_segs=12), 700)
+    if game == "reversi":                 # the letters are discs: black ones with a white side, and white ones with a black side
+        black, white = [], []             # each a list of letters with their own walls, cut back where the next letter begins, so that ink shows between
+        for i, q in enumerate(paths):
+            f = shape(q); a, b = side(f); clear = unary_union([shape(o).buffer(3.4 if k > i else 0, quad_segs=8) for k, o in enumerate(paths) if k != i]); a = a.difference(clear)
+            if i + 1 < len(paths): a = a.difference(side(shape(paths[i + 1]))[0].buffer(3.4, quad_segs=8))
+            (black if i % 2 else white).append((f, a, b.intersection(a)))
+        d = "".join(paths[::2]); wall, lit = (unary_union([g[k] for g in white]) for k in (1, 2)); f, a, b = (unary_union([g[k] for g in black]) for k in (0, 1, 2))
+        top = f.intersection(translate(f.buffer(-1.9), -1.9, -1.9))
+        art += "".join(f'<path d="{data(q)}" fill="{c}"/>' for q, c in ((a, "#a3b0ad"), (b, "#eef1ec"), (f, "#0b1214"), (top, "#2b353a")))
     # ribbon: follows the same bend, with folded tails behind
     R = 215 if game == "mahjong" else 178; y0 = -H - 75; h = 46; bend = lambda x: BEND * 1.6 * (x / R) ** 2
     arc = lambda y, a, b: f"M{a} {n(y+bend(a))}Q{(a+b)/2} {n(y-bend(R))} {b} {n(y+bend(b))}"
@@ -118,7 +125,7 @@ def logo(game, word, fade):
 logo("mahjong", "MAHJONG", ("#43cf72", "#23954a", "#0a3d1d"))
 logo("spider", "SPIDER", ("#f0604a", "#c5321f", "#4f0d06"))
 logo("sixes", "SIXES", ("#55a9ff", "#1d66c4", "#08264f"))
-logo("reversi", "REVERSI", ("#8a979e", "#434f56", "#12181b"))
+logo("reversi", "REVERSI", ("#6b787f", "#3a464c", "#12181b"))
 logo("checkers", "CHECKERS", ("#ffb24a", "#d0730f", "#4f2703"))
 logo("dominoes", "DOMINOES", ("#b98cff", "#6d3fc0", "#26104c"))
 logo("catdoku", "CATDOKU", ("#ff9ac9", "#d64a92", "#571039"))
