@@ -55,6 +55,12 @@ abstract class Table extends View {
     private float lifted(int i, long now) { float q = ValueAnimator.areAnimatorsEnabled() ? clamp((now - since[i]) / (float) LIFT) : 1; q = 1 - (1 - q) * (1 - q); return was[i] + ((up[i] ? 1 : 0) - was[i]) * q; }
     /** How far a tile is picked up, from 0 to 1. It rises quickly and settles gently, and goes back down the same way. */
     final float lift(int i, boolean chosen, long now) { if (chosen != up[i]) { was[i] = lifted(i, now); up[i] = chosen; since[i] = now; } if (now - since[i] < LIFT) postInvalidateOnAnimation(); return lifted(i, now); }
+    /** Draws a picked up tile over all the others: it rises from x, y towards the player, the way the layers lean, and its shadow falls on what it leaves behind. l is how far up it is, high how many layers that is at most.
+     *  It is also drawn in its place among the others, so that it can fade in on top instead of jumping there. */
+    final void raised(Canvas c, int face, float x, float y, float l, float high, int ring) {
+        float up = D * high * l, s = D * (1 + .5f * high * l); int pad = TileArt.pad(W); Pen.shadow(c, x + s, y + s, x + s + W, y + s + H, W * .12f, W * (.08f + .1f * l), .5f * l * l);
+        tile.setColorFilter(null); tile.setAlpha((int) (255 * clamp(l * 3))); c.drawBitmap(set.face[face], x - up - pad, y - up - pad, tile); if (ring != 0) ring(c, x - up, y - up, ring, l);
+    }
     final Anim anim(char kind, int ms) { Anim a = new Anim(); a.kind = kind; a.ms = ms; a.t0 = SystemClock.uptimeMillis(); anims.add(a); invalidate(); return a; }
     /** Two equal tiles at these places come together and fade. */
     final void meet(float[] a, float[] b, int face) { Anim m = anim('m', 620); boolean turn = a[0] > b[0]; m.a = turn ? b : a; m.b = turn ? a : b; m.face = face; }
