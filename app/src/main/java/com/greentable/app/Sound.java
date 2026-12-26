@@ -11,8 +11,8 @@ import java.util.concurrent.Executors;
 /** Short sounds, worked out from notes when first needed. Off the main thread, so a tap never waits for one. */
 public final class Sound {
     private static final int RATE = 44100;
-    /** A sound is a list of notes, each: pitch, start, length, loudness, 1 for a softer-edged triangle wave, 2 for a rush of noise, duller the lower its pitch, 3 for cardboard scraping over cardboard, higher for its surface and lower for the hollow box. */
-    public static final double[][] PICK = {{620, 0, .09, .12, 1}}, CLICK = {{3200, 0, .018, .16, 2}, {880, 0, .035, .16, 1}, {240, 0, .06, .26, 0}}, SLIDE = {{1500, 0, .23, .17, 3}, {480, 0, .24, .24, 3}, {170, .215, .09, .26, 0}, {265, .215, .055, .14, 1}, {900, .215, .03, .1, 2}},
+    /** A sound is a list of notes, each: pitch, start, length, loudness, 1 for a softer-edged triangle wave, 2 for a rush of noise, duller the lower its pitch, 3 for cardboard scraping over cardboard, higher for its surface and lower for the hollow box, 4 for a rush that swells and dies away. */
+    public static final double[][] PICK = {{620, 0, .09, .12, 1}}, CLICK = {{3200, 0, .018, .16, 2}, {880, 0, .035, .16, 1}, {240, 0, .06, .26, 0}}, SLIDE = {{1500, 0, .23, .12, 3}, {480, 0, .24, .17, 3}, {700, 0, .3, .07, 4}, {220, .01, .29, .105, 4}, {105, .205, .11, .15, 0}, {170, .21, .09, .16, 0}, {265, .21, .055, .08, 1}, {900, .21, .04, .08, 2}},
         NO = {{150, 0, .14, .2, 1}},
         WIN = {{523, 0, .6, .18, 0}, {659, .11, .6, .18, 0}, {784, .22, .6, .18, 0}, {1047, .33, .6, .18, 0}, {1319, .44, .6, .18, 0}};
     private final Map<double[][], AudioTrack> tracks = new IdentityHashMap<>();
@@ -41,7 +41,7 @@ public final class Sound {
                 if (--next <= 0) { next = (int) (RATE * (.003 + .009 * Math.random())); grip = .25 + .75 * Math.random() * Math.random() + .2 * Math.random(); } else grip *= 1 - 1 / (.0045 * RATE);
                 low += soft * .35 * (wave - low); dull += Math.min(1, soft * 1.6) * (wave - low - dull); wave = dull * grip * 2.1; mix[at + i] += wave * n[3] * Math.min(1, t / .006) * Math.min(1, (n[2] - t) / .02); continue;
             }
-            mix[at + i] += wave * (t < .008 ? n[3] * t / .008 : n[3] * Math.pow(.0005 / n[3], (t - .008) / (n[2] - .008)));
+            mix[at + i] += wave * (n[4] == 4 ? n[3] * Math.pow(Math.sin(Math.PI * t / n[2]), 1.5) : t < .008 ? n[3] * t / .008 : n[3] * Math.pow(.0005 / n[3], (t - .008) / (n[2] - .008)));
         } }
         short[] pcm = new short[mix.length]; for (int i = 0; i < pcm.length; i++) pcm[i] = (short) (Math.max(-1, Math.min(1, mix[i])) * 32000); return pcm;
     }
