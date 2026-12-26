@@ -99,6 +99,7 @@ public abstract class GameActivity<G> extends Screen {
     protected final void open(G g) { game = g; busy = false; table(); }
     private void table() {
         clear(.45f); boolean wide = wide(); FrameLayout stage = new FrameLayout(this); View rack = new View(this);
+        if (wooden()) screen.addView(!wide && hasRack() ? inlay(stage, rack) : inlay(stage), new FrameLayout.LayoutParams(FILL, FILL));
         View table = table(game, stage, rack); screen.addView(table, new FrameLayout.LayoutParams(FILL, FILL));
         toast = Key.text(this, "", 18, true, Key.DARK); toast.setBackground(card(Key.PAPER, 22, 2.5)); toast.setPadding(px(22), px(10), px(22), px(10)); toast.setAlpha(0); FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); tp.setMargins(px(12), 0, px(12), px(14)); stage.addView(toast, tp);
 
@@ -117,6 +118,7 @@ public abstract class GameActivity<G> extends Screen {
             if (hasRack()) { LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(FILL, px(Math.max(56, Math.min(vh(10), 140)))); rp.setMargins(px(14), 0, px(14), 0); all.addView(rack, rp); }
             LinearLayout tools = across(narrow() ? 8 : 16, keys); double side = narrow() ? 8 : 14; add(all, tools, px(Math.min(662, (root.getWidth() - leftEdge - right) / dp - 2 * side)), WRAP, narrow() ? 8 : 10); ((LinearLayout.LayoutParams) tools.getLayoutParams()).bottomMargin = px(narrow() ? 4 : 16);
         }
+        if (wooden()) { int m = px(narrow() || low() ? 8 : 14); ((LinearLayout.LayoutParams) stage.getLayoutParams()).setMargins(m, wide ? m : 0, m, wide ? m : 0); if (!wide && hasRack()) ((LinearLayout.LayoutParams) rack.getLayoutParams()).setMargins(px(14) + m, 0, px(14) + m, 0); } // room for the edge of the felt
         screen.addView(all); status(); if (arriving(game)) { enter(table, 0, 200, 1, 0); enter(all, 0, 200, 1, 0); }
     }
     protected final Key tool(Art.Icon i, String name, Runnable r) {

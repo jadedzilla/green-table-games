@@ -5,6 +5,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.BitmapShader;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -48,6 +49,27 @@ public final class Art {
             int n = sharp ? Math.round(size) : b.getWidth(); if (n != b.getWidth()) b = Bitmap.createScaledBitmap(b, n, n, true); int[] a = new int[n * n]; b.getPixels(a, 0, n, 0, 0, n, n);
             for (int i = 0; i < a.length; i++) { int v = (a[i] & 255) - 128; a[i] = v > 0 ? Math.round(v * up) << 24 | light : Math.round(-v * down) << 24; }
             BitmapShader s = new BitmapShader(Bitmap.createBitmap(a, n, n, Bitmap.Config.ARGB_8888), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT); Matrix m = new Matrix(); m.setScale(size / n, size / n); if (!sharp) s.setLocalMatrix(m); return s;
+        }
+    }
+
+    /** Green felt let into the wooden table, for the game to be played on. It lies behind these views, wherever they are. */
+    static final class Inlay extends View {
+        private static final float OUT = 4, ROUND = 16; // how far it goes past the views, and its corners, in dp
+        private final int[] colors; private final View[] under; private final float dp; private final RectF r = new RectF(), one = new RectF(); private final Path shape = new Path(); private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG), shade = new Paint(); private Shader light, top, side;
+        Inlay(Context c, int[] colors, View... under) { super(c); this.colors = colors; this.under = under; dp = getResources().getDisplayMetrics().density; for (View v : under) v.addOnLayoutChangeListener((x, a, b, d, e, f, g, h, i) -> measure()); }
+        @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); Table.need(this, false); }
+        @Override protected void onSizeChanged(int w, int h, int a, int b) { measure(); }
+        private void measure() {
+            int[] a = new int[2], b = new int[2]; getLocationInWindow(b); r.setEmpty(); for (View v : under) { if (v.getWidth() == 0 || getWidth() == 0) return; v.getLocationInWindow(a); one.set(a[0] - b[0], a[1] - b[1], a[0] - b[0] + v.getWidth(), a[1] - b[1] + v.getHeight()); r.union(one); }
+            r.inset(-OUT * dp, -OUT * dp); shape.rewind(); shape.addRoundRect(r, ROUND * dp, ROUND * dp, Path.Direction.CW); float d = 9 * dp;
+            light = new RadialGradient(r.centerX(), r.centerY(), (float) Math.hypot(r.width(), r.height()) / 2, colors, new float[]{0, .55f, 1}, Shader.TileMode.CLAMP); top = new LinearGradient(0, r.top, 0, r.top + d, 0x8C04120C, 0x0004120C, Shader.TileMode.CLAMP); side = new LinearGradient(r.left, 0, r.left + d, 0, 0x8C04120C, 0x0004120C, Shader.TileMode.CLAMP); invalidate();
+        }
+        @Override protected void onDraw(Canvas c) {
+            if (light == null) return; float q = ROUND * dp, e = 1.6f * dp;
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2 * dp); p.setColor(0x99FFEBCB); c.drawRoundRect(r.left + e, r.top + e, r.right + e, r.bottom + e, q, q, p); // the far edge of the wood catches the light
+            p.setStyle(Paint.Style.FILL); p.setColor(0xFF000000); p.setShader(light); c.drawPath(shape, p); p.setShader(null);
+            c.save(); c.clipPath(shape); if (Table.cloth != null) { shade.setShader(Table.cloth); c.drawRect(r, shade); } shade.setShader(top); c.drawRect(r, shade); shade.setShader(side); c.drawRect(r, shade); c.restore(); // the wood stands higher, so its shadow falls on the felt
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.5f * dp); p.setColor(Pen.INK); c.drawPath(shape, p);
         }
     }
 

@@ -85,6 +85,9 @@ public abstract class Screen extends Activity {
     protected final boolean narrow() { return vw(100) <= 480; }
     protected final boolean low() { return vh(100) <= 480; }
     /** The colour chosen in Settings. Light and dark green, offered up to 1.0.4, are now plain green. */
+    /** Is the table made of wood? Then games are played on felt let into it. */
+    protected final boolean wooden() { return look() == WOOD; }
+    final View inlay(View... under) { return new Art.Inlay(this, FELT[0], under); }
     /** The colour of words straight on the table: the wood is light, the felts are dark. */
     protected final int words() { return look() == WOOD ? Key.DARK : Key.PAPER; }
     private int look() { for (int i = 0; i < 4; i++) if (LOOKS[i][0].equals(save.look)) return i; return 0; }
