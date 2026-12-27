@@ -51,8 +51,12 @@ On GitHub, open Actions, choose Release, then Run workflow. It builds and signs 
 after the version in `app/build.gradle`. It refuses a version that is already released, so raise the version first.
 The notes end with an [Obtainium](https://github.com/ImranR98/Obtainium) link for each app, made by `tools/obtainium-links.py`. Add new games to its list, or the release stops.
 
-It needs one repository secret, `SIGNING_KEYS`: the `keys/` folder packed into text. To make it, run
-`(cd keys && tar -cz keys.properties *.keystore) | base64 -w0`. Make it again whenever a game is added. Anyone who has that text can sign apps as you, so paste it only into the secret.
+It needs two repository secrets, as one holds at most 48 KB. Each is a part of the `keys/` folder packed into text:
+- `SIGNING_KEYS`: `keys.properties` and the keys of the first nine apps. It stays as it is.
+- `SIGNING_KEYS_2`: the keys of newer games, now Buttons, and `more.properties` with only their lines of `keys.properties`. To make it, run
+`(cd keys && grep '^buttons\.' keys.properties > more.properties && tar -cz more.properties buttons.keystore) | base64 -w0`. For another new game, add its lines and its keystore too.
+
+Anyone who has these texts can sign apps as you, so paste them only into the secrets.
 
 The app IDs, the `MainActivity` names and the save files (`game` for Mahjong, and otherwise the name of the app) must stay as they are, or updates lose shortcuts and progress.
 Saves use the format of the web-based versions from before 1.0. The save as the last of those left it is kept once more under `save-v2`.

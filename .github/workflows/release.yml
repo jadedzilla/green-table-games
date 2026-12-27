@@ -46,10 +46,15 @@ jobs:
       - name: Unpack the signing keys
         env:
           SIGNING_KEYS: ${{ secrets.SIGNING_KEYS }}
+          SIGNING_KEYS_2: ${{ secrets.SIGNING_KEYS_2 }}
         run: |
           [ -n "$SIGNING_KEYS" ] || { echo "::error::The SIGNING_KEYS secret is missing. See Releasing in README.md."; exit 1; }
           mkdir -m 700 keys
           printf '%s' "$SIGNING_KEYS" | base64 -di | tar -xz -C keys
+          # One secret holds at most 48 KB, so newer games' keys are in a second one
+          [ -n "$SIGNING_KEYS_2" ] || { echo "::error::The SIGNING_KEYS_2 secret is missing. See Releasing in README.md."; exit 1; }
+          printf '%s' "$SIGNING_KEYS_2" | base64 -di | tar -xz -C keys
+          cat keys/more.properties >> keys/keys.properties
 
       - name: Build
         run: ./gradlew assembleRelease --no-daemon --console=plain
