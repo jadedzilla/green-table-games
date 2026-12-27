@@ -215,7 +215,7 @@ MIDDLE = {
     ("checkers", "ic_fg"): (0.28, -0.07, 0.95),
     ("reversi", "ic_fg"): (-0.18, -0.12, 0.98),
     ("catdoku", "ic_fg"): (1.41, 0.59, 0.95),
-    ("buttons", "ic_fg"): (2.75, 0.2, 0.95),
+    ("buttons", "ic_fg"): (-2.6, 1.1, 0.95),
     ("games", "ic_mono"): (0.01, -2.5, 1),
     ("mahjong", "ic_mono"): (0.28, -0.69, 1),
     ("spider", "ic_mono"): (0.18, -0.74, 1),
