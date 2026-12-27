@@ -18,7 +18,7 @@ final class Save extends Store {
         List<Rules.Tile> tiles;
         final List<Object> undo =
                 new ArrayList<>(); // numbers = a match and, in the sliding game, the tiles that
-                                   // slid; List = the board before a shuffle
+        // slid; List = the board before a shuffle
         int cols, rows; // of the sliding game's grid
 
         boolean daily() {
@@ -36,25 +36,41 @@ final class Save extends Store {
         }
     }
 
-    boolean corner, slide;
-    int level = 1, slideLevel = 1, pairs;
-    Game levelGame, dailyGame, slideGame, slideDaily;
+    /** The names games and levels are saved under; Easy and Expert add their own to them. */
+    private static final String[] MODES = {"level", "daily", "slide", "slideDaily"},
+            LEVELS = {"level", "slideLevel"};
 
-    int levelNow() {
-        return slide ? slideLevel : level;
+    boolean corner, slide;
+    int hard = Rules.NORMAL, pairs;
+
+    /** Each way of playing has its own levels and its own games in progress. */
+    private final int[][] levels = {{1, 1, 1}, {1, 1, 1}};
+
+    private final Game[][] games = new Game[MODES.length][3];
+
+    private static String name(String s, int hard) {
+        return hard == Rules.NORMAL ? s : s + Rules.HARD[hard];
+    }
+
+    private int mode(boolean daily) {
+        return (slide ? 2 : 0) + (daily ? 1 : 0);
+    }
+
+    int level() {
+        return levels[slide ? 1 : 0][hard];
+    }
+
+    void level(int n) {
+        levels[slide ? 1 : 0][hard] = n;
     }
 
     /** The game in progress in the chosen way of playing. */
     Game now(boolean daily) {
-        return slide ? daily ? slideDaily : slideGame : daily ? dailyGame : levelGame;
+        return games[mode(daily)][hard];
     }
 
-    void set(boolean slide, boolean daily, Game g) {
-        if (slide) {
-            if (daily) slideDaily = g;
-            else slideGame = g;
-        } else if (daily) dailyGame = g;
-        else levelGame = g;
+    void now(boolean daily, Game g) {
+        games[mode(daily)][hard] = g;
     }
 
     Save(SharedPreferences p) {
@@ -65,29 +81,30 @@ final class Save extends Store {
     @Override
     protected void read(JSONObject o) {
         corner = o.optBoolean("corner");
-        level = Math.max(1, o.optInt("level", 1));
         pairs = o.optInt("pairs");
         slide = o.optBoolean("slide");
-        slideLevel = Math.max(1, o.optInt("slideLevel", 1));
+        hard = Math.max(0, Math.min(2, o.optInt("hard", Rules.NORMAL)));
         JSONObject g = o.optJSONObject("games");
-        if (g != null) {
-            levelGame = game(g.optJSONObject("level"));
-            dailyGame = game(g.optJSONObject("daily"));
-            slideGame = game(g.optJSONObject("slide"));
-            slideDaily = game(g.optJSONObject("slideDaily"));
+        for (int h = 0; h < 3; h++) {
+            for (int i = 0; i < 2; i++) levels[i][h] = Math.max(1, o.optInt(name(LEVELS[i], h), 1));
+            for (int i = 0; i < MODES.length && g != null; i++)
+                games[i][h] = game(g.optJSONObject(name(MODES[i], h)));
         }
     }
 
     @Override
     protected void write(JSONObject o) throws JSONException {
         JSONObject g = new JSONObject();
-        if (levelGame != null) g.put("level", json(levelGame));
-        if (dailyGame != null) g.put("daily", json(dailyGame));
-        if (slideGame != null) g.put("slide", json(slideGame));
-        if (slideDaily != null) g.put("slideDaily", json(slideDaily));
-        o.put("corner", corner).put("level", level).put("pairs", pairs).put("games", g);
+        o.put("corner", corner).put("level", levels[0][Rules.NORMAL]).put("pairs", pairs);
+        for (int h = 0; h < 3; h++) {
+            for (int i = 0; i < 2; i++)
+                if (levels[i][h] > 1) o.put(name(LEVELS[i], h), levels[i][h]);
+            for (int i = 0; i < MODES.length; i++)
+                if (games[i][h] != null) g.put(name(MODES[i], h), json(games[i][h]));
+        }
+        o.put("games", g);
         if (slide) o.put("slide", true);
-        if (slideLevel > 1) o.put("slideLevel", slideLevel);
+        if (hard != Rules.NORMAL) o.put("hard", hard);
     }
 
     private static JSONArray json(List<Rules.Tile> T) throws JSONException {
@@ -166,25 +183,34 @@ final class Save extends Store {
     /** The saved game for this mode if it is still current, or a new one. */
     Game open(boolean daily, boolean again, boolean tall) {
         Game g = now(daily);
-        int level = levelNow();
+        int level = level();
         String key = daily ? day(0) : "" + level;
         if (!again && g != null && g.key.equals(key) && g.left() > 0) return g;
         g = new Game();
-        g.mode = slide ? daily ? "slideDaily" : "slide" : daily ? "daily" : "level";
+        g.mode = MODES[mode(daily)];
         g.key = key;
         g.name = daily ? "Daily Puzzle" : "Level " + level;
+        if (hard != Rules.NORMAL) g.name = Rules.HARD[hard] + " " + g.name;
         long n = daily ? Long.parseLong(key.replace("-", "")) : level;
         if (slide) {
-            int[] size = Slide.sizeFor(daily ? 8 + (int) (n % 3) : level);
+            int[] size = daily ? Slide.sizeOn(n, hard) : Slide.sizeFor(level, hard);
             g.cols = size[0];
             g.rows = size[1];
-            g.tiles = Slide.deal(size, daily ? n * 3 : n * 7919L + 5, !daily && level < 4);
+            g.tiles =
+                    Slide.deal(
+                            size,
+                            Rules.seed(daily ? n * 3 : n * 7919L + 5, hard),
+                            hard,
+                            !daily && level < 4);
         } else
             g.tiles =
-                    daily
-                            ? Rules.deal(4 + (int) (n % (Rules.NAMES.length - 4)), n, false, tall)
-                            : Rules.deal(Rules.layoutFor(level), level * 7919L, level < 6, tall);
-        set(slide, daily, g);
+                    Rules.deal(
+                            daily ? Rules.layoutOn(n, hard) : Rules.layoutFor(level, hard),
+                            Rules.seed(daily ? n : n * 7919L, hard),
+                            hard,
+                            !daily && level < 6,
+                            tall);
+        now(daily, g);
         return g;
     }
 }

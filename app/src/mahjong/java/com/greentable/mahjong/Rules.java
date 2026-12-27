@@ -16,6 +16,21 @@ import java.util.function.IntPredicate;
 final class Rules {
     static final int FACES = 42;
 
+    /** How hard a board is: how many tiles it has, and how many of them look the same. */
+    static final int EASY = 0, NORMAL = 1, EXPERT = 2;
+
+    static final String[] HARD = {"Easy", "Normal", "Expert"};
+
+    /** How many pictures there are, for this many pairs. */
+    static int kinds(int pairs, int alike) {
+        return Math.min(FACES, (pairs + alike - 1) / alike);
+    }
+
+    /** The boards of the three ways differ; those of Normal are as they were before the others. */
+    static long seed(long n, int hard) {
+        return n + (hard == EASY ? 1000003 : hard == EXPERT ? 2000003 : 0);
+    }
+
     /** One tile. Coordinates are half tiles; a tile covers 2x2. */
     static final class Tile {
         double x, y;
@@ -158,9 +173,19 @@ final class Rules {
         return p.t;
     }
 
-    static int layoutFor(int level) {
+    /** The layouts go from few tiles to many: Easy has the first seven, Expert the last eight. */
+    static int layoutFor(int level, int hard) {
         int n = NAMES.length;
+        if (hard == EASY) return level <= 7 ? level - 1 : 1 + (int) (level * 5L % 6);
+        if (hard == EXPERT) return level <= 8 ? n - 9 + level : n - 6 + (int) (level * 5L % 6);
         return level <= n ? level - 1 : 3 + (int) (level * 5L % (n - 3));
+    }
+
+    static int layoutOn(long day, int hard) {
+        int n = NAMES.length;
+        return hard == EASY
+                ? 1 + (int) (day % 6)
+                : hard == EXPERT ? n - 6 + (int) (day % 6) : 4 + (int) (day % (n - 4));
     }
 
     // ---------- which tiles are open ----------
@@ -271,7 +296,46 @@ final class Rules {
         return b - a;
     }
 
-    static List<Tile> deal(int layout, long seed, boolean easy, boolean tall) {
+    /**
+     * A board for this way of playing; the first few in Normal are a bit easier. In Easy it is the
+     * most forgiving one of several, and in Expert the one where a wrong pair does the most harm.
+     */
+    static List<Tile> deal(int layout, long seed, int hard, boolean first, boolean tall) {
+        if (hard == NORMAL) return deal(layout, seed, first ? 3 : 2, tall);
+        List<Tile> best = null;
+        int most = -1;
+        DoubleSupplier r = rng(seed);
+        for (int k = 0; k < 8; k++) {
+            List<Tile> T = deal(layout, seed + k * 10007, hard == EASY ? 4 : 2, tall);
+            int fits = 0;
+            for (int i = 0; i < 12; i++) if (luck(Slide.copy(T), r) == (hard == EASY)) fits++;
+            if (fits > most) {
+                most = fits;
+                best = T;
+            }
+        }
+        return best;
+    }
+
+    /** Clears open pairs by chance; whether that emptied the board. */
+    static boolean luck(List<Tile> T, DoubleSupplier r) {
+        Links n = new Links(T, true);
+        IntPredicate alive = i -> T.get(i).alive;
+        for (int left = T.size(); ; left -= 2) {
+            List<Integer> open = new ArrayList<>();
+            List<int[]> can = new ArrayList<>();
+            for (int i = 0; i < T.size(); i++)
+                if (alive.test(i) && n.open(i, alive)) {
+                    for (int j : open)
+                        if (T.get(j).face == T.get(i).face) can.add(new int[] {i, j});
+                    open.add(i);
+                }
+            if (can.isEmpty()) return left == 0;
+            for (int i : can.get((int) (r.getAsDouble() * can.size()))) T.get(i).alive = false;
+        }
+    }
+
+    private static List<Tile> deal(int layout, long seed, int alike, boolean tall) {
         List<Tile> T = layout(layout);
         if (tall && span(T, true) > span(T, false))
             for (Tile t : T) {
@@ -281,7 +345,7 @@ final class Rules {
             }
         DoubleSupplier r = rng(seed);
         List<int[]> order = peel(T, r);
-        int kinds = Math.min(FACES, (order.size() + (easy ? 2 : 1)) / (easy ? 3 : 2));
+        int kinds = kinds(order.size(), alike);
         List<Integer> use = new ArrayList<>(), bag = new ArrayList<>();
         for (int i = 0; i < FACES; i++) use.add(i);
         mix(use, r);

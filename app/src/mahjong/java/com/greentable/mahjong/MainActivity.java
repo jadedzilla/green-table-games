@@ -83,7 +83,7 @@ public final class MainActivity extends GameActivity<Save.Game> {
 
     @Override
     protected String[] mainButton() {
-        int n = save.levelNow();
+        int n = save.level();
         Save.Game g = save.now(false);
         boolean on = g != null && g.key.equals("" + n) && !g.undo.isEmpty();
         return new String[] {(on ? "Continue level " : "Play level ") + n, board(n)};
@@ -91,21 +91,52 @@ public final class MainActivity extends GameActivity<Save.Game> {
 
     /** What a level looks like, in a word or two. */
     private String board(int level) {
-        if (!save.slide) return Rules.NAMES[Rules.layoutFor(level)];
-        int[] z = Slide.sizeFor(level);
+        if (!save.slide) return Rules.NAMES[Rules.layoutFor(level, save.hard)];
+        int[] z = Slide.sizeFor(level, save.hard);
         return z[0] * z[1] + " tiles";
     }
 
     @Override
     protected View homeRow() {
-        return across(
-                14,
-                choice("Classic", "Stacked tiles", !save.slide, Key.Style.PAPER, () -> way(false)),
-                choice("Slide", "Flat board", save.slide, Key.Style.PAPER, () -> way(true)));
+        View[] hard = new View[Rules.HARD.length];
+        for (int i = 0; i < hard.length; i++) {
+            int h = i;
+            hard[i] =
+                    choice(
+                            Rules.HARD[i],
+                            null,
+                            save.hard == i,
+                            Key.Style.PAPER,
+                            () -> way(save.slide, h));
+        }
+        LinearLayout both = stack(false);
+        add(
+                both,
+                across(
+                        14,
+                        choice(
+                                "Classic",
+                                "Stacked tiles",
+                                !save.slide,
+                                Key.Style.PAPER,
+                                () -> way(false, save.hard)),
+                        choice(
+                                "Slide",
+                                "Flat board",
+                                save.slide,
+                                Key.Style.PAPER,
+                                () -> way(true, save.hard))),
+                FILL,
+                WRAP,
+                0);
+        add(both, across(14, hard), FILL, WRAP, 12);
+        return both;
     }
 
-    private void way(boolean slide) {
+    /** Chooses a way of playing. Each has its own levels, and keeps its own game. */
+    private void way(boolean slide, int hard) {
         save.slide = slide;
+        save.hard = hard;
         save.save();
         home();
     }
@@ -222,11 +253,10 @@ public final class MainActivity extends GameActivity<Save.Game> {
     void won() {
         Save.Game g = game();
         if (g.daily()) save.dailyWon(g.key);
-        else if (g.slide()) save.slideLevel++;
-        else save.level++;
-        save.set(g.slide(), g.daily(), null);
+        else save.level(save.level() + 1);
+        save.now(g.daily(), null);
         moved();
-        int next = save.levelNow();
+        int next = save.level();
         int[] art = g.tiles.stream().mapToInt(t -> t.face).distinct().limit(3).toArray();
         soon(
                 750,
@@ -260,12 +290,12 @@ public final class MainActivity extends GameActivity<Save.Game> {
                                 + " pushes don't match. If your tile has no match, they all slide"
                                 + " back.",
                             "When two tiles with the same picture already face each other, just tap"
-                                + " one."
+                                    + " one."
                         }
                         : new String[] {
                             "Tap two tiles with the same picture to clear them. A tile can be"
-                                + " played when nothing sits on top of it and its left or right"
-                                + " side is open.",
+                                    + " played when nothing sits on top of it and its left or right"
+                                    + " side is open.",
                             "Clear every tile to finish the board."
                         };
         show(
@@ -273,7 +303,10 @@ public final class MainActivity extends GameActivity<Save.Game> {
                 fan(34, 34),
                 "How to play",
                 new String[] {
-                    text[0], text[1], "Hints, undos and shuffles are free and never run out."
+                    text[0],
+                    text[1],
+                    "Easy has fewer tiles and more that look the same. Expert has the largest"
+                            + " boards. Hints, undos and shuffles are free and never run out."
                 },
                 null,
                 true,

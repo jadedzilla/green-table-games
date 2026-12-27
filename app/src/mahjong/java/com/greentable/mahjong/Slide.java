@@ -19,14 +19,25 @@ import java.util.function.DoubleSupplier;
 final class Slide {
     private Slide() {}
 
-    private static final int[][] SIZES = {
-        {4, 5}, {4, 6}, {5, 6}, {6, 6}, {6, 7}, {6, 8}, {7, 8}, {8, 8}, {8, 9}, {8, 10}
+    /** Columns and rows of the first boards in Easy, Normal and Expert. */
+    private static final int[][][] SIZES = {
+        {{4, 4}, {4, 5}, {4, 6}, {5, 6}, {6, 6}, {6, 7}, {6, 8}},
+        {{4, 5}, {4, 6}, {5, 6}, {6, 6}, {6, 7}, {6, 8}, {7, 8}, {8, 8}, {8, 9}, {8, 10}},
+        {{6, 8}, {7, 8}, {8, 8}, {8, 9}, {8, 10}, {9, 10}, {10, 10}, {10, 11}, {10, 12}}
     };
+
     static final int[] DX = {-1, 1, 0, 0}, DY = {0, 0, -1, 1};
 
-    static int[] sizeFor(int level) {
-        int n = SIZES.length;
-        return SIZES[level <= n ? level - 1 : n - 4 + level * 3 % 4];
+    /** After the first boards, the four largest sizes take turns. */
+    static int[] sizeFor(int level, int hard) {
+        int[][] all = SIZES[hard];
+        int n = all.length;
+        return all[level <= n ? level - 1 : n - 4 + level * 3 % 4];
+    }
+
+    static int[] sizeOn(long day, int hard) {
+        int[][] all = SIZES[hard];
+        return all[all.length - 3 + (int) (day % 3)];
     }
 
     /**
@@ -230,13 +241,14 @@ final class Slide {
         return out;
     }
 
-    static List<Tile> deal(int[] size, long seed, boolean easy) {
+    static List<Tile> deal(int[] size, long seed, int hard, boolean first) {
         List<Tile> T = new ArrayList<>();
         for (int y = 0; y < size[1]; y++)
             for (int x = 0; x < size[0]; x++) T.add(new Tile(x, y, 0));
         DoubleSupplier r = rng(seed);
-        int pairs = T.size() / 2,
-                kinds = Math.min(Rules.FACES, (pairs + (easy ? 2 : 1)) / (easy ? 3 : 2));
+        // how many pairs have the same picture: the fewer, the harder a match is to find
+        int alike = hard == Rules.EASY ? 4 : hard == Rules.EXPERT ? 1 : first ? 3 : 2;
+        int pairs = T.size() / 2, kinds = Rules.kinds(pairs, alike);
         List<Integer> use = new ArrayList<>(), bag = new ArrayList<>();
         for (int i = 0; i < Rules.FACES; i++) use.add(i);
         mix(use, r);

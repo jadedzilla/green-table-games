@@ -10,7 +10,7 @@ I got mad seeing my grandmother get 12 "YOUR CREDIT CARD IS BEING STOLEN AND YOU
 ## The Games
 - Solitaire: the classic one, drawing one card or three
 - Spider: solitaire with two packs
-- Mahjong: Classic, with stacked tiles, or Slide, where tiles slide on a flat board to meet their match
+- Mahjong: Classic, with stacked tiles, or Slide, where tiles slide on a flat board to meet their match. Each comes in Easy, Normal and Expert
 - Sixes: line up tiles by color or shape, against the computer or each other on one device
 - Dominoes, for two to four players
 - Checkers

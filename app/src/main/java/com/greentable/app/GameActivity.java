@@ -127,10 +127,11 @@ public abstract class GameActivity<G> extends Screen {
                                         ? Math.min(vh(21), vw(42))
                                         : Math.min(Math.min(vh(20), vw(34)), 210);
         Art.Logo logo = logo();
+        double letters = Math.min(vw(90), 640) * Math.min(1, logo.width / 720);
         add(
                 p,
                 logo,
-                px(Math.min(vw(90), 640) * Math.min(1, logo.width / 720)),
+                px(letters),
                 px(tall),
                 0); // short names get letters about as large as the long ones
 
@@ -205,12 +206,17 @@ public abstract class GameActivity<G> extends Screen {
                 add(menu, all, FILL, WRAP, gap);
             } else add(menu, across(14, all, help, set), FILL, WRAP, gap);
         }
-        add(
-                p,
-                menu,
-                px(Math.min(wide() ? MENU : 400, vw(86))),
-                WRAP,
-                low() ? 8 : vh(fan ? 3 : wide() ? 1.5 : 2.5));
+        double across = Math.min(wide() ? MENU : 400, vw(86));
+        add(p, menu, px(across), WRAP, low() ? 8 : vh(fan ? 3 : wide() ? 1.5 : 2.5));
+        if (!wide()) { // a long menu moves up to stay clear of the heap, into the room at the logo
+            int all = View.MeasureSpec.makeMeasureSpec(root.getWidth(), View.MeasureSpec.EXACTLY);
+            p.measure(all, View.MeasureSpec.UNSPECIFIED);
+            int over = p.getMeasuredHeight() + px(16) - heapTop(px(across));
+            int up = Math.max(0, Math.min(over, px(tall - letters * 262 / logo.width)));
+            logo.getLayoutParams().height -= up;
+            up = Math.max(0, Math.min(over - up, px(vh(4))));
+            p.setPadding(leftEdge, p.getPaddingTop() - up, right, 0);
+        }
         carve();
         if (arriving("home")) {
             int n = 0;
@@ -248,8 +254,10 @@ public abstract class GameActivity<G> extends Screen {
                 "fan" + name + Arrays.toString(kinds),
                 (c, w, h) -> {
                     int n = kinds.length;
-                    float pw =
-                            Math.min(h / (tall + .3f + (n - 1) / 2f * .11f), w / (n * 1.14f + .5f));
+                    // the space above the tiles, and the larger one below for their thickness and
+                    // shadow
+                    float e = (n - 1) / 2f * .09f, above = .05f + e, below = .34f + e;
+                    float pw = Math.min(h / (tall + above + below), w / (n * 1.14f + .5f));
                     int pad = Block.pad(pw);
                     Paint p = smooth();
                     Bitmap[] pics = draw(piece, pw, kinds);
@@ -258,7 +266,9 @@ public abstract class GameActivity<G> extends Screen {
                         c.save();
                         c.translate(
                                 w / 2f - pw * .05f + u * pw * 1.14f,
-                                h / 2f - pw * .05f + (Math.abs(u) - (n - 1) / 4f) * pw * .08f);
+                                h / 2f
+                                        + pw * (above - below) / 2
+                                        + (Math.abs(u) - (n - 1) / 4f) * pw * .08f);
                         c.rotate((float) Math.toDegrees(u * .07));
                         c.drawBitmap(pics[i], -pw / 2 - pad, -pw * tall / 2 - pad, p);
                         c.restore();
@@ -272,6 +282,25 @@ public abstract class GameActivity<G> extends Screen {
      * side on a wide and a tall screen; rows: how much of the usual height to fill; seed: which way
      * they happen to lie.
      */
+    private float heapPiece, heapTall, heapStep, heapRows;
+
+    private static final float[] CUTS = {.92f, .74f, .62f, .7f};
+
+    private float columns(int w, float pw, int h, int i, float rows) {
+        return (float) Math.ceil(Art.heapHigh(i, pw, w, h, dp, CUTS) * rows);
+    }
+
+    /** Where the heap begins in the middle of the screen, over this width. */
+    private int heapTop(int wide) {
+        if (heapPiece == 0) return Integer.MAX_VALUE; // the card games have a heap of their own
+        int w = root.getWidth(), h = root.getHeight();
+        float high = 0;
+        for (int i = 0; i * heapPiece < w; i++)
+            if ((i + 1) * heapPiece > (w - wide) / 2f && i * heapPiece < (w + wide) / 2f)
+                high = Math.max(high, Math.min(4, columns(w, heapPiece, h, i, heapRows)));
+        return (int) (h - heapStep * (high - 1) - heapPiece * heapTall * .92f);
+    }
+
     protected final View heap(
             String name,
             float tall,
@@ -283,13 +312,17 @@ public abstract class GameActivity<G> extends Screen {
             float turn,
             int seed,
             Piece piece) {
+        float room = root.getWidth();
+        heapPiece = room / (room > root.getHeight() ? wide : high);
+        heapTall = tall;
+        heapStep = heapPiece * tall * (nested ? .9f : 1.01f);
+        heapRows = rows;
         return new Art.Picture(
                 this,
                 "heap" + name,
                 (c, w, h) -> {
                     float pw = w / (w > h ? wide : high), s = pw * .95f;
                     int cols = (int) Math.ceil(w / pw) + 1, pad = Block.pad(s);
-                    float[] cuts = {.92f, .74f, .62f, .7f};
                     DoubleSupplier r = Chance.rng(seed);
                     List<Integer> bag = new ArrayList<>();
                     for (int i = 0; i < kinds; i++) bag.add(i);
@@ -299,7 +332,7 @@ public abstract class GameActivity<G> extends Screen {
                     int n = 0;
                     for (int j = 0; j < 4; j++)
                         for (int i = 0; i < cols; i++)
-                            if (Math.ceil(Art.heapHigh(i, pw, w, h, dp, cuts) * rows) > j) {
+                            if (columns(w, pw, h, i, rows) > j) {
                                 c.save();
                                 c.translate(
                                         (i + .5f) * pw - pw * (nested ? .5f : .1f) * (j % 2),

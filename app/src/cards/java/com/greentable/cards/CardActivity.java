@@ -60,7 +60,10 @@ public abstract class CardActivity<G> extends GameActivity<G> {
                 "fan" + four + Arrays.deepToString(list),
                 (c, w, h) -> {
                     int n = list.length;
-                    float cw = Math.min(h * .56f, w / (n * .72f + .6f));
+                    float far = (n - 1) / 2f, turn = far * .05f, sag = far * far * .03f;
+                    // the space above the cards, and the larger one below for their shadow
+                    float above = .04f + turn, below = .2f + turn + sag;
+                    float cw = Math.min(h / (CardArt.RATIO + above + below), w / (n * .72f + .85f));
                     List<Bitmap> pics = cards(Arrays.asList(list), cw, four);
                     Paint p = smooth();
                     for (int i = 0; i < n; i++) {
@@ -69,7 +72,7 @@ public abstract class CardActivity<G> extends GameActivity<G> {
                                 c,
                                 pics.get(i),
                                 w / 2f + u * cw * .72f,
-                                h * .47f + u * u * cw * .03f,
+                                h / 2f + cw * (above - below) / 2 + u * u * cw * .03f,
                                 u * .09,
                                 cw,
                                 p);
@@ -140,7 +143,7 @@ public abstract class CardActivity<G> extends GameActivity<G> {
                 "No helpful moves left",
                 new String[] {
                     "Step back a few moves and try another way, or start this deal again. It can be"
-                        + " won."
+                            + " won."
                 },
                 null,
                 true,
