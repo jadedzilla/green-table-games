@@ -17,7 +17,7 @@ I got mad seeing my grandmother get 12 "YOUR CREDIT CARD IS BEING STOLEN AND YOU
 - Reversi
 - Catdoku: find every cat its place, one to a row, a column and a color
 - Buttons: line up three or more sewing buttons to sew a quilt, over 300 levels
-- Green Table Games: all of these in one app, with a menu
+- Green Table Games: all of these in one app, with a menu, and an icon for each game that can be turned off
 
 ## Where things are
 - `app/src/main/`: everything the apps share: home screen, dialogs, settings, buttons, saving, sound, logo (`Screen`, `GameActivity`, `Store`, `Art`, `Block`, `Key`, `Sound`, `Pen`). A change here reaches them all.

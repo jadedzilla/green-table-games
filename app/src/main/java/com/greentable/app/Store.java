@@ -28,6 +28,15 @@ public abstract class Store {
         common = p;
     }
 
+    /** Takes over what another game has changed since. Returns whether the look is another one. */
+    final boolean refresh() {
+        if (common == null) return false;
+        String was = look;
+        look = common.getString("look", look);
+        sound = common.getBoolean("sound", sound);
+        return !look.equals(was);
+    }
+
     protected Store(SharedPreferences p) {
         prefs = p;
     }

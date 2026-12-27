@@ -1,0 +1,7 @@
+<!-- Made by tools/make-icons.py. Stays inside the 66dp safe circle, so no launcher shape cuts it -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:pivotX="54.18" android:pivotY="53.26" android:scaleX="1" android:scaleY="1" android:translateX="-0.18" android:translateY="0.74">
+        <path android:fillColor="#FFFFFF" android:pathData="M29.55,40.65C29.08,38.77 30.23,36.87 32.11,36.4L45.81,32.98C45.8,33.05 45.79,33.11 45.78,33.18L39.68,67.74C39.43,69.19 39.76,70.68 40.6,71.88C41.44,73.08 42.73,73.9 44.17,74.16L50.38,75.25L42.3,77.27C41.4,77.49 40.44,77.35 39.64,76.87C38.84,76.39 38.27,75.62 38.04,74.71Z"/>
+        <path android:fillColor="#FFFFFF" android:pathData="M47.77,33.53C48.11,31.62 49.93,30.34 51.84,30.68L75.65,34.88C76.57,35.04 77.38,35.56 77.92,36.32C78.45,37.09 78.66,38.03 78.5,38.95L72.4,73.51C72.07,75.42 70.25,76.7 68.34,76.36L44.53,72.16C43.61,72 42.79,71.48 42.26,70.72C41.73,69.95 41.52,69.01 41.68,68.09ZM57.9,65.95C61.83,61.42 71.35,57.87 72.42,51.78C73.67,44.68 64.72,42.06 61.03,48.2C59.65,41.17 50.35,40.57 49.1,47.67C48.02,53.75 55.75,60.34 57.9,65.95Z"/>
+    </group>
+</vector>

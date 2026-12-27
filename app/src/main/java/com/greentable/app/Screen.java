@@ -149,9 +149,8 @@ public abstract class Screen extends Activity {
                     Math.max(
                             b,
                             Math.round(
-                                    radius
-                                            * .3f)); // a square corner clears a round one of radius
-                                                     // R at 0.29 R from each edge
+                                    radius * .3f)); // a square corner clears a round one of radius
+            // R at 0.29 R from each edge
         }
         if (t == top && r == right && b == bottom && l == leftEdge) return;
         top = t;
@@ -266,10 +265,11 @@ public abstract class Screen extends Activity {
         return r;
     }
 
-    /** Reads the settings again, in case another screen changed them. */
-    protected final void reload() {
-        save = settle();
-        rebuild();
+    /** Another game may have changed the table's color or the sound meanwhile. */
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        if (save.refresh()) rebuild();
     }
 
     protected final void rebuild() {
@@ -523,9 +523,8 @@ public abstract class Screen extends Activity {
                                                 })
                                         .hue(FELT[i]);
                         if (i == WOOD)
-                            k[i]
-                                    .grained(); // each in the color it gives the table, with a tick
-                                                // on the one in use
+                            k[i].grained(); // each in the color it gives the table, with a tick
+                        // on the one in use
                         if (look() == i) {
                             k[i].setOrientation(LinearLayout.HORIZONTAL);
                             k[i].icon(Art.Icon.DONE);
@@ -588,7 +587,12 @@ public abstract class Screen extends Activity {
             close();
             if (leave) leave();
         } else if (inside()) leave();
-        else super.onBackPressed();
+        else exit();
+    }
+
+    /** What Back does when there is nothing left to go back to. */
+    protected void exit() {
+        super.onBackPressed();
     }
 
     /** The status and navigation bars stay in view, with the table's color behind them. */
@@ -603,7 +607,7 @@ public abstract class Screen extends Activity {
                             | (Build.VERSION.SDK_INT >= 29
                                     ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
                                     : 0); // dark signs on light wood; before Android 10 the bottom
-                                          // bar is dark itself
+        // bar is dark itself
         View d = getWindow().getDecorView();
         if (d.getSystemUiVisibility() != f) d.setSystemUiVisibility(f);
     }

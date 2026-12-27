@@ -1,6 +1,8 @@
 package com.greentable.games;
 
+import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -106,11 +108,32 @@ public final class MainActivity extends Screen {
         return false;
     }
 
-    /** The table's color may have been changed inside a game. */
+    /**
+     * The game's own icon in Android's list of apps. Android remembers whether it is shown. Keep
+     * these names: icons on the home screen rely on them.
+     */
+    private ComponentName icon(Object[] g) {
+        return new ComponentName(this, "com.greentable.games.icon." + g[1]);
+    }
+
     @Override
-    protected void onRestart() {
-        super.onRestart();
-        reload();
+    protected void addSwitches(LinearLayout to) {
+        PackageManager m = getPackageManager();
+        addSwitch(
+                to,
+                "Game icons",
+                "An icon for each game, next to this one",
+                m.getComponentEnabledSetting(icon(GAMES[0]))
+                        != PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                v -> {
+                    for (Object[] g : GAMES)
+                        m.setComponentEnabledSetting(
+                                icon(g),
+                                v
+                                        ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                                        : PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                                PackageManager.DONT_KILL_APP);
+                });
     }
 
     private int id(String name, String kind) {

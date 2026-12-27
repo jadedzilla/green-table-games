@@ -1,56 +1,180 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The app with all the games: its menu opens each game's own screen -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+<!--
+    The app with all the games. Each game is a task of its own, so that it is open only once, whether
+    it was opened from the menu or from its own icon. The icons can be turned off in the menu's settings.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
-        <!-- Coming back from the home screen returns to the game that was open, not to the menu -->
-        <activity
-            android:name="com.greentable.games.MainActivity"
-            android:launchMode="standard"
-            tools:replace="android:launchMode" />
         <activity
             android:name="com.greentable.mahjong.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:icon="@mipmap/ic_mahjong"
             android:label="@string/mahjong"
-            android:screenOrientation="portrait" />
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:taskAffinity="com.greentable.games.mahjong" />
+        <activity-alias
+            android:name="com.greentable.games.icon.mahjong"
+            android:exported="true"
+            android:icon="@mipmap/ic_mahjong"
+            android:label="@string/mahjong"
+            android:targetActivity="com.greentable.mahjong.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <activity
             android:name="com.greentable.solitaire.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:icon="@mipmap/ic_solitaire"
             android:label="@string/solitaire"
-            android:screenOrientation="portrait" />
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:taskAffinity="com.greentable.games.solitaire" />
+        <activity-alias
+            android:name="com.greentable.games.icon.solitaire"
+            android:exported="true"
+            android:icon="@mipmap/ic_solitaire"
+            android:label="@string/solitaire"
+            android:targetActivity="com.greentable.solitaire.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <activity
             android:name="com.greentable.spider.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:icon="@mipmap/ic_spider"
             android:label="@string/spider"
-            android:screenOrientation="portrait" />
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:taskAffinity="com.greentable.games.spider" />
+        <activity-alias
+            android:name="com.greentable.games.icon.spider"
+            android:exported="true"
+            android:icon="@mipmap/ic_spider"
+            android:label="@string/spider"
+            android:targetActivity="com.greentable.spider.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <activity
             android:name="com.greentable.sixes.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:icon="@mipmap/ic_sixes"
             android:label="@string/sixes"
-            android:screenOrientation="portrait" />
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:taskAffinity="com.greentable.games.sixes" />
+        <activity-alias
+            android:name="com.greentable.games.icon.sixes"
+            android:exported="true"
+            android:icon="@mipmap/ic_sixes"
+            android:label="@string/sixes"
+            android:targetActivity="com.greentable.sixes.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <activity
             android:name="com.greentable.reversi.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:icon="@mipmap/ic_reversi"
             android:label="@string/reversi"
-            android:screenOrientation="portrait" />
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:taskAffinity="com.greentable.games.reversi" />
+        <activity-alias
+            android:name="com.greentable.games.icon.reversi"
+            android:exported="true"
+            android:icon="@mipmap/ic_reversi"
+            android:label="@string/reversi"
+            android:targetActivity="com.greentable.reversi.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <activity
             android:name="com.greentable.checkers.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:icon="@mipmap/ic_checkers"
             android:label="@string/checkers"
-            android:screenOrientation="portrait" />
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:taskAffinity="com.greentable.games.checkers" />
+        <activity-alias
+            android:name="com.greentable.games.icon.checkers"
+            android:exported="true"
+            android:icon="@mipmap/ic_checkers"
+            android:label="@string/checkers"
+            android:targetActivity="com.greentable.checkers.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <activity
             android:name="com.greentable.dominoes.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:icon="@mipmap/ic_dominoes"
             android:label="@string/dominoes"
-            android:screenOrientation="portrait" />
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:taskAffinity="com.greentable.games.dominoes" />
+        <activity-alias
+            android:name="com.greentable.games.icon.dominoes"
+            android:exported="true"
+            android:icon="@mipmap/ic_dominoes"
+            android:label="@string/dominoes"
+            android:targetActivity="com.greentable.dominoes.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <activity
             android:name="com.greentable.catdoku.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:icon="@mipmap/ic_catdoku"
             android:label="@string/catdoku"
-            android:screenOrientation="portrait" />
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:taskAffinity="com.greentable.games.catdoku" />
+        <activity-alias
+            android:name="com.greentable.games.icon.catdoku"
+            android:exported="true"
+            android:icon="@mipmap/ic_catdoku"
+            android:label="@string/catdoku"
+            android:targetActivity="com.greentable.catdoku.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <activity
             android:name="com.greentable.buttons.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:icon="@mipmap/ic_buttons"
             android:label="@string/buttons"
-            android:screenOrientation="portrait" />
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:taskAffinity="com.greentable.games.buttons" />
+        <activity-alias
+            android:name="com.greentable.games.icon.buttons"
+            android:exported="true"
+            android:icon="@mipmap/ic_buttons"
+            android:label="@string/buttons"
+            android:targetActivity="com.greentable.buttons.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
     </application>
 </manifest>

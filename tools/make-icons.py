@@ -215,6 +215,7 @@ MIDDLE = {
     ("checkers", "ic_fg"): (0.28, -0.07, 0.95),
     ("reversi", "ic_fg"): (-0.18, -0.12, 0.98),
     ("catdoku", "ic_fg"): (1.41, 0.59, 0.95),
+    ("buttons", "ic_fg"): (2.75, 0.2, 0.95),
     ("games", "ic_mono"): (0.01, -2.5, 1),
     ("mahjong", "ic_mono"): (0.28, -0.69, 1),
     ("spider", "ic_mono"): (0.18, -0.74, 1),
@@ -729,7 +730,7 @@ icon(
     [fill(move(q, 54 - 0.74 * 53, 54 - 0.74 * 57.5, 0.74), "#FFFFFF") for q in parts],
     "ic_mono",
 )
-# the menu of that app shows every game by its own icon
+# that app shows every game by its own icon, in its menu and next to its own
 for game in (
     "mahjong",
     "solitaire",
@@ -741,6 +742,13 @@ for game in (
     "catdoku",
     "buttons",
 ):
-    (root / f"app/src/games/res/drawable/pic_{game}.xml").write_text(
-        (root / f"app/src/{game}/res/drawable/ic_fg.xml").read_text()
+    for kind, copy in (("ic_fg", "pic"), ("ic_mono", "mono")):
+        (root / f"app/src/games/res/drawable/{copy}_{game}.xml").write_text(
+            (root / f"app/src/{game}/res/drawable/{kind}.xml").read_text()
+        )
+    launcher = (root / "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml").read_text()
+    folder = root / "app/src/games/res/mipmap-anydpi-v26"
+    folder.mkdir(exist_ok=True)
+    (folder / f"ic_{game}.xml").write_text(
+        launcher.replace("ic_fg", f"pic_{game}").replace("ic_mono", f"mono_{game}")
     )

@@ -1,5 +1,6 @@
 package com.greentable.app;
 
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Paint;
 import android.os.Handler;
@@ -198,7 +199,7 @@ public abstract class GameActivity<G> extends Screen {
             Key all =
                     new Key(this, Key.Style.PAPER, min, 4, pad)
                             .label("All games", 19)
-                            .tap(this::finish);
+                            .tap(this::menu);
             if (narrow()) {
                 add(menu, across(14, help, set), FILL, WRAP, gap);
                 add(menu, all, FILL, WRAP, gap);
@@ -488,6 +489,28 @@ public abstract class GameActivity<G> extends Screen {
     }
 
     // ---------- system ----------
+    /**
+     * Back to the menu of all the games. Each game is a task of its own there, as it can be opened
+     * from its own icon too.
+     */
+    private void menu() {
+        startActivity(new Intent().setClassName(this, getPackageName() + ".MainActivity"));
+        finishAndRemoveTask();
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+    }
+
+    /** Back goes to the menu if the game was opened there, and otherwise leaves. */
+    @Override
+    protected void exit() {
+        if (suite() && !getIntent().hasCategory(Intent.CATEGORY_LAUNCHER)) menu();
+        else super.exit();
+    }
+
     @Override
     protected final Store settle() {
         return save = store();
