@@ -20,7 +20,7 @@ final class SlideView extends Table {
             120; // how long a tile must be lined up to match, in milliseconds
     private static final float HIGH =
             .5f; // a held tile rises half as far as in the other game, so that it is plain where it
-                 // lines up
+    // lines up
     private Slide.Grid grid;
     private float ox, oy;
     private boolean turned;
@@ -30,7 +30,7 @@ final class SlideView extends Table {
     private int lined = -1;
     private long
             linedAt; // the tile under the finger, the direction it goes in how many places, and the
-                     // place it is lined up with and since when
+    // place it is lined up with and since when
     private Slide.Move hint;
     private long hintAt, slideAt;
     private final float[] slideX, slideY, lifts; // where tiles are still sliding from, as an offset
@@ -108,11 +108,8 @@ final class SlideView extends Table {
                 x0 = ox + D,
                 y0 = oy + D,
                 x1 = x0 + across() * W,
-                y1 =
-                        y0
-                                + down()
-                                        * H; // the board is where the tiles stand, below and to the
-                                             // right of their faces
+                y1 = y0 + down() * H; // the board is where the tiles stand, below and to the
+        // right of their faces
         pen.setStyle(Paint.Style.FILL);
         pen.setColor(0x52041E14);
         c.drawRoundRect(x0 - e, y0 - e, x1 + e, y1 + e, r, r, pen);
@@ -141,7 +138,16 @@ final class SlideView extends Table {
                 p[i] = at(i, now);
                 order.add(i);
             }
-        order.sort((a, b) -> Float.compare(p[a][0] + p[a][1], p[b][0] + p[b][1]));
+        // Each row lies over the one above it, and each column over the one to its left. Tiles that
+        // are on their way up or down are between two rows, so then the columns go first
+        boolean upright = false;
+        for (int i : order) upright |= Math.abs((p[i][1] - oy + H / 2) % H - H / 2) > .5f;
+        int first = upright ? 0 : 1;
+        order.sort(
+                (a, b) -> {
+                    int q = Math.round(p[a][first]) - Math.round(p[b][first]);
+                    return q != 0 ? q : Float.compare(p[a][1 - first], p[b][1 - first]);
+                });
         tile.setColorFilter(null);
         for (int i : order) {
             float x = p[i][0], y = p[i][1];
@@ -164,9 +170,8 @@ final class SlideView extends Table {
                     set.face[g.tiles.get(i).face], Math.round(x - pad), Math.round(y - pad), tile);
         }
         for (int i : order) if (lifts[i] > 0 && i != held) over(c, i, p, 0);
-        if (held
-                >= 0) { // the held tile is ringed, and so is the pair that would clear if it were
-                        // let go here
+        if (held >= 0) { // the held tile is ringed, and so is the pair that would clear if it were
+            // let go here
             int n = place();
             int[] pair = n >= 0 ? grid.tryOut(held, Math.max(0, way), n) : null;
             if (pair != null)
@@ -187,7 +192,15 @@ final class SlideView extends Table {
             postInvalidateOnAnimation();
     }
 
-    /** Draws a tile that is held over the others, and leaves its place where it is seen. */
+    /** Whether a tile dx, dy further along lies over this one: in a lower row, or to its right. */
+    private boolean covers(float dx, float dy) {
+        return dy > H * .9f || dx > W * .5f && dy > -H * .9f;
+    }
+
+    /**
+     * Draws a tile that is held, and leaves its place where it is seen. The tiles that lie over it
+     * at rest still do, so its shadow doesn't fall on them either.
+     */
     private void over(Canvas c, int i, float[][] all, int ring) {
         float[] p = all[i];
         List<float[]> front = new ArrayList<>();
@@ -196,8 +209,8 @@ final class SlideView extends Table {
                     && q != p
                     && Math.abs(q[0] - p[0]) < 1.6f * W
                     && Math.abs(q[1] - p[1]) < 1.6f * H
-                    && before(q[0] - p[0], q[1] - p[1])) front.add(q);
-        raised(c, g.tiles.get(i).face, p[0], p[1], lifts[i], HIGH, ring, front, new ArrayList<>());
+                    && covers(q[0] - p[0], q[1] - p[1])) front.add(q);
+        raised(c, g.tiles.get(i).face, p[0], p[1], lifts[i], HIGH, ring, front, front);
         p[0] -= D * HIGH * LEFT * lifts[i];
         p[1] -= D * HIGH * UP * lifts[i];
     }
