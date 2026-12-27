@@ -16,6 +16,7 @@ I got mad seeing my grandmother get 12 "YOUR CREDIT CARD IS BEING STOLEN AND YOU
 - Checkers
 - Reversi
 - Catdoku: find every cat its place, one to a row, a column and a color
+- Buttons: line up three or more sewing buttons to sew a quilt, over 300 levels
 - Green Table Games: all of these in one app, with a menu
 
 ## Where things are
@@ -28,6 +29,7 @@ I got mad seeing my grandmother get 12 "YOUR CREDIT CARD IS BEING STOLEN AND YOU
 - `app/src/reversi/`, `app/src/checkers/`: `Rules` (moves, computer player), `Board`, `MainActivity`.
 - `app/src/dominoes/`: `Rules`, `Chain` (how the line folds), `TileArt`, `TableView`, `MainActivity`.
 - `app/src/catdoku/`: `Rules` (making boards, hints), `CatArt`, `BoardView`, `Save`, `MainActivity`.
+- `app/src/buttons/`: `Rules` (moves, levels, hints), `Moves` (how many each level allows, made by `tests/java/ButtonsLevels.java`), `ButtonArt`, `BoardView`, `Save`, `MainActivity`.
 - `app/src/games/`: Green Table Games. Only its menu is here (`MainActivity`, `Box`); the games themselves come from the folders above. It keeps its own saved games, apart from the separate apps.
 - `app/src/*/assets/`: fonts, outlines and the card games' lists of deals, made from `fonts/`, `art/`, `tools/solitaire/` and `tools/spider/` by `tools/make-assets.py`. Run it after changing those.
 - `art/`: the games' logos, drawn by `tools/make-logo.py`.
@@ -36,7 +38,7 @@ I got mad seeing my grandmother get 12 "YOUR CREDIT CARD IS BEING STOLEN AND YOU
 
 ## Building (needs the Android SDK)
 - All the apps: `./gradlew assembleRelease`
-- One app: `./gradlew assembleMahjongRelease`, and the same with `Solitaire`, `Spider`, `Sixes`, `Dominoes`, `Checkers`, `Reversi`, `Catdoku` or `Games`
+- One app: `./gradlew assembleMahjongRelease`, and the same with `Solitaire`, `Spider`, `Sixes`, `Dominoes`, `Checkers`, `Reversi`, `Catdoku`, `Buttons` or `Games`
 
 APKs land in `app/build/outputs/apk/<game>/release/`.
 
@@ -56,7 +58,7 @@ The app IDs, the `MainActivity` names and the save files (`game` for Mahjong, an
 Saves use the format of the web-based versions from before 1.0. The save as the last of those left it is kept once more under `save-v2`.
 
 ## Checking
-- `tests/check.sh <work-folder>`: levels, daily games and hints haven't changed, old saves still open, every Solitaire deal can be won, the games between players keep to their rules, and Catdoku's boards have one answer each (needs Java and `ANDROID_HOME`).
+- `tests/check.sh <work-folder>`: levels, daily games and hints haven't changed, old saves still open, every Solitaire deal can be won, the games between players keep to their rules, and Catdoku's boards have one answer each, every Buttons level can be done (needs Java and `ANDROID_HOME`).
 - `python3 tests/play-mahjong.py <screenshot-folder>` and `python3 tests/play-spider.py <screenshot-folder>`: play the installed app on an emulator, upright.
 
 The icons are drawn by `tools/make-icons.py`, and `logo.svg` by `tools/make-logo.py`.

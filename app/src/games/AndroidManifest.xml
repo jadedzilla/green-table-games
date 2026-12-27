@@ -47,5 +47,10 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
             android:label="@string/catdoku"
             android:screenOrientation="portrait" />
+        <activity
+            android:name="com.greentable.buttons.MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:label="@string/buttons"
+            android:screenOrientation="portrait" />
     </application>
 </manifest>

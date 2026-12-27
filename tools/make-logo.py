@@ -142,7 +142,7 @@ def logo(game, word, fade):
             if ch == round_
             else (
                 122
-                if game == "catdoku" and ch == "O"
+                if game in ("catdoku", "buttons") and ch == "O"
                 else (
                     72
                     if (game, ch) == ("dominoes", "I")
@@ -246,6 +246,13 @@ def logo(game, word, fade):
                 circle(px + s * 15 * 1.55 - 2.6, py + 1.5, 2.8) for s in (-1, 1)
             )
             art += f'<path d="{at(cm.EARS)}" fill="#f59ab8"/><path d="{eyes}" fill="{INK}"/><path d="{shine}" fill="#fff"/><path d="{at(cm.NOSE)}" fill="#e8557f"/><path d="{at(cm.MOUTH)}" fill="none" stroke="{INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>'
+        elif (game, ch) == ("buttons", "O"):  # a button
+            px, py = up(H * 0.5)
+            paths.append(circle(px, py, 60))
+            holes = "".join(
+                circle(px + a * 14, py + b * 14, 8.5) for a in (-1, 1) for b in (-1, 1)
+            )
+            art += f'<path d="{circle(px, py, 42)}" fill="none" stroke="#b9281b" stroke-width="6"/><path d="{holes}" fill="{INK}"/>'
         elif (game, ch) == ("dominoes", "I"):  # a whole domino: a one over a five
             px, py = up(H / 2)
             a = math.radians(deg)
@@ -354,6 +361,7 @@ logo("reversi", "REVERSI", ("#8a979e", "#434f56", "#12181b"))
 logo("checkers", "CHECKERS", ("#ffb24a", "#d0730f", "#4f2703"))
 logo("dominoes", "DOMINOES", ("#b98cff", "#6d3fc0", "#26104c"))
 logo("catdoku", "CATDOKU", ("#ff9ac9", "#d64a92", "#571039"))
+logo("buttons", "BUTTONS", ("#ffe066", "#d9a514", "#5c4203"))
 logo(
     "games", "GAMES", ("#1fa277", "#0f6a4e", "#042a1e")
 )  # the icons' own greens, from ic_bg.xml

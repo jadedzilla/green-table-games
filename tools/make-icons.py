@@ -574,6 +574,68 @@ face = op(
 )
 mono("catdoku", (29, 31, 44, 44, 6), (37, 30, 46, 46, 6), face)
 
+
+def holes(x, y, far, r):
+    out = round_(x - far, y - far, r)
+    for a, b in ((1, -1), (-1, 1), (1, 1)):
+        out = op(out, round_(x + a * far, y + b * far, r), PathOp.UNION)
+    return out
+
+
+def dent(p, inner, dark, sign):
+    """The dent in a button's middle, lit from the upper left, and its holes."""
+    hoop = op(p, inner, PathOp.DIFFERENCE)
+    return [
+        fill(move(hoop, 0.9, 0.9), "#66FFFFFF"),
+        fill(hoop, dark),
+        fill(move(sign, 0.7, 0.7), "#80FFFFFF"),
+        fill(sign, INK),
+    ]
+
+
+NAVY = ("#1B4685", "#123263")
+icon(
+    "buttons",
+    turn(
+        tilt(
+            -14,
+            tile(25, 27, 40, 40, NAVY, NAVY, "#2A63B6", "#3F82DE", 0.5, 4, 0.24)
+            + dent(
+                rect(31, 33, 28, 28, 6),
+                rect(33, 35, 24, 24, 4.5),
+                "#2A63B6",
+                holes(45, 47, 5, 3),
+            ),
+        )
+        + plate(
+            64,
+            62,
+            44,
+            (("#8E2015", "#6B150D"),) * 2,
+            "#BF3325",
+            "#E4503C",
+            dent(
+                round_(64, 62, 15.5),
+                round_(64, 62, 13.3),
+                "#BF3325",
+                holes(64, 62, 5.2, 3.1),
+            ),
+        )
+    ),
+)
+discs(
+    "buttons",
+    op(
+        turned(
+            op(rect(25, 27, 40, 40, 9.6), holes(45, 47, 5.5, 3.4), PathOp.DIFFERENCE),
+            -14,
+        ),
+        round_(64, 62, 22 + gap),
+        PathOp.DIFFERENCE,
+    ),
+    op(round_(64, 62, 22), holes(64, 62, 6, 3.8), PathOp.DIFFERENCE),
+)
+
 # all the games together: a tile, a card and a checker
 small = lambda p, x, y, k: move(p, x, y, k)
 tileface = move(glyph, 0, 0)
@@ -677,6 +739,7 @@ for game in (
     "checkers",
     "dominoes",
     "catdoku",
+    "buttons",
 ):
     (root / f"app/src/games/res/drawable/pic_{game}.xml").write_text(
         (root / f"app/src/{game}/res/drawable/ic_fg.xml").read_text()

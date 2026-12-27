@@ -87,6 +87,10 @@ outlines(
     ),
     catmark.PARTS,
 )
+outlines(
+    "buttons",
+    ("word", "ink", "wall", "lit", "ring", "holes", "tails", "folds", "band", "text"),
+)
 outlines("games", ("word", "ink", "wall", "lit", "tails", "folds", "band", "text"))
 # only the numbers of the deals: the solutions stay out of the app
 for game, kinds, name in (

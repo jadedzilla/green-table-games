@@ -68,7 +68,8 @@ public final class MainActivity extends Screen {
             0xFF434F56,
             "1-2 players"
         },
-        {com.greentable.catdoku.MainActivity.class, "catdoku", 0xFFFF9AC9, 0xFFC23F82, "1 player"}
+        {com.greentable.catdoku.MainActivity.class, "catdoku", 0xFFFF9AC9, 0xFFC23F82, "1 player"},
+        {com.greentable.buttons.MainActivity.class, "buttons", 0xFFFFE45C, 0xFFB08A0A, "1 player"}
     };
 
     /**
@@ -83,13 +84,14 @@ public final class MainActivity extends Screen {
         {.89, .035},
         {.94, -.02},
         {.91, .03},
+        {.95, -.025},
         {1, 0}
     };
 
     private static final double LID = .27,
-            DEEP =
-                    .5; // how much of each lid is seen, and how far back the shadow reaches, both
-                        // for the height of a box
+            DEEP = .5; // how much of each lid is seen, and how far back the shadow reaches, both
+
+    // for the height of a box
 
     @Override
     protected Store settle() {

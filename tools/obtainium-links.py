@@ -19,6 +19,7 @@ APPS = {
     "Checkers": "Checkers",
     "Reversi": "Reversi",
     "Catdoku": "Catdoku",
+    "Buttons": "Buttons",
 }
 
 
